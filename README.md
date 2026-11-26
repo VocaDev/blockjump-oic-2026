@@ -59,5 +59,7 @@ Best option per challenge so far (details in [docs/IDEAS.md](docs/IDEAS.md) and 
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
+| [docs/feedback/FEEDBACK.md](docs/feedback/FEEDBACK.md) | Team feedback on these docs and ranked ideas (Albanian) |
+| [docs/feedback/RAPORTI.md](docs/feedback/RAPORTI.md) | Follow-up research report: Pastër first, tender check as backup (Albanian) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
