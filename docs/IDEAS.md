@@ -17,6 +17,8 @@ Status: list open, nothing locked.
 - **Compared with AlmaMint (Compellio):** no wallet needed, works on paper, Albanian, tied to AKK. A team member's AlmaMint certificates could not be claimed because the wallet check failed.
 - **Limits:** C1 is probably the most crowded track (a guess); a dishonest centre can still certify someone who never attended; the local Registry signs with one wallet, so each centre's identity comes from its own key in our app (say so in the report).
 - **Letter targets:** private accredited trainers (ICT, language, vocational), the UMIB career office as a verifier, AKK (info.akk@rks-gov.net).
+- **UIBM's reply (26 Nov):** UIBM's coordinator, after consulting the student office, calls Challenge 1 "very relevant and needed". UIBM's SMU verifies by personal number. He invites a more advanced solution that is easier for employers in Kosovo and abroad, and offers to collaborate. C2: no need at UIBM. C3: no system yet, but open to a new solution UIBM could use and share.
+- **More:** full idea card in [IDEA-1-CERTIFICATE-SAAS.md](IDEA-1-CERTIFICATE-SAAS.md); how certificates are protected in Kosovo and abroad, with competitor prices, in [LANDSCAPE.md](LANDSCAPE.md).
 
 ## 2. Pastër: fresh-milk passport for Kosovo dairy (C2)
 

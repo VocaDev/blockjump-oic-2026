@@ -1,6 +1,6 @@
 # BlockJump Open Innovation Challenges 2026
 
-**Status: No idea picked yet. Read [docs/IDEAS.md](docs/IDEAS.md) first.**
+**Status: Lead idea: #1 Certificate SaaS (C1). Not locked yet. Read [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) first.**
 
 ## What it is
 
@@ -55,6 +55,8 @@ Best option per challenge so far (details in [docs/IDEAS.md](docs/IDEAS.md) and 
 
 | Doc | What is in it |
 |---|---|
+| [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
+| [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
 | [docs/IDEAS.md](docs/IDEAS.md) | The shortlist, the maybes, the dropped ideas, earlier candidates |
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
