@@ -1,6 +1,6 @@
 # How certificates are protected today (Kosovo + abroad)
 
-Research for [idea #1, the certificate SaaS](IDEA-1-CERTIFICATE-SAAS.md). List of ideas: [IDEAS.md](IDEAS.md). Read 26 Nov 2026.
+Research for [idea #1, the certificate SaaS](IDEA-1-CERTIFICATE-SAAS.md). List of ideas: [PROMISING-IDEAS.md](PROMISING-IDEAS.md). Read 26 Nov 2026.
 
 ✅ = page read and checked · ⚠️ = snippet only · ❓ = couldn't confirm.
 

@@ -1,7 +1,7 @@
 # Research per track
 
 ✅ = page or file read. ⚠️ = search summary only. Fraud cases are allegations unless stated. Research only: nobody contacted, no code written.
-Related: [ORAZERO.md](ORAZERO.md) · [IDEAS.md](IDEAS.md) · [REGISTRY.md](REGISTRY.md) · [README](../README.md)
+Related: [ORAZERO.md](ORAZERO.md) · [PROMISING-IDEAS.md](PROMISING-IDEAS.md) · [REGISTRY.md](REGISTRY.md) · [README](../README.md)
 
 > **Answer first**
 > - **Top 3:** 1A "Valid on that date" (C1) · 3A OraZero (C3) · 2A CertPass (C2).

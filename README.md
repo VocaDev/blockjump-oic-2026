@@ -2,6 +2,8 @@
 
 **Status: Lead idea: #1 Certificate SaaS (C1). Not locked yet. Read [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) first.**
 
+Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
+
 ## What it is
 
 BlockJump Open Innovation Challenges 2026 is a competition run by Kutia and Compellio for BlockJump graduates and university students in Kosovo. Teams build a working proof of concept on the Compellio Registry (a blockchain-anchored record store) and show a real user and a real buyer.
@@ -18,7 +20,7 @@ Official page: [kutia.net/block-jump-kosovo/open-innovation-challenges](https://
 
 Briefs: [C1](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_1_-_Certifications_v1.2.pdf) · [C2](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_2_-_Digital_Product_Passports_v1.2.pdf) · [C3](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_3_-_Cybersecurity_v1.2.pdf)
 
-Best option per challenge so far (details in [docs/IDEAS.md](docs/IDEAS.md) and [docs/RESEARCH.md](docs/RESEARCH.md)):
+Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) and [docs/RESEARCH.md](docs/RESEARCH.md)):
 
 - **C1:** "Valid on that date" (training certificates plus the provider's accreditation history). Backup: Gati.
 - **C2:** CertPass (product passport with certificates checked against the certifier's own record). Other: Trungu.
@@ -41,7 +43,7 @@ Best option per challenge so far (details in [docs/IDEAS.md](docs/IDEAS.md) and 
 
 ## How we decide
 
-- Research pick: "Valid on that date" (C1), a close call with OraZero (C3). See the switch rule in [docs/IDEAS.md](docs/IDEAS.md#how-we-decide).
+- Research pick: "Valid on that date" (C1), a close call with OraZero (C3). See the switch rule in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md#how-we-decide).
 
 ## Open next steps
 
@@ -57,7 +59,8 @@ Best option per challenge so far (details in [docs/IDEAS.md](docs/IDEAS.md) and 
 |---|---|
 | [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
 | [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
-| [docs/IDEAS.md](docs/IDEAS.md) | The shortlist, the maybes, the dropped ideas, earlier candidates |
+| [docs/ALL-IDEAS.md](docs/ALL-IDEAS.md) | Every idea raised, one row each, with status (⚪ new · 🟢 promising · 🔴 dropped) |
+| [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) | The shortlist with full cards, the maybes, the dropped ideas, earlier candidates |
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |

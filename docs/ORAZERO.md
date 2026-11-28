@@ -1,6 +1,6 @@
 # OraZero (C3, Cybersecurity)
 
-✅ = source page or file read. Other ideas: [IDEAS.md](IDEAS.md). Research: [RESEARCH.md](RESEARCH.md). Registry notes: [REGISTRY.md](REGISTRY.md).
+✅ = source page or file read. Other ideas: [PROMISING-IDEAS.md](PROMISING-IDEAS.md). Research: [RESEARCH.md](RESEARCH.md). Registry notes: [REGISTRY.md](REGISTRY.md).
 
 Status: recommended as one of the top 3, not decided.
 

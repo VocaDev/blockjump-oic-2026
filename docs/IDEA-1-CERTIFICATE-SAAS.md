@@ -1,6 +1,6 @@
 # Idea 1: Certificate SaaS (C1)
 
-Status: **lead idea, not locked.** Shaped by UIBM's reply and the [certificates landscape](LANDSCAPE.md). The full list is in [IDEAS.md](IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md).
+Status: **lead idea, not locked.** Shaped by UIBM's reply and the [certificates landscape](LANDSCAPE.md). The full list is in [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md).
 
 ## One line
 
