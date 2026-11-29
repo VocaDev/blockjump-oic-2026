@@ -1,6 +1,22 @@
-# Idea 1: Certificate SaaS (C1)
+# Idea 1: Ura, the certificate bridge (C1)
 
-Status: **lead idea, not locked.** Shaped by UIBM's reply and the [certificates landscape](LANDSCAPE.md). The full list is in [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md).
+Formerly "Certificate SaaS" (the file name stays). Status: **lead idea, not locked.** Shaped by UIBM's reply and the [certificates landscape](LANDSCAPE.md). The full list is in [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md).
+
+## Ura: the certificate bridge
+
+*"Ura" means "bridge" in Albanian.* One portal, two sides:
+
+- **Issuer side** (courses, academies, language schools, training centres, UIBM):
+  - signs up with a verified identity and accreditation;
+  - uploads or creates certificates; the portal **checks every one before it goes to the student**: required fields, the issuer was accredited for that course on that date, no duplicate codes, dates and hours make sense;
+  - then it registers the certificate and prints the QR.
+- **Verifier side** (companies hiring, HR, tender committees, embassies, other schools): scan the QR, type the code, or upload a list for a bulk check. The answer is **valid · forged · revoked · backdated**, plus whether the issuer was accredited then. Free.
+- **Who pays:** issuers pay (credibility, fewer verification calls, certificates students can share online); verifiers use it free. The pain sits with the verifiers (KEK checked 471 candidates by hand), so they get it free.
+- **Add-ons:** the German pack and CPD for health chambers stay add-ons (see [PROMISING-IDEAS.md](PROMISING-IDEAS.md)). The teammate's "tender file check" could later become Ura's "tender mode".
+- **How we win:**
+  - **70% (it works):** the version history *is* the product. Demo: issue → scan green → edited PDF red → "valid today but not on 16 Oct" → HR bulk check of 30 codes.
+  - **30% (real user and buyer):** UIBM's coordinator called diplomas "very relevant and needed" (a letter of interest is realistic); KEK checked 471 candidates by hand; no local competitor found.
+- **Risks:** probably the most crowded challenge; issuers' willingness to pay isn't proven yet (10 provider conversations planned).
 
 ## One line
 

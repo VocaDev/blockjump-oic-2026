@@ -1,6 +1,6 @@
 # BlockJump Open Innovation Challenges 2026
 
-**Status: Lead idea: #1 Certificate SaaS (C1). Not locked yet. Read [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) first.**
+**Status: Lead idea: Ura, the certificate bridge (C1). Not locked yet. Shortlist: docs/PROMISING-IDEAS.md.**
 
 Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 

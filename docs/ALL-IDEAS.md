@@ -13,13 +13,13 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 
 | # | Idea | Challenge | One line | Status |
 |---|---|---|---|---|
-| 1 | Certificate SaaS | C1 | Course providers issue signed certificates with a QR; one scan shows valid, fake or edited. Add-ons: German pack (recognition view), CPD for health chambers. | 🟢 |
+| 1 | Ura (certificate bridge, ex Certificate SaaS) | C1 | Portal with two sides: issuers register certificates after the portal checks them; verifiers scan or bulk-check for free (valid, forged, revoked, backdated). Add-ons: German pack, CPD for health chambers. | 🟢 |
 | 2 | Publiko | C3 | Private, tamper-evident results lists: each student finds their row with a private code; silent edits show as new versions. | 🟢 |
 | 3 | Zarfi | C3 | Sealed exam papers with signed handovers and per-copy variant IDs, so a leaked photo points to the copy. | 🟢 |
 | 4 | Pastër | C2 | Fresh-milk passport: litres from farms vs litres needed for the output. Teammate review recommends it first (PR #1). | 🟢 |
-| 5 | NotaGjurmë | C3 | Signed grade history: every grade and later change is a version; the nightly check flags database edits. | 🟢 |
-| 6 | StafiKyç | C1 | In tenders the engineer signs that he works for this bidder; past clients sign references. | 🟢 |
-| 7 | Tender file check | C1 | Committee scans each document in a bid and sees if it was valid on the deadline date. Combines Certificate SaaS + CertPass + StafiKyç. Added by a teammate (PR #1) as the backup to Pastër; not scored yet, so ⚪. | ⚪ |
+| 5 | NotaGjurmë | C3 | Signed grade history: every grade and later change is a version; the nightly check flags database edits. Removed from the shortlist by the team lead, 29 Nov; could be Publiko phase 2. | ⚪ |
+| 6 | StafiKyç | C1 | In tenders the engineer signs that he works for this bidder; past clients sign references. Removed from the shortlist by the team lead, 29 Nov; could become Ura's tender mode. | ⚪ |
+| 7 | Tender file check | C1 | Committee scans each document in a bid and sees if it was valid on the deadline date. Combines Ura + CertPass + StafiKyç. Added by a teammate (PR #1) as the backup to Pastër; not scored yet, so ⚪. | ⚪ |
 | 8 | OraZero | C3 | Incident clock for financial firms: the Central Bank checks its 4-hour reporting rule itself. Plan in [ORAZERO.md](ORAZERO.md). | ⚪ |
 | 9 | CertPass | C2 | Product passport whose test certificates come from the certifier's own record; "valid on shipping day?" is answered. | ⚪ |
 | 10 | Trungu | C2 | Timber passport for the EU deforestation rule; real law, but wood is only €5M of Kosovo's EU exports. | ⚪ |
@@ -28,7 +28,7 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 13 | ArkivSeal | C3 | Freeze archive boxes so "old" forged documents can't appear later; buyer is the government. | ⚪ |
 | 14 | KutiaZezë | C3 | "Black box" for server and admin logs, anchored every 10-60 minutes; judges may say standard log tools suffice. | ⚪ |
 | 15 | Gati | C1 | Germany-ready nurse dossier from three issuers; real route but needs three issuers to join. | ⚪ |
-| 16 | Plain UMIB diploma checker | C1 | Dropped: a copy of what the university's own system already does (the upgrade lives in #1). | 🔴 |
+| 16 | Plain UMIB diploma checker | C1 | Dropped: a copy of what the university's own system already does (the upgrade lives in Ura, #1). | 🔴 |
 | 17 | TezaLog | C1 | Dropped: a bought thesis is false from version 1, so the clock doesn't catch it. | 🔴 |
 | 18 | FitSeal | C1 | Dropped: can't prove the person was present. | 🔴 |
 | 19 | Kaska | C1 | Dropped: backdating of training certificates is unproven. | 🔴 |
