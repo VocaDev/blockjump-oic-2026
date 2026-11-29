@@ -106,7 +106,9 @@ Scores in the cards come from different research rounds (24-26 Nov), so treat th
 ## How we decide
 
 - The team lead set this 4-idea shortlist on 29 Nov. Ura is the lead idea; nothing is locked.
-- **Switch rule (3 Dec):** go OraZero (see [ALL-IDEAS.md](ALL-IDEAS.md) and [ORAZERO.md](ORAZERO.md)) if no trainer or AKK contact commits to a letter, or a firm supervised by the Central Bank (or the Banking Association) says it will sign. Go CertPass if a Kosovo exporter will sign.
+- Decide this weekend (29-30 Nov), not 3 Dec.
+- Validate Ura with 10 short provider conversations (has anyone faked your certificate? how do employers check today? would you pay ~€1 per certificate?).
+- Ask UIBM for a meeting and a letter of interest.
 - The UMIB career office may answer "UMIB needs X": that can tip it to C1.
 - The application form asks for the challenge. Whether it can change later is unknown, so ask first.
 

@@ -22,9 +22,9 @@ Briefs: [C1](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_1_
 
 Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) and [docs/RESEARCH.md](docs/RESEARCH.md)):
 
-- **C1:** "Valid on that date" (training certificates plus the provider's accreditation history). Backup: Gati.
-- **C2:** CertPass (product passport with certificates checked against the certifier's own record). Other: Trungu.
-- **C3:** OraZero (incident clock for financial firms under the Central Bank rule). Other: ReleaseSeal.
+- **C1:** Ura, the certificate bridge (issuers register checked certificates; verifiers check them free).
+- **C2:** Pastër (fresh-milk passport).
+- **C3:** Publiko (private, tamper-evident results lists). Second: Zarfi (sealed exam papers).
 
 ## Rules for all three
 
@@ -43,7 +43,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 ## How we decide
 
-- Research pick: "Valid on that date" (C1), a close call with OraZero (C3). See the switch rule in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md#how-we-decide).
+- Lead idea: Ura (C1). Decide this weekend (29-30 Nov); the steps are in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md#how-we-decide).
 
 ## Open next steps
 
@@ -60,7 +60,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
 | [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
 | [docs/ALL-IDEAS.md](docs/ALL-IDEAS.md) | Every idea raised, one row each, with status (⚪ new · 🟢 promising · 🔴 dropped) |
-| [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) | The shortlist with full cards, the maybes, the dropped ideas, earlier candidates |
+| [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) | The shortlist of 4 ideas with full cards, and how we decide |
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
