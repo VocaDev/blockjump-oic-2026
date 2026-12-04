@@ -64,7 +64,6 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
-| [docs/ANALIZA-TRINGA.md](docs/ANALIZA-TRINGA.md) | Tringa's review of everyone's work, her pick (Ura), a new idea (Bilanci Një), her role and a 9-day plan (Albanian) |
-| [docs/TRI-MEGA-IDE.md](docs/TRI-MEGA-IDE.md) | Three new researched ideas, one per challenge: Dosja e Gjallë e Kandidatit (C1), SpecPass (C2), Gjurma e Pronës (C3), with sources, demo and build plan (Albanian). Notes: docs/mega-ide-notes/ |
+| [docs/TRINGA.md](docs/TRINGA.md) | Tringa's findings in one file (Albanian): review of everyone's work, her pick (Ura), Bilanci Një, three new researched ideas (Dosja e Gjallë e Kandidatit C1, SpecPass C2, Gjurma e Pronës C3), her role and a 9-day plan. Sources: docs/TRINGA-burimet/ |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
