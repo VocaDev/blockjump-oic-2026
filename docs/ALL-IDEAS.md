@@ -42,3 +42,7 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 27 | SAGE Clock | C3 | Merged into OraZero: same product, weaker hook. | 🔴 |
 | 28 | PentestProof | C3 | Merged into OraZero: has a rule hook but no abuse case. | 🔴 |
 | 29 | Filigran ID | C2 | Dropped: weakest "why blockchain", small market. | 🔴 |
+| 30 | Origjinali | C3 | Newsrooms and public figures register originals (SHA-256 + perceptual hash); anyone uploads a viral clip and sees "aired by RTK, unchanged", "changed here" or "not in register". Cases: RTK/KTV deepfake health scams (Feb 2026), AI election fakes (Jun 2026). | ⚪ |
+| 31 | IBAN-Roja | C3 | Supplier bank account as a versioned record; a payer sees "this IBAN was added 2 hours ago" before paying. Against invoice fraud; hook: Kosovo's SEPA application and EU Verification of Payee. | ⚪ |
+| 32 | Vula Zyrtare | C3 | Institutions register each official SMS/email campaign and case number; citizens check if "Police" really sent it. Cases: fake police emails (Nov 2025), fake traffic-fine SMS (Jun 2026). Better as an Origjinali feature. | ⚪ |
+| 33 | Kopja e Pastër | C3 | Nightly Merkle root of backups anchored; after ransomware, shows the last clean backup and whether "leaked" files are real. Case: KFC Kosova (Aug 2026). Overlaps KutiaZezë. | ⚪ |
