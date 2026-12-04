@@ -42,3 +42,4 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 27 | SAGE Clock | C3 | Merged into OraZero: same product, weaker hook. | 🔴 |
 | 28 | PentestProof | C3 | Merged into OraZero: has a rule hook but no abuse case. | 🔴 |
 | 29 | Filigran ID | C2 | Dropped: weakest "why blockchain", small market. | 🔴 |
+| 34 | Bilanci Një | C1 or C3 | One set of financial statements a bank can verify: the auditor or licensed accountant seals the statements (salted hash per key line); the bank scans and sees "same as audited", "net profit does not match" or "restated in v2". Card: [ANALIZA-TRINGA.md](ANALIZA-TRINGA.md#4-ide-e-re-bilanci-një-pasqyra-financiare-e-vetme-që-banka-mund-ta-verifikojë). Numbered 34 because the C3 branch adds 30-33. | ⚪ |
