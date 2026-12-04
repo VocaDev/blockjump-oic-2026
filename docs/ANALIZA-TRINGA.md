@@ -135,6 +135,10 @@ Nëse ekipi vendos C3, **IBAN-Roja** është zgjedhja ime e dytë, para Origjina
 
 ---
 
+## 4b. Tri mega ide të reja
+
+Pas një kërkimi të thellë kam shtuar edhe tri ide të reja, një për secilën sfidë: **Dosja e Gjallë e Kandidatit** (C1, patentat), **SpecPass** (C2, speci dhe ajvari për eksport) dhe **Gjurma e Pronës** (C3, dokumentet e pronës). Kartat e plota janë te [TRI-MEGA-IDE.md](TRI-MEGA-IDE.md).
+
 ## 5. Çka mund të bëj unë (Tringa) në hackathon
 
 1. **Pjesa e 30%, letrat e interesit dhe plani i adoptimit:** kontaktoj UIBM-në (zyra e studentëve dhe zyra e karrierës) për Ura-n dhe 2–3 qendra trajnimi të akredituara. Nëse marrim Bilanci Një, kontaktoj edhe zyrat e kontabilitetit dhe profesorët.
