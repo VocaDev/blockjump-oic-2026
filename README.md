@@ -67,5 +67,6 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 | [docs/LETRAT-E-INTERESIT.md](docs/LETRAT-E-INTERESIT.md) | Letter-of-interest drafts in Albanian for the Top 3 (first message + non-binding letter per door) and a tracking table |
+| [docs/RAPORTI-DHE-VIDEO.md](docs/RAPORTI-DHE-VIDEO.md) | Skeleton for the 4-page report and the 2-minute video, mapped to the 70/30 scoring (OraZero as the example; swap points marked ✏️) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
