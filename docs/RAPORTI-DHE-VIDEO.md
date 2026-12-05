@@ -9,7 +9,7 @@
 - **Pa pitch:** AI vetvetiu nuk merr pikë.
 - Pa raport, repo ose video, ose pa integrimin me Registry, nuk merr pikë fare.
 
-**Kujdes:** template-i zyrtar i Compellio-s nuk është marrë ende. Faqja kutia.net nuk hapet nga këtu, dhe në [research notes](../docs/RESEARCH.md) shënohet si ❓. Kur të shkarkohet, ndiqni titujt e tij dhe fusni përmbajtjen më poshtë nën to.
+**Kujdes:** template-i zyrtar i Compellio-s nuk është marrë ende. Faqja kutia.net nuk hapet nga këtu, dhe në [research notes](RESEARCH.md) shënohet si ❓. Kur të shkarkohet, ndiqni titujt e tij dhe fusni përmbajtjen më poshtë nën to.
 
 ---
 
