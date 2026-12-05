@@ -90,11 +90,11 @@ Full plan: [ORAZERO.md](ORAZERO.md).
 
 **Pranimi** (C3): when a software company delivers a new version, the company and the client both sign the exact build that was tested and accepted; a swapped build turns red. It has the strongest EU legal demand (CRA, NIS2) and the smallest build, but its buyers are mostly abroad, because Kosovo IT firms mostly sell abroad. Sources: ✅ [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf) · ✅ [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015).
 
-**Origjinali** (C3, PR #2): a register of originals against deepfakes. The most "wow", but nobody pays and the image matching runs outside the Registry.
+**Origjinali** (C3, [full card](C3-NEW-IDEAS.md)): a register of originals against deepfakes. The most "wow", but nobody pays and the image matching runs outside the Registry.
 
 **Rikthimi** (C3): the client witnesses a backup restore test. DORA Art. 12; the National Audit Office found no plan for restoring emergency services on e-Kosova (Sep 2025). Harder to build.
 
-**IBAN-Roja** (C3, PR #2): a versioned supplier bank account, where the version's age is the fraud signal.
+**IBAN-Roja** (C3, [full card](C3-NEW-IDEAS.md)): a versioned supplier bank account, where the version's age is the fraud signal.
 
 **Dosja e Gjallë e Kandidatit** (C1, PR #3): a driving-licence file that grows version by version; a local driving school is reachable.
 
