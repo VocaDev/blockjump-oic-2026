@@ -2,6 +2,8 @@
 
 **Status: Top 3: OraZero (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
 
+**Mockups of the Top 3 (design canvas, open to anyone with the link):** [BlockJump Top 3 mockups](https://claude.ai/artifact/5MZzyMs5G4ssWaTg5h118V#page-dcb81aee8d83). Main screen and a second view for OraZero, Ura and Gjurma e Pronës. Demo data only.
+
 Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 
 ## What it is

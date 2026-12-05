@@ -2,6 +2,8 @@
 
 Status: Leaning Challenge 3 (Cybersecurity). Not locked. Deadline Sun 13 Dec, 23:59 CET.
 
+**Mockups of the Top 3 (design canvas, open to anyone with the link):** [BlockJump Top 3 mockups](https://claude.ai/artifact/5MZzyMs5G4ssWaTg5h118V#page-dcb81aee8d83). Main screen and a second view for OraZero, Ura and Gjurma e Pronës. Demo data only.
+
 The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md) and the [README](../README.md). Full research: [RESEARCH.md](RESEARCH.md).
 
 ## Why C3 now
