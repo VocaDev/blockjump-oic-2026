@@ -14,9 +14,9 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | # | Idea | Challenge | One line | Status |
 |---|---|---|---|---|
 | 1 | Ura (certificate bridge, ex Certificate SaaS) | C1 | Portal with two sides: issuers register certificates after the portal checks them; verifiers scan or bulk-check for free (valid, forged, revoked, backdated). Add-ons: German pack, CPD for health chambers. | 🟢 |
-| 2 | Publiko | C3 | Private, tamper-evident results lists: each student finds their row with a private code; silent edits show as new versions. | 🟢 |
-| 3 | Zarfi | C3 | Sealed exam papers with signed handovers and per-copy variant IDs, so a leaked photo points to the copy. | 🟢 |
-| 4 | Pastër | C2 | Fresh-milk passport: litres from farms vs litres needed for the output. Teammate review recommends it first (PR #1). | 🟢 |
+| 2 | Publiko | C3 | Private, tamper-evident results lists: each student finds their row with a private code; silent edits show as new versions. | ⚪ off shortlist 5 Dec |
+| 3 | Zarfi | C3 | Sealed exam papers with signed handovers and per-copy variant IDs, so a leaked photo points to the copy. | ⚪ off shortlist 5 Dec |
+| 4 | Pastër | C2 | Fresh-milk passport: litres from farms vs litres needed for the output. Teammate review recommends it first (PR #1). | ⚪ off shortlist 5 Dec |
 | 5 | NotaGjurmë | C3 | Signed grade history: every grade and later change is a version; the nightly check flags database edits. Removed from the shortlist by the team lead, 29 Nov; could be Publiko phase 2. | ⚪ |
 | 6 | StafiKyç | C1 | In tenders the engineer signs that he works for this bidder; past clients sign references. Removed from the shortlist by the team lead, 29 Nov; could become Ura's tender mode. | ⚪ |
 | 7 | Tender file check | C1 | Committee scans each document in a bid and sees if it was valid on the deadline date. Combines Ura + CertPass + StafiKyç. Added by a teammate (PR #1) as the backup to Pastër; not scored yet, so ⚪. | ⚪ |
@@ -25,7 +25,7 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 10 | Trungu | C2 | Timber passport for the EU deforestation rule; real law, but wood is only €5M of Kosovo's EU exports. | ⚪ |
 | 11 | ReleaseSeal | C3 | Release evidence and flaw clock for software exporters; Rekor already does the core. | ⚪ |
 | 12 | AccessTrail | C3 | Sealed access grants and hourly log fingerprints for IT exporters; no local abuse case, overlaps OraZero. | ⚪ |
-| 13 | ArkivSeal | C3 | Freeze archive boxes so "old" forged documents can't appear later; buyer is the government. | ⚪ |
+| 13 | ArkivSeal | C3 | Freeze archive boxes so "old" forged documents can't appear later; buyer is the government. | 🟢 now Gjurma e Pronës (teammate, PR #3) |
 | 14 | KutiaZezë | C3 | "Black box" for server and admin logs, anchored every 10-60 minutes; judges may say standard log tools suffice. | ⚪ |
 | 15 | Gati | C1 | Germany-ready nurse dossier from three issuers; real route but needs three issuers to join. | ⚪ |
 | 16 | Plain UMIB diploma checker | C1 | Dropped: a copy of what the university's own system already does (the upgrade lives in Ura, #1). | 🔴 |
@@ -42,3 +42,4 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 27 | SAGE Clock | C3 | Merged into OraZero: same product, weaker hook. | 🔴 |
 | 28 | PentestProof | C3 | Merged into OraZero: has a rule hook but no abuse case. | 🔴 |
 | 29 | Filigran ID | C2 | Dropped: weakest "why blockchain", small market. | 🔴 |
+| 30 | Pranimi | C3 | Vendor and client co-sign the exact build tested and accepted; a swapped build turns red. | 🟢 |

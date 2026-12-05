@@ -1,6 +1,6 @@
 # BlockJump Open Innovation Challenges 2026
 
-**Status: Lead idea: Ura, the certificate bridge (C1). Not locked yet. Shortlist: docs/PROMISING-IDEAS.md.**
+**Status: Top 3: Pranimi (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. See docs/PROMISING-IDEAS.md.**
 
 Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 

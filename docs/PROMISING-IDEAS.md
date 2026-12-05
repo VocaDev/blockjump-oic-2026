@@ -1,115 +1,84 @@
-# Promising ideas
+# Promising ideas: Top 3 + honorable mentions (5 Dec 2026)
 
-The serious shortlist: **4 ideas**, set by the team lead on 29 Nov and ranked in the order below. Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md) and the [README](../README.md). Full research: [RESEARCH.md](RESEARCH.md).
+Status: Leaning Challenge 3 (Cybersecurity). Not locked. Deadline Sun 13 Dec, 23:59 CET.
 
-Status: shortlist set, challenge not locked.
+The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md) and the [README](../README.md). Full research: [RESEARCH.md](RESEARCH.md).
+
+## Why C3 now
+
+- A faculty teaching assistant advised the team to go for cybersecurity because the other two challenges are "nothing wow".
+- Demand research found the strongest legal push in C3: the EU Cyber Resilience Act (reporting live since 11 Sep 2026), NIS2 supply-chain security, DORA backup testing, and Kosovo's National Audit Office finding that state software changes are approved by email with no standard test report (Sep 2025).
+- C1's paying demand is weak: course providers pay mainly for marketing.
+
+## Top 3
 
 | # | Idea | Challenge | Why it can win |
 |---|---|---|---|
-| 1 | Ura: the certificate bridge | C1 | Version history is the product; UIBM called diplomas "very relevant and needed" |
-| 2 | Publiko: private, tamper-evident results lists | C3 | Clear demo ("row 41 changed, no reason"); UIBM's €20,000 fine |
-| 3 | Zarfi: sealed exam papers, traceable leaks | C3 | Best "wow" demo; exam leaks are national news |
-| 4 | Pastër: fresh-milk passport | C2 | Newest national scandal; probably the least crowded challenge |
+| 1 | Pranimi | C3 | The strongest demand, the smallest build, and it fits C3's sector, "IT companies" |
+| 2 | Ura, the certificate bridge | C1 | The only idea with written user interest (UIBM) |
+| 3 | Gjurma e Pronës | C3 | The strongest real cases (€12M); a Mitrovica notary is reachable. From a teammate's analysis, PR #3 |
 
-Scores in the cards come from different research rounds (24-26 Nov), so treat them as rough. A teammate's review recommends **Pastër first**, with the tender file check as the backup (see PR #1); the order above is the team lead's.
+## 1. Pranimi (C3)
 
-## 1. Ura: the certificate bridge (C1)
+*"Pranimi" means "acceptance" in Albanian.*
+
+- **What:** when a software company delivers a new version, the company and the client both sign the exact build that was tested and accepted; the signatures go into the Registry. A different or poisoned build can't inherit the approval and turns red.
+- **Why it can win:**
+  - **70% (it works):** build size S, the smallest of the three. The red "swapped build" moment is easy to show in two minutes.
+  - **30% (real user and buyer):** the EU CRA and NIS2 push suppliers to prove what they delivered. Three quarters of Kosovo IT firms exported in 2025 and a third had a cyber incident (STIKK IT Barometer 2025). The National Audit Office found, in Sep 2025, no standard testing and approval for state software. Free tools like Sigstore prove what was built, not that the client accepted it.
+- **Demo:** the client approves build A → an attacker slips in build B carrying A's approval → instantly red → the real build B is approved as a new version, with history visible.
+- **Risk:** no company has said yes yet. Letter routes: a STIKK member IT firm, or UIBM as the accepting client.
+- **Sources:**
+  - [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf)
+  - [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015)
+
+## 2. Ura, the certificate bridge (C1)
 
 *"Ura" means "bridge" in Albanian.* Formerly "Certificate SaaS". Full idea card: [IDEA-1-CERTIFICATE-SAAS.md](IDEA-1-CERTIFICATE-SAAS.md).
 
-- **What:** one portal with two sides. Issuers (courses, academies, language schools, training centres, UIBM) register certificates after the portal checks them. Verifiers (hiring companies, HR, tender committees, embassies, other schools) check them. Each certificate is **signed** (not encrypted) with the issuer's own key, registered in the Compellio Registry, and printed with a QR + short code; the paper copy keeps the issuer's stamp.
-- **Issuer side:**
-  - signs up with a verified identity and accreditation;
-  - the portal **checks every certificate before it goes to the student**: required fields, the issuer was accredited for that course on that date, no duplicate codes, dates and hours make sense;
-  - then it registers the certificate and prints the QR.
-- **Verifier side (free):** scan the QR, type the code, or upload a list for a bulk check. The answer is **valid · forged · revoked · backdated**, plus whether the issuer was accredited then.
-- **Who pays:** issuers pay (per certificate or monthly); verifiers use it free.
-- **Flow:** issuer joins (we check AKK accreditation) → portal validates and registers each certificate → signed PDF to the student + printed copy with QR → anyone scans: **green** valid · **red** fake or edited · **amber** dated later than it claims · "was the issuer accredited **on that date**?".
-- **Registry:** `ISSUER` record per issuer (accredited → suspended → restored), `CERT` record per certificate (issued → corrected → revoked). Fingerprint of the PDF, the issuer's signature, the claimed date; name and ID only as salted fingerprints. Search by unique tags, filtered in the app (local Registry limits, see [REGISTRY.md](REGISTRY.md)).
-- **Why blockchain:** many private issuers, no shared register of issued certificates (AKK checks institutions only ✅), and even **we** can't quietly change a certificate: the fingerprints are on-chain.
-- **How we win:**
-  - **70% (it works):** the version history *is* the product. Demo: issue → scan green → edited PDF red → "valid today but not on 16 Oct" → HR bulk check of 30 codes.
-  - **30% (real user and buyer):** UIBM's coordinator called diplomas "very relevant and needed" (a letter of interest is realistic); KEK checked 471 candidates by hand ✅; no local competitor found.
-- **Pain ✅:**
-  - A Prizren centre not accredited by AKK allegedly issued ~1,679 vocational diplomas since 2019 at ~€300 each ([lajmi.net, 18 Aug 2026](https://lajmi.net/leshohen-rreth-1679-diploma-per-aftesim-profesional-pa-trajnime-perfitimi-dyshohet-500-mije-euro-arrestohet-pronari-i-qendres-ne-prizren/)).
-  - Suharekë €490k tender: the winner's certificate was suspended 1-23 Oct 2026 while the QR check said "Valid" ([rajoni.org, 10 Nov 2026](https://rajoni.org/tenderi-gjysme-milionesh-te-suharekes-komuna-e-rekomandon-per-kontrate-kompanine-me-certifikata-te-suspenduar-dyshohet-edhe-per-falsifkim-te-dokumenteve/)).
-- **Compared with AlmaMint (Compellio):** no wallet needed, works on paper, Albanian, tied to AKK. A team member's AlmaMint certificates could not be claimed because the wallet check failed.
-- **Risks:**
-  - probably the most crowded challenge (a guess);
-  - issuers' willingness to pay isn't proven yet (10 provider conversations planned);
-  - a dishonest issuer can still certify someone who never attended;
-  - the local Registry signs with one wallet, so each issuer's identity comes from its own key in our app (say so in the report).
-- **Letter targets:** private accredited trainers (ICT, language, vocational), the UMIB career office as a verifier, AKK (info.akk@rks-gov.net).
-- **UIBM's reply (26 Nov):** UIBM's coordinator, after consulting the student office, calls Challenge 1 "very relevant and needed". UIBM's SMU verifies by personal number. He invites a more advanced solution that is easier for employers in Kosovo and abroad, and offers to collaborate. C2: no need at UIBM. C3: no system yet, but open to a new solution UIBM could use and share.
-- **Add-ons:**
-  - **German pack (AnerkennungPack):** the same QR opens a German view ("Echt" / "Manipuliert") plus an EU digital-credential export; hashes of the sworn translation and the accreditation e-confirmation are added as versions. Pain ✅: Germany's ZAB degree evaluation costs €208 and takes up to 3 months; ZAB applications rose from 45,200 (2022) to over 118,000 (2024) and include authenticity checks; the German embassy in Pristina legalises only civil-status documents (2021 leaflet; diplomas not mentioned). Payer: graduates (~€15-25 per pack) or recruitment agencies.
-  - **CPD for health chambers (Licenca Live):** issuers register continuing-education certificates through Ura; the chamber validates them for relicensing and shows live "good standing". Pain ✅: Nov 2022, the Chamber of Nurses suspended a licence for a year over forged certificates supplied to colleagues (RTK, Dukagjini).
-  - **Tender mode (later):** the teammate's "tender file check" (see [ALL-IDEAS.md](ALL-IDEAS.md)) could become Ura's tender mode: a committee scans each document in a bid and sees if it was valid on the deadline date.
-- **Two cautions:** link the Accreditation Agency's free online e-confirmations (verifiable on its site since Aug 2021 ✅) instead of rebuilding them. Never show personal numbers in public views: UIBM was fined €20,000 by the privacy agency in Jun 2025 for a student list with ID numbers ✅. Pitch it as the private way to publish, not as blame.
-- **Score:** 79-86 (rough).
-- **More:** how certificates are protected in Kosovo and abroad, with competitor prices, in [LANDSCAPE.md](LANDSCAPE.md).
+- **What:** one portal with two sides. Issuers (courses, academies, language schools, training centres, UIBM) register certificates after the portal checks them: required fields, accreditation for that course on that date, no duplicate codes, sensible dates and hours. Verifiers (hiring companies, HR, tender committees, embassies, other schools) check them free by QR, code or bulk list, and get **valid · forged · revoked · backdated**. Each certificate is signed with the issuer's own key and registered in the Registry (one `ISSUER` record per issuer, one `CERT` record per certificate); the paper copy keeps the issuer's stamp.
+- **Why it can win:**
+  - **70% (it works):** the version history *is* the product.
+  - **30% (real user and buyer):** UIBM's coordinator, after consulting the student office, called diplomas "very relevant and needed", invited a more advanced solution that is easier for employers in Kosovo and abroad, and offered to collaborate (26 Nov). KEK checked 471 candidates by hand ✅. No local competitor found. Issuers pay; verifiers check free.
+- **Demo:** issue → scan green → edited PDF red → "valid today but not on 16 Oct" → HR bulk check of 30 codes.
+- **Risk:**
+  - "Not wow": probably the most crowded challenge (a guess).
+  - Course providers don't care much, and issuers' willingness to pay isn't proven.
+  - UIBM documents already carry a QR.
+  - A dishonest issuer can still certify someone who never attended.
+- **Sources:**
+  - ✅ A Prizren centre not accredited by AKK allegedly issued ~1,679 vocational diplomas since 2019 at ~€300 each ([lajmi.net, 18 Aug 2026](https://lajmi.net/leshohen-rreth-1679-diploma-per-aftesim-profesional-pa-trajnime-perfitimi-dyshohet-500-mije-euro-arrestohet-pronari-i-qendres-ne-prizren/)).
+  - ✅ Suharekë €490k tender: the winner's certificate was suspended 1-23 Oct 2026 while the QR check said "Valid" ([rajoni.org, 10 Nov 2026](https://rajoni.org/tenderi-gjysme-milionesh-te-suharekes-komuna-e-rekomandon-per-kontrate-kompanine-me-certifikata-te-suspenduar-dyshohet-edhe-per-falsifkim-te-dokumenteve/)).
+  - How certificates are protected in Kosovo and abroad, with competitor prices: [LANDSCAPE.md](LANDSCAPE.md).
 
-## 2. Publiko: private, tamper-evident results lists (C3, UIBM)
+## 3. Gjurma e Pronës (C3)
 
-- **What:** exam results, admission, dorm and scholarship lists, and Senate decisions published with a QR. Each student finds their own row with a private code (no personal numbers on show); any silent edit after publishing shows as a new version with or without a reason.
-- **User / payer:** rectorate, faculty secretaries, students; UIBM pays first (~€1-2k/year, a guess), then other public bodies.
-- **Untrusted party:** the publisher itself (a swapped PDF or a backdated decision leaves no trace on a website).
-- **Registry:** one record per list or decision; v1 = file hash + one salted hash per row (personal number + a code given to the student), signed by the secretary; each correction = `PUT` with a reason; the app diffs v1 vs latest.
-- **Demo:** list published with codes only → student scans: "grade 8, unchanged since 14:02" → an admin moves one row → public page: "row 41 changed in v2, no reason" in red.
-- **How we win:**
-  - **70% (it works):** a clear demo ("row 41 changed, no reason"); no student-system integration needed.
-  - **30% (real user and buyer):** UIBM was fined €20,000 in 2025 for a list with ID numbers; pitch Publiko as the private way to publish, not as blame.
-- **Pain:**
-  - ✅ The privacy agency (AIP) fined UIBM **€20,000** for publishing a student list with personal ID numbers (Prishtina Insight, 26 Jun 2025; which list isn't said). Pitch Publiko as the private way to publish, not as blame.
-  - ✅ UIBM's Senate-decisions page links Google Docs/Drive files and a few PDFs, no QR, signature or hash; nothing newer than 2 Dec 2022.
-  - ✅ UP medicine admission, Jul 2025: ~1,800 applicants; those who missed by 0.66-1.6 points disputed the answer key (Periskopi).
-- **Score:** 59/70 · 26/30 = **85**.
-- **Risks:** small budget; overlaps ArkivSeal; raise the fine tactfully with UIBM.
-- **Phase 2 (idea):** NotaGjurmë, a signed grade history, could be added later (see [ALL-IDEAS.md](ALL-IDEAS.md)).
+*"Gjurma e Pronës" means "the property trail" in Albanian.* From a teammate's analysis (PR #3). Full card: docs/TRINGA.md in PR #3.
 
-## 3. Zarfi: sealed exam papers, traceable leaks (C3, UIBM)
+- **What:** every document behind a land plot (court rulings, archive records, sales) is registered when it is issued. Before notarising, the notary checks whether the document really existed at the issuer before that date.
+- **Why it can win:**
+  - **70% (it works):** the version history is the product: a document that was never registered at the issuer shows red.
+  - **30% (real user and buyer):** the strongest real cases of the three, up to €12M. A Mitrovica notary is reachable for a letter of interest.
+- **Demo:** an archive box is sealed → months later a "1960 ruling" appears that isn't in the sealed version → the notary's check turns red.
+- **Risk:**
+  - Protects only from the sealing day.
+  - The institutions are under investigation (political).
+  - The buyer is government.
+- **Sources** (✅ marks as in PR #3):
+  - ✅ Veternik: a forged 1960 ruling swapped 3.92 ha of state land worth ~€12M ([Prishtina Insight](https://prishtinainsight.com/fraud-and-institutional-neglect-enabled-12-million-euro-property-heist-in-prishtina-mag/)).
+  - ✅ Police, Nov 2025: a forgery network moving state land into private hands; five old typewriters were seized ([Kosovo Police](https://www.kosovopolice.com/en/state-property-forgery-network-busted-evidence-and-weapons-seized/)).
+  - ✅ Police, Feb 2026: a fake passport and a fake owner sold a property through a notary; the buyer paid €1,578,180 ([Kosovo Police](https://www.kosovopolice.com/en/four-persons-arrested-under-the-suspicion-of-fraud-forgery-of-documents-and-legalization-of-false-content/)).
 
-- **What:** seal the exam paper and answer key before the exam; every handover (reviewed, printed, opened in the hall) is signed by whoever receives it; each printed copy carries a variant ID, so a leaked photo points to the copy and the step.
-- **User / payer:** exam office and dean; UIBM, then the ministry's matura unit and recruitment boards (guesses: €1.5-3k/year or €50-100 per test).
-- **Untrusted party:** insiders (professor, print room) and an exam office that changes the key after seeing results.
-- **Registry:** v1 = hashes of paper and key, signed by the professor; each handover = `PUT`; variant IDs as salted hashes; after the exam a reveal must match v1. Only hashes stored, which fits the draft law's 6-month destruction rule.
-- **Demo:** a "leaked" photo maps to copy #17 and the print room · a changed answer for question 4 = hash mismatch · a legitimate correction appears as v5 signed by the dean.
-- **How we win:**
-  - **70% (it works):** the best "wow" demo: a leaked photo points to one copy and one step.
-  - **30% (real user and buyer):** exam leaks are national news (matura Jun 2026, recruitment test cancelled 2022); UIBM's exam office first, the state matura later.
-- **Pain:**
-  - ✅ 20 Jun 2026: an MP demanded the matura be annulled after questions circulated in online groups (Periskopi).
-  - ✅ 14 Jul 2022: the Prosecutorial Council cancelled a recruitment test entirely after leaked questions (Prishtina Insight / BIRN).
-  - ✅ Draft Law on the State Matura (Apr 2026), Arts 22-23: secrecy rests on signed confidentiality documents and offline storage; papers destroyed after 6 months.
-  - ⚠️ QKUK nurse hiring test: alleged leaked questions and raised scores.
-- **Score:** 61/70 · 22/30 = **83**.
-- **Risks:** traces leaks, doesn't stop phones in the hall; professors may resist per-copy variants.
+## Honorable mentions
 
-## 4. Pastër: fresh-milk passport for Kosovo dairy (C2)
+**Origjinali** (C3, PR #2): a register of originals against deepfakes. The most "wow", but nobody pays and the image matching runs outside the Registry.
 
-- **What:** proof that a cheese or yogurt was made from fresh Kosovo milk, not milk powder or palm oil. Scan the pack: "1,240 L from 12 farms", or red.
-- **User / payer:** honest dairies pay (~€150-300/month, a guess); shoppers, supermarkets and the food agency (AUV) check free. The milk farmers' association is a natural ally.
-- **Untrusted party:** the dairy (swaps in powder or palm oil). Farmers, the dairy and the lab write into one record none of them controls; a dairy's own database can be edited after an inspection.
-- **Registry:** `FARM` (herd size; new version when it changes) · `INTAKE` per dairy per month (each delivery = new version, signed by the farmer in our app) · `BATCH` (produced → lab result → recalled). The app sums the versions: litres received vs litres needed for the output, and vs what the herds can give. Per-farm figures as salted fingerprints; the public sees totals and pass/fail.
-- **Demo:** 12 farms deliver 2,500 L → dairy logs 500 kg cheese (needs ~4,000 L) → red gap → lab version shows vegetable fat → batch recalled → an honest yogurt scans green.
-- **How we win:**
-  - **70% (it works):** a demo with a red gap in litres, a lab version and a recalled batch, then an honest yogurt scanning green. It is the teammate's first pick (see PR #1).
-  - **30% (real user and buyer):** the newest national scandal (93 of 495 dairy samples mismatched) and probably the least crowded challenge.
-- **Pain ✅ (checked):**
-  - AUV found label mismatches in 93 of 495 dairy samples, 46 with palm oil; Vita named, paused work temporarily pending lab results (Shqiptarja, 4 Aug 2026).
-  - MINTI: coordinated label inspections in supermarkets from 7 Aug 2026; 14 Aug order to withdraw non-compliant products immediately (fines €3-9k for firms that ignore it).
-  - Milk subsidy pays per litre delivered to a licensed dairy (€0.07 / €0.04 / €0.02 by class) and needs AUV lab proof (ADA call, Jan 2026). So delivered litres already matter to the state.
-  - ❓ A ministerial decision of ~10 May 2026 banning milk powder and palm oil in dairies: snippet only, not confirmed.
-- **Score:** 59/70 · 23/30 = **82**.
-- **Risks:** no dairy has said yes yet; guilty dairies won't join; volumes are secret; yield per kg varies, so it only catches large-scale swaps; a dairy and its farmers could inflate litres together (the herd cap limits it).
+**Rikthimi** (C3): the client witnesses a backup restore test. DORA Art. 12; the National Audit Office found no plan for restoring emergency services on e-Kosova (Sep 2025). Harder to build.
 
-## How we decide
+**IBAN-Roja** (C3, PR #2): a versioned supplier bank account, where the version's age is the fraud signal.
 
-- The team lead set this 4-idea shortlist on 29 Nov. Ura is the lead idea; nothing is locked.
-- Decide this weekend (29-30 Nov), not 3 Dec.
-- Validate Ura with 10 short provider conversations (has anyone faked your certificate? how do employers check today? would you pay ~€1 per certificate?).
-- Ask UIBM for a meeting and a letter of interest.
-- The UMIB career office may answer "UMIB needs X": that can tip it to C1.
-- The application form asks for the challenge. Whether it can change later is unknown, so ask first.
+**Dosja e Gjallë e Kandidatit** (C1, PR #3): a driving-licence file that grows version by version; a local driving school is reachable.
 
-Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md).
+**Publiko, Zarfi, Pastër:** off the shortlist (no Kosovo demand evidence found for Publiko and Zarfi; no dairy partner for Pastër).
+
+Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). New ideas round in progress.
