@@ -1,6 +1,6 @@
 # BlockJump Open Innovation Challenges 2026
 
-**Status: Top 3: Pranimi (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. See docs/PROMISING-IDEAS.md.**
+**Status: Top 3: OraZero (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
 
 Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 
@@ -24,7 +24,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 - **C1:** Ura, the certificate bridge (issuers register checked certificates; verifiers check them free).
 - **C2:** none on the shortlist (Pastër is off).
-- **C3:** Pranimi (vendor and client co-sign the tested build), then Gjurma e Pronës (land-document trail).
+- **C3:** OraZero (a cyber-incident clock for financial firms), then Gjurma e Pronës (land-document trail).
 
 ## Rules for all three
 

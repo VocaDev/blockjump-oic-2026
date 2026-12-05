@@ -7,30 +7,45 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 ## Why C3 now
 
 - A faculty teaching assistant advised the team to go for cybersecurity because the other two challenges are "nothing wow".
-- Demand research found the strongest legal push in C3: the EU Cyber Resilience Act (reporting live since 11 Sep 2026), NIS2 supply-chain security, DORA backup testing, and Kosovo's National Audit Office finding that state software changes are approved by email with no standard test report (Sep 2025).
+- Demand research found the strongest legal push in C3. The one Kosovo firms can pay for today is OraZero's: banks, insurers, microfinance and payment firms must report cyber incidents to the Central Bank within 4 hours of discovery (since 1 Jun 2026). Behind it: the EU Cyber Resilience Act (reporting live since 11 Sep 2026), NIS2 supply-chain security, DORA backup testing, and Kosovo's National Audit Office finding that state software changes are approved by email with no standard test report (Sep 2025).
 - C1's paying demand is weak: course providers pay mainly for marketing.
 
 ## Top 3
 
 | # | Idea | Challenge | Why it can win |
 |---|---|---|---|
-| 1 | Pranimi | C3 | The strongest demand, the smallest build, and it fits C3's sector, "IT companies" |
+| 1 | OraZero | C3 | Sellable in Kosovo: banks, insurers, microfinance and payment firms must report cyber incidents to the Central Bank within 4 hours of discovery (since 1 Jun 2026); budget + legal reason to pay |
 | 2 | Ura, the certificate bridge | C1 | The only idea with written user interest (UIBM) |
 | 3 | Gjurma e Pronës | C3 | The strongest real cases (€12M); a Mitrovica notary is reachable. From a teammate's analysis, PR #3 |
 
-## 1. Pranimi (C3)
+## 1. OraZero (C3)
 
-*"Pranimi" means "acceptance" in Albanian.*
+Full plan: [ORAZERO.md](ORAZERO.md).
 
-- **What:** when a software company delivers a new version, the company and the client both sign the exact build that was tested and accepted; the signatures go into the Registry. A different or poisoned build can't inherit the approval and turns red.
+- **What:** a tamper-proof incident clock. Each incident is one Registry record; every step (detected → classified → approval 1 → approval 2 → 4 h report → 72 h → 30 days → closed) is a new version, signed by whoever did it. An hourly fingerprint of the security logs is sealed as its own record. Evidence handovers are versions too (chain of custody). The Central Bank checks the 4-hour rule itself, against the chain, without seeing customer data.
+- **How it meets the C3 brief:**
+  - integrity of logs: hourly sealed fingerprints;
+  - integrity of documents: the report sent to the Central Bank and the evidence are sealed;
+  - tracking access in a tamper-evident way: every step is signed by its actor;
+  - deep Registry API use: `POST` then `PUT` per step, versions read back, checksum compared with the record's own contract;
+  - optional C3 tool BCBCTI: the attack's indicators (bad IP or file) are shared with other banks.
 - **Why it can win:**
-  - **70% (it works):** build size S, the smallest of the three. The red "swapped build" moment is easy to show in two minutes.
-  - **30% (real user and buyer):** the EU CRA and NIS2 push suppliers to prove what they delivered. Three quarters of Kosovo IT firms exported in 2025 and a third had a cyber incident (STIKK IT Barometer 2025). The National Audit Office found, in Sep 2025, no standard testing and approval for state software. Free tools like Sigstore prove what was built, not that the client accepted it.
-- **Demo:** the client approves build A → an attacker slips in build B carrying A's approval → instantly red → the real build B is approved as a new version, with history visible.
-- **Risk:** no company has said yes yet. Letter routes: a STIKK member IT firm, or UIBM as the accepting client.
+  - **70% (it works):** the timeline *is* the Registry version history, so every step of the demo does real work against the Registry.
+  - **30% (real user and buyer):** a rule in force, a budget, a named signer (the CISO) and a named checker (the Central Bank). Sellable in Kosovo, unlike ideas whose buyers are abroad.
+- **Why blockchain:**
+  - The untrusted party is the reporting firm itself under deadline pressure (the easy cheat is "we found it at 04:30", not 02:14), plus an attacker with admin rights deleting log lines.
+  - The firm's own database is controlled by the party being checked. A single timestamp service is one company to trust, with no history.
+  - The chain is shared: the Central Bank, auditors and insurers check the same history directly.
+  - Key trick: the hourly log seal is made before anyone knows it will matter, so the alert at 02:14 is already sealed in the 02:00-03:00 batch.
+  - Honest limits:
+    - the chain proves "recorded no later than";
+    - the local Registry signs with one wallet, so per-person signatures are added by the app;
+    - built-in hidden fields and `DELETE` don't work locally, so private fields become salted hashes in the app and there is no delete demo.
+- **Demo:** attack detected 02:14 → two people approve → report sealed "4 h met" → a rogue admin changes the time to 04:30 and deletes a log line → the check turns red and shows the original → the Central Bank's view shows only the required fields → the evidence handover is a new version.
+- **Risk:** banks are hard to reach in a week; the law doesn't ask for blockchain. Letter routes: a microfinance firm, an insurer, or the Kosovo Banking Association's cyber committee.
 - **Sources:**
-  - ✅ [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf)
-  - ✅ [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015)
+  - ✅ [Central Bank of Kosovo, Regulation on Information Systems and Cyber Risk Management, Art. 31.10](https://bqk-kos.org/wp-content/uploads/2025/09/ENG-Rregullore-per-sistemet-e-informacionit-1-1.pdf)
+  - The full plan: [ORAZERO.md](ORAZERO.md).
 
 ## 2. Ura, the certificate bridge (C1)
 
@@ -71,6 +86,8 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 
 ## Honorable mentions
 
+**Pranimi** (C3): when a software company delivers a new version, the company and the client both sign the exact build that was tested and accepted; a swapped build turns red. It has the strongest EU legal demand (CRA, NIS2) and the smallest build, but its buyers are mostly abroad, because Kosovo IT firms mostly sell abroad. Sources: ✅ [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf) · ✅ [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015).
+
 **Origjinali** (C3, PR #2): a register of originals against deepfakes. The most "wow", but nobody pays and the image matching runs outside the Registry.
 
 **Rikthimi** (C3): the client witnesses a backup restore test. DORA Art. 12; the National Audit Office found no plan for restoring emergency services on e-Kosova (Sep 2025). Harder to build.
@@ -85,7 +102,7 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 
 - Lock the idea this weekend (5–6 Dec).
 - Ask the faculty teaching assistant which of the Top 3 is strongest.
-- Get one letter of interest: a STIKK member IT firm or UIBM for Pranimi; UIBM for Ura; a Mitrovica notary for Gjurma e Pronës.
+- Get one letter of interest: a microfinance firm, an insurer or the Kosovo Banking Association's cyber committee for OraZero; UIBM for Ura; a Mitrovica notary for Gjurma e Pronës.
 - Ask in Discord: is UIBM eligible, and can we change challenge after applying?
 
 Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). New ideas round in progress.

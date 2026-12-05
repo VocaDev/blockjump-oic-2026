@@ -20,7 +20,7 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 5 | NotaGjurmë | C3 | Signed grade history: every grade and later change is a version; the nightly check flags database edits. Removed from the shortlist by the team lead, 29 Nov; could be Publiko phase 2. | ⚪ |
 | 6 | StafiKyç | C1 | In tenders the engineer signs that he works for this bidder; past clients sign references. Removed from the shortlist by the team lead, 29 Nov; could become Ura's tender mode. | ⚪ |
 | 7 | Tender file check | C1 | Committee scans each document in a bid and sees if it was valid on the deadline date. Combines Ura + CertPass + StafiKyç. Added by a teammate (PR #1) as the backup to Pastër; not scored yet, so ⚪. | ⚪ |
-| 8 | OraZero | C3 | Incident clock for financial firms: the Central Bank checks its 4-hour reporting rule itself. Plan in [ORAZERO.md](ORAZERO.md). | ⚪ |
+| 8 | OraZero | C3 | Incident clock for financial firms: the Central Bank checks its 4-hour reporting rule itself. Plan in [ORAZERO.md](ORAZERO.md). | 🟢 Top 3 (5 Dec) |
 | 9 | CertPass | C2 | Product passport whose test certificates come from the certifier's own record; "valid on shipping day?" is answered. | ⚪ |
 | 10 | Trungu | C2 | Timber passport for the EU deforestation rule; real law, but wood is only €5M of Kosovo's EU exports. | ⚪ |
 | 11 | ReleaseSeal | C3 | Release evidence and flaw clock for software exporters; Rekor already does the core. | ⚪ |
@@ -42,4 +42,4 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 27 | SAGE Clock | C3 | Merged into OraZero: same product, weaker hook. | 🔴 |
 | 28 | PentestProof | C3 | Merged into OraZero: has a rule hook but no abuse case. | 🔴 |
 | 29 | Filigran ID | C2 | Dropped: weakest "why blockchain", small market. | 🔴 |
-| 30 | Pranimi | C3 | Vendor and client co-sign the exact build tested and accepted; a swapped build turns red. | 🟢 |
+| 30 | Pranimi | C3 | Vendor and client co-sign the exact build tested and accepted; a swapped build turns red. | ⚪ honorable mention; buyers mostly abroad |

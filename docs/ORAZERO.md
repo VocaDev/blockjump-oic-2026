@@ -1,8 +1,19 @@
 # OraZero (C3, Cybersecurity)
 
+> **Update, 5 Dec 2026: what changes with the local Registry**
+>
+> - Hide private fields in the app (salted hashes), not with the Registry's built-in hidden fields.
+> - No `DELETE` demo, because it does nothing locally. A correction or revocation is a new version.
+> - Search by unique tags, then filter in the app.
+> - Per-person signatures are added in the app, because the local Registry signs with one wallet.
+> - Send canonical JSON so the checksums match.
+> - Chain versions start at 0, Registry versions at 1.
+> - Film the demo on the Etherlink Shadownet testnet.
+> - BCBCTI is an optional add-on (it is on the cut list below).
+
 ✅ = source page or file read. Other ideas: [PROMISING-IDEAS.md](PROMISING-IDEAS.md). Research: [RESEARCH.md](RESEARCH.md). Registry notes: [REGISTRY.md](REGISTRY.md).
 
-Status: recommended as one of the top 3, not decided.
+Status: Top 3 (5 Dec). Not locked.
 
 ## Pitch
 
@@ -14,7 +25,7 @@ Status: recommended as one of the top 3, not decided.
 - **Covers** (Art 1.2/1.11) banks, microfinance, non-bank FIs, insurers, pension funds and crypto operators ✅. Excluded: FX-only firms and insurance intermediaries.
 - **The CBK form asks for exactly this:** Annex 1 is signed by the CISO and asks for "time of incident and time of discovery", sent to dmsi@bqk-kos.org ✅. Annex 2 Q16 asks for the chain of custody and Q17 for the evidence incl. logs ✅.
 - **Second clock:** the payment-provider rule (29 Jun 2026, Art 4) ✅ gives 24 h from discovery to classify, then 4 h *from classification as major* to report, 3 working days for the interim (only if not recovered), and 20 working days after return to normal for the final.
-- **70% of the score:** the timeline *is* the Registry version history, so `PUT`, version `GET`, `find`, `sd` and `DELETE` all do real work (but see the local Registry limits in [REGISTRY.md](REGISTRY.md)). **30%:** a rule in force, a budget (finance), a named signer (CISO) and verifier (CBK). It also fixes the lowest jury score of an earlier hackathon, opportunity size 7.0 ✅.
+- **70% of the score:** the timeline *is* the Registry version history, so `PUT`, version `GET` and `find` do real work (but see the local Registry limits in [REGISTRY.md](REGISTRY.md)). **30%:** a rule in force, a budget (finance), a named signer (CISO) and verifier (CBK). It also fixes the lowest jury score of an earlier hackathon, opportunity size 7.0 ✅.
 - **Beats:** SAGE Clock (no Kosovo deadline, vague buyer), Gati (Compellio's AlmaMint turf; needs 3 issuers in 19 days), Trungu (small export value, see [RESEARCH.md](RESEARCH.md)).
 
 ## Why blockchain
@@ -38,7 +49,7 @@ The verifier page reads `checksum(v)` and `total()` straight from each record's 
 1. Art 31.10 on screen: "4 hours. Today the proof is an email."
 2. 02:14, mock bank: SAGE flags a password-guessing attack; hourly log seals already ticking.
 3. Incident created, analyst + CISO approve (versions), CBK form sealed: "4 h met, 1 h 52 m".
-4. A rogue admin moves discovery to 04:30, deletes a log line, "deletes" the incident → the QR verifier turns red. (With the local Registry, `DELETE` does nothing, so show the red from the edited record instead.)
+4. A rogue admin moves discovery to 04:30, deletes a log line → the QR verifier turns red. (Never demo `DELETE`: with the local Registry it does nothing, so show the red from the edited record instead.)
 5. CBK view: only the required fields; `find` "open past 72 h" → 1 hit.
 6. Evidence handed to forensics = new version (Annex 2 Q16). Close on the letter, the price, DORA.
 
