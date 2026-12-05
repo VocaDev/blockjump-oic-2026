@@ -29,8 +29,8 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 - **Demo:** the client approves build A → an attacker slips in build B carrying A's approval → instantly red → the real build B is approved as a new version, with history visible.
 - **Risk:** no company has said yes yet. Letter routes: a STIKK member IT firm, or UIBM as the accepting client.
 - **Sources:**
-  - [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf)
-  - [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015)
+  - ✅ [STIKK IT Barometer 2025](https://stikk.org/wp-content/uploads/2026/10/Kosovo-IT-Barometer-2025.pdf)
+  - ✅ [National Audit Office, Sep 2025](https://zka-rks.org/News/NewsArticle/7015)
 
 ## 2. Ura, the certificate bridge (C1)
 
@@ -80,5 +80,12 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 **Dosja e Gjallë e Kandidatit** (C1, PR #3): a driving-licence file that grows version by version; a local driving school is reachable.
 
 **Publiko, Zarfi, Pastër:** off the shortlist (no Kosovo demand evidence found for Publiko and Zarfi; no dairy partner for Pastër).
+
+## How we decide
+
+- Lock the idea this weekend (5–6 Dec).
+- Ask the faculty teaching assistant which of the Top 3 is strongest.
+- Get one letter of interest: a STIKK member IT firm or UIBM for Pranimi; UIBM for Ura; a Mitrovica notary for Gjurma e Pronës.
+- Ask in Discord: is UIBM eligible, and can we change challenge after applying?
 
 Everything else: see [ALL-IDEAS.md](ALL-IDEAS.md). New ideas round in progress.
