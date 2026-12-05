@@ -66,5 +66,6 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
+| [docs/LETRAT-E-INTERESIT.md](docs/LETRAT-E-INTERESIT.md) | Letter-of-interest drafts in Albanian for the Top 3 (first message + non-binding letter per door) and a tracking table |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
