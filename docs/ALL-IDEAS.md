@@ -43,3 +43,16 @@ Status: ⚪ new or maybe · 🟢 promising · 🔴 dropped.
 | 28 | PentestProof | C3 | Merged into OraZero: has a rule hook but no abuse case. | 🔴 |
 | 29 | Filigran ID | C2 | Dropped: weakest "why blockchain", small market. | 🔴 |
 | 30 | Pranimi | C3 | Vendor and client co-sign the exact build tested and accepted; a swapped build turns red. | ⚪ honorable mention; buyers mostly abroad |
+| 31 | Dosja e Dëmit | C3 | Each motor-insurance claim is a record; police report, assessment, two approvals and payment are signed versions. Hook: the Jan 2026 Kosovo Insurance Bureau case (insider embezzlement through fake compensation payments). Details in [RESEARCH-6-DEC.md](RESEARCH-6-DEC.md). | ⚪ closest new idea; a faked claim passes unless an outside party registers its own document |
+| 32 | Mandati | C3 | Each AI agent gets a mandate record (approved model, tools, limits, approver) and its actions are sealed hourly. | ⚪ safer as an OraZero add-on |
+| 33 | Alarmi | C3 | Banks, the Post and the Police post scam SMS senders and links as STIX records in BCBCTI; a public page says scam, official or unknown. | ⚪ weak; threat-sharing (#26) with a face |
+| 34 | Pasqyra | C3 | A bank and each API partner seal the same hourly session fingerprints; a mismatch shows an edited log. | ⚪ weak; no Kosovo abuse case, close to AccessTrail (#12) |
+| 35 | ThreatClock | C3 | Variant of OraZero (#8): BCBCTI is the alarm source, a STIX alert starts the 4-hour clock, no signed report in time turns red. Idea from Gemini. | ⚪ manager's recommended form of OraZero (6 Dec); not locked |
+| 36 | TenderSeal | C3 | Sealed public-tender bid openings and scores. Idea from Gemini; overlaps Tender file check (#7). | ⚪ unverified |
+| 37 | AuditPulse | C3 | Audit-office recommendations tracked against each municipality's 30-day action plan. Idea from Gemini. | ⚪ unverified |
+| 38 | MediPass KS | C2 | Medicine batch passport with the medicines agency's suspensions. Idea from Gemini; overlaps BanderolPass (#24, dropped). | ⚪ unverified |
+| 39 | Access-review receipt | C3 | Quarterly review of privileged access signed by manager and auditor. Idea from Perplexity; overlaps AccessTrail (#12). | ⚪ unverified |
+| 40 | Pentest remediation ledger | C3 | Each pentest finding and its fix as signed versions. Idea from Perplexity; overlaps PentestProof (#28, merged into OraZero). | ⚪ unverified |
+| 41 | Licence validity check | C1 | "Was this licence valid on that day?" Idea from Perplexity; overlaps Ura's accreditation checks (#1). | ⚪ unverified |
+| 42 | Construction-product passport | C2 | Passport for building products. Idea from Perplexity; overlaps CertPass (#9). | ⚪ unverified |
+| 43 | "AI or real?" content check | C3 | Team lead's idea (6 Dec): tell real from AI-generated video, photo, audio and documents. A registry cannot detect AI; it can prove a known publisher registered an original at a time. Same ground as Origjinali (honorable mention in [PROMISING-IDEAS.md](PROMISING-IDEAS.md)). | ⚪ being researched; no verdict yet |

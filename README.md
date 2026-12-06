@@ -65,6 +65,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) | Top 3 + honorable mentions |
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
+| [docs/RESEARCH-6-DEC.md](docs/RESEARCH-6-DEC.md) | Decision research, 6 Dec: how we are judged, Registry changes, Top 3 compared, who could sign letters, Central Bank rules, new ideas |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.

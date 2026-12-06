@@ -1,3 +1,16 @@
+> **Update 6 Dec 2026** (independent check; details and sources in [RESEARCH-6-DEC.md](RESEARCH-6-DEC.md)). Changes to the notes below, which were written for v0.0.7:
+>
+> - **Latest is v0.0.9** (tags v0.0.8 and v0.0.9, both 1 Dec 2026, after the guide; default branch `master`) ✅.
+> - **Port 6060, not 8080:** the repo's compose file publishes the API on 6060, the chain on 8545, the explorer on 5100. The README and the guide still say 8080 ✅.
+> - **`PUT` can return 201 after a failed chain write:** the code swallows the error and still saves version N+1. `POST` fails loudly. After every write, read `totalVersions()` and `getChecksum()` from the chain and compare ⚠️ (checker read the code, not run).
+> - **No timestamp in the API.** Time comes only from the block time of the chain's `Updated` event ✅.
+> - **Checksum = SHA-256 of the raw JSON text as sent**, not JCS (the guide says JCS). Send canonical JSON ourselves ✅.
+> - **Versions:** chain from 0, API from 1 ✅.
+> - **`find`:** any value, case-sensitive substring of the raw text, every version returned; `CERT-1` matches `CERT-10`. Look up by id, keep our own index ⚠️.
+> - **BCBCTI stack:** one compose starts BCBCTI (:8080), its own Registry (:6060), a local chain (:8545) and an explorer (:5100). Same ports as the page-1 stack, so stop one first. Needs `MaxConcurrentIngestions=1`. It anchors the object's URL plus its SHA-256, not only a pointer ⚠️.
+> - **Shadownet is optional:** the guide gives it as an example for a few live tests; the local chain is enough to build ✅. RPC `https://node.shadownet.etherlink.com`, chain id 127823 ✅. Faucet once per 24 hours; get coins early ⚠️.
+> - **The local chain's clock is ours to set** (Anvil lets the operator set block times and reset the chain), so local block times prove nothing to an outsider. Film the demo on Shadownet ⚠️.
+
 # What we must use: the Compellio Registry
 
 Source: [Getting Started guide v1.1, 12 Nov 2026](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Getting_Started_Guide_Registry_API_BCBCTI_v1.1.pdf) (3 pages, read in full). Back to the [README](../README.md).
