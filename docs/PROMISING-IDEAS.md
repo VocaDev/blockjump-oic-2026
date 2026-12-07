@@ -63,7 +63,7 @@ Lessons from past winners. Full table: [research/Z7-past-winners.md](research/Z7
 - **One flow that works beats many features.** Margins were "a few points"; match the report line by line.
 - **Show a pilot path with a first user we can reach,** and first outreach already done. Plain certificate checkers won nowhere; a regulator-facing record with an audit trail did.
 
-### Ura: chosen idea (7 Dec), new name pending
+### Ura: leading candidate (7 Dec), NOT locked, still being tested
 
 Research and sources: [research/Z8-ura-vs-platforms.md](research/Z8-ura-vs-platforms.md).
 
@@ -72,7 +72,7 @@ Research and sources: [research/Z8-ura-vs-platforms.md](research/Z8-ura-vs-platf
 - **First adopter:** a private nursing college such as Heimerer College in Pristina (about 200 students a year, 100-150 want Germany ✅). **No contact yet.**
 - **4-beat demo, 30 seconds:** green certificate; one grade edited in the PDF turns red; the college quietly files a new grade and it shows amber with v1 still readable; a diploma from a centre whose accreditation was withdrawn is red even though its hash matches.
 - **Scores:** WOW 4 / demand 3 / ease 4 / C1 fit 5. Honest limit: the regulator signature in the demo is ours, and the chain cannot tell whether the first record is true.
-- **Verdict:** Chosen by the team lead on 7 Dec; OraZero dropped (a professor called it an over-complicated timestamp). The name will change.
+- **Verdict:** Leading candidate, not locked: still being tested against the cold chain (C2). OraZero dropped (a professor called it an over-complicated timestamp).
 
 ## Top 3
 
