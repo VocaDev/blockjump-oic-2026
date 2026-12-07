@@ -1,4 +1,4 @@
-# Top: për diskutim (7 Dhjetor 2026, version 4)
+# Top 5: për diskutim (7 Dhjetor 2026, version 5)
 
 > Renditja sipas rregullit të Gentit: **WOW në demo + kërkesë në treg + ndërtim i lehtë**. Blerësi vlen vetëm kur dy ide janë baras, dhe çdo ide ka blerës përtej bankave.
 > Asgjë e mbyllur. ✅ = e verifikuar nga kontrolluesi · ⚠️ = e paverifikuar · ❓ = e panjohur.
@@ -8,8 +8,11 @@
 |---|---|---|---|---|
 | 1 | **OraZero**, kutia e zezë e incidenteve (C3) | 4/5 | 5/5 ✅ | 3/5 |
 | 2 | Banesa në plan (C3) | 4/5 | 3/5 ✅ | 5/5 |
+| 3 | Numërimi, fletët e numërimit të votave (C3) 🆕 | 5/5 | 4/5 ✅ | 4/5 |
+| 4 | Kilometrazhi, historia e kilometrave për veturë (C2) 🆕 | 4/5 | 3/5 ⚠️ | 5/5 |
+| 5 | Konkursi i Vulosur, konkurset publike për punë (C3) 🆕 | 3/5 | 4/5 ✅ | 4/5 |
 
-**Drejtimi (7 Dhjetor):** OraZero prin, e shkallëzuar përtej bankave. Banesa në plan është rezerva.
+**Drejtimi (7 Dhjetor):** OraZero prin, e shkallëzuar përtej bankave. Banesa në plan është rezerva. Idetë 3–5 janë të reja (7 Dhjetor), të kontrolluara nga kontrolluesi; asnjë s'ka kontakt ende.
 **Në stol:** Gjurma e Pronës (shteti e verifikon në e-Kosova) · Ura (C1 plot, tregu i ngushtë: infermierët) · Pamja (pa ligj, pa blerës të qartë).
 **Të hequra nga Genti:** Origjinali · Mandati · Kush e pa? · Dosja e Dëmit (mund të kthehet vetëm si modul i OraZero, me të njëjtin motor vulosjeje).
 
@@ -21,15 +24,16 @@
 
 **Pitch:** "Kutia e zezë për incidentet kibernetike: kur e dite, çka bëre, çka dërgove, kujt, sipas çdo ligji njëherësh. Askush s'mund ta ndryshojë."
 
-**Si shkallëzohet: "paketa ligjesh" (rule packs).** Çdo ligj = një paketë: çka e nis orën, hapat, afatet.
+**Si shkallëzohet: "paketa ligjesh" (rule packs).** Tregjet e para: (1) firmat IT që eksportojnë në BE (CRA), (2) çdo mbajtës i të dhënave (72 orë, Kosovë + BE), (3) shërbimet thelbësore dhe furnitorët e tyre (24 orë). Çdo ligj = një paketë: çka e nis orën, hapat, afatet.
 
 | Paketa | Kush | Afati |
 |---|---|---|
 | BQK (Kosovë) | Banka, sigurime, mikrofinanca | 4 orë / 72 orë / 30 ditë ✅ |
-| GDPR (BE) | Çdo organizatë me të dhëna personale: spitale, shkolla, dyqane, telekom | 72 orë |
-| NIS2 (BE) | Energji, shëndetësi, ujë, transport, digjital, administratë | 24 orë / 72 orë / 1 muaj |
-| CRA (BE) | Prodhuesit e softuerit që shesin në BE, edhe firmat IT të Kosovës | 24 orë / 72 orë (nga 11 shtator 2026) |
-| Ligjet e Kosovës (të dhënat, siguria kibernetike, telekom) | Spitale, ministri, telekom | ⚠️ në kontroll |
+| GDPR (BE) | Çdo organizatë me të dhëna personale: spitale, shkolla, dyqane, telekom | 72 orë ✅ |
+| NIS2 (BE) | Energji, shëndetësi, ujë, transport, digjital, administratë | 24 orë / 72 orë / 1 muaj ✅ (gjoba min. €10M / 2%) |
+| CRA (BE) | Prodhuesit e softuerit që shesin në BE, edhe firmat IT të Kosovës | 24 orë / 72 orë / 14 ditë ose 1 muaj (nga 11 shtator 2026) ✅ |
+| Ligji i Kosovës për të dhënat personale (06/L-082, Neni 33) | **Çdo organizatë me të dhëna personale** në Kosovë | 72 orë te Agjencia e Privatësisë ✅ |
+| Ligji i Kosovës për sigurinë kibernetike (08/L-173, Neni 6) | Operatorët e shërbimeve thelbësore (energji, shëndet, ujë, telekom…) | 24 orë ✅ (burim dytësor) |
 
 **Çka shtojmë përtej orës:**
 
@@ -93,6 +97,69 @@
 **Vështirësia:** e lehtë.
 
 **Pse jo:** ndërtuesit e pandershëm s'e përdorin vullnetarisht, kështu duhet kusht nga banka ose komuna.
+
+---
+
+## 3. Numërimi: fletët e numërimit të votave 🆕
+
+**Çka është:** fleta e numërimit për çdo kuti votimi bëhet një rekord në Registry. Çdo fazë është version i ri: numërimi në tavolinë → futja qendrore → rinumërimi → certifikimi. Kushdo e krahason versionin e parë me të fundit.
+
+**WOW në demo:** "38 vota" në tavolinë bëhen "438" në futjen qendrore, dhe del e kuqe me provë. (Me të dhëna të sajuara, jo reale.)
+
+**Kërkesa:**
+- ✅ Zgjedhjet e 28 dhjetorit 2025: KQZ urdhëroi rinumërim të plotë (~19–20 janar 2026); rezultatet përfundimtare më 31 janar.
+- ✅ 109 persona **të ndaluar** për manipulim, të lidhur me 68,017 fletëvotime vetëm në Prizren (prokurori, 23 janar 2026).
+- ✅ Votat për kandidatët numërohen në 38 Qendra Komunale të Numërimit, jo në vendvotime. Ky është hapi ku ndryshon fleta.
+
+**Blerësit:** KQZ · partitë politike · vëzhguesit (OJQ si Demokracia në Veprim) · misionet ndërkombëtare (BE, OSBE) · mediat · komunat për zgjedhjet lokale.
+
+**Vështirësia:** e lehtë–mesatare. BCBCTI mund të ndajë paralajmërimet për manipulim.
+
+**Pse jo:**
+- Temë politike shumë e nxehtë: vetëm të dhëna të sajuara dhe fjala "dyshohet".
+- KQZ duhet ta pranojë, dhe institucionet lëvizin ngadalë.
+
+---
+
+## 4. Kilometrazhi: historia e kilometrave për çdo veturë 🆕
+
+**Çka është:** një rekord për çdo numër shasie (VIN). Çdo ngjarje (importi, kontrolli teknik, servisi, shitja) është version i ri me kilometrat. Nëse kilometrat bien, del e kuqe.
+
+**WOW në demo:** blerësi skanon VIN-in: "Në kontrollin e 2024: 186,000 km. Tani shfaqen 98,000 km." E kuqe.
+
+**Kërkesa:**
+- ⚠️ 44,207 vetura të importuara në 2025, rreth 90% të përdorura (dogana përmes AutoNet; burim pas murit të pagesës).
+- ✅ Qendrat e kontrollit teknik janë të obliguara të regjistrojnë kilometrat, me gjoba deri €10,000 (Periskopi, 2017; teksti aktual i ligjit s'është kontrolluar).
+- ✅ Komisioni Evropian (prill 2025) propozon databaza kombëtare të kilometrave me shkëmbim ndërkufitar. Është propozim, jo ligj.
+- ✅ Belgjika e ka Car-Pass: shitësi duhet ta japë historinë e kilometrave.
+
+**Blerësit:** qendrat e kontrollit teknik · blerësit e veturave · tregtarët e veturave · sigurimet · bankat/leasing për kredi veturash · policia.
+
+**Vështirësia:** **më e lehta** (S).
+
+**Pse jo:**
+- Dëshmia për Kosovën është e hollë: një rast policie (2021) dhe shifra e BE-së e vjetër (2012).
+- Ndryshimi i kilometrave para importit s'kapet.
+
+---
+
+## 5. Konkursi i Vulosur: konkurset publike për punë 🆕
+
+**Çka është:** shpallja, lista e aplikantëve (e ngrirë kur mbyllet afati), pikët dhe renditja vulosen. Çdo aplikant merr një dëftesë dhe e sheh nëse diçka ndryshoi pas mbylljes.
+
+**WOW në demo:** pas mbylljes, një emër i ri shfaqet në listë ose renditja ndryshon, dhe dëftesa e aplikantit e tregon me të kuqe.
+
+**Kërkesa:**
+- ✅ Konkursi i KEK-ut (2022): 4,668 aplikantë, ~230 ankesa. Komisioni i pavarur rekomandoi anulimin për 127 pozita, dhe konkursi u anulua (Periskopi, 25 tetor 2022).
+- ✅ Administrata publike shpalli 1,638 konkurse në 2024.
+
+**Blerësit:** ministritë · komunat · ndërmarrjet publike · Departamenti i Administratës Publike · Këshilli i Pavarur Mbikëqyrës · universitetet · kompanitë private me konkurse të mëdha.
+
+**Vështirësia:** e lehtë–mesatare.
+
+**Pse jo:**
+- Ata që manipulojnë s'e përdorin vullnetarisht. Duhet kusht ligjor.
+- Demo më e qetë, dhe mund të ngatërrohet me Urën (diplomat).
 
 ---
 
