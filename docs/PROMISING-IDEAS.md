@@ -12,6 +12,57 @@ The team lead's decision: the shortlist is a **Top 3** plus honorable mentions. 
 - Demand research found the strongest legal push in C3. The one Kosovo firms can pay for today is OraZero's: banks, insurers, microfinance and payment firms must report cyber incidents to the Central Bank within 4 hours of discovery (since 1 Jun 2026). Behind it: the EU Cyber Resilience Act (reporting live since 11 Sep 2026), NIS2 supply-chain security, DORA backup testing, and Kosovo's National Audit Office finding that state software changes are approved by email with no standard test report (Sep 2025).
 - C1's paying demand is weak: course providers pay mainly for marketing.
 
+## Zinxhiri i Ftohtë: pasaporta e mishit dhe qumështit (C2)
+
+*"Zinxhiri i Ftohtë" means "the cold chain" in Albanian.* New on 7 Dec. It merges our Pastër with Flutura's Mostra (lab sample + drand random sampling) and her signer-per-step pattern. Status: **promising, not locked.** Full research: [research/Z5-cold-chain.md](research/Z5-cold-chain.md).
+
+- **What:**
+  - Every batch of milk or meat gets a passport. Each handover (farm or border inspector → hauler → dairy or plant → shop → AUV or lab) is a new version, signed by that party.
+  - Rules check the numbers against the law: 6/8/10 °C for milk, kg in against units out (Pastër's trick).
+  - A public random draw (drand) picks which batches go to the lab (Mostra).
+- **30-second WOW demo, "Relabel at the port":**
+  - Scan a QR on frozen beef: v1 was signed by the border inspector (expiry 14 May 2026, label-photo hash), all green.
+  - The importer's laptop sends v2 with expiry 14 Nov 2026. The check turns **red**: "expiry changed by importer; origin signer said 14 May". The old v1 stays readable.
+  - Edit the truck's temperature file (11.2 °C to 5.8 °C): the hash no longer matches the sealed version.
+- **Why now (fresh Kosovo cases):**
+  - Sep 2026: customs in Montenegro stopped containers of Brazilian beef bound for a Kosovo company; they say workers removed the use-by dates and applied new ones ([Periskopi, 25 Sep 2026](https://periskopi.com/en/2026/9/apet-scandal-disturbing-details-expired-meat-include-company-employees)). The ~102 t beef total and the minister calling it one of the largest inspections in Kosovo's history come from [Albeu, 22 Oct 2026](https://albeu.com/english/more-than-100-tonnes-of-expired-meat-seized-muja-says-kosovo-is-carrying-out-its-largest-meat-inspection-operation/1067929/).
+  - Aug 2026: AUV tested 495 milk-product samples and found 93 non-compliant, 46 of them palm oil or undeclared declarations ([Periskopi, 4 Aug 2026](https://periskopi.com/en/2026/8/milk-products-kosovo-market-undeclared-palm-oil)). On 12 Aug the market inspectorate withdrew 5,278 units ([MINTI](https://minti.rks-gov.net/en/?p=214056)). The company disputes the findings.
+- **Honest risks:**
+  - **Food is excluded from the EU ESPR** (Art 1(2)(a)). Do not pitch it as "EU DPP". Pitch it as a passport on origin and compliance data, anchored on Reg 178/2002 Art 18 (traceability one step back, one step forward). The C2 brief wording fits, but a jury expecting DPP-style products may see it as off-theme (C2 fit 3).
+  - **The chain cannot prove the thermometer or the first record is true.** It proves who sealed which bytes, and no later than when. Defences: two independent probes that must agree, the first value signed by the party with least reason to lie (the border inspector), mass balance, and random lab sampling. Say this in the report.
+  - **No buyer contact yet.** Pastër was dropped on 5 Dec for "no dairy partner", Mostra for "no contact". The AUV purchasing route is unknown.
+  - Some sources are ⚠️ (AUV 2024 report, Kosovo food law text, the brief PDF could not be opened by the checker). See the marks in research/Z5.
+- **Buyers (none are banks):**
+  - AUV / Food and Veterinary Agency (regulator, under pressure since Sep-Oct 2026).
+  - Retail chains (Viva Fresh and others): inspectors checked dairy labels on their shelves in Aug 2026.
+  - Honest dairies and their associations: they lose to powder-based competitors.
+  - Farmer cooperatives and donor programmes (farmers want proof of litres collected), and meat or dairy exporters to Albania and North Macedonia.
+- **Scores:**
+
+| WOW | Demand | Ease | C2 fit |
+|---|---|---|---|
+| 4 | 4 | 3 | 3 |
+
+### Ide të tjera C2 (7 Dhjetor)
+
+Five more C2 ideas, one line each. Details, sources and demos: [research/Z6-more-c2-ideas.md](research/Z6-more-c2-ideas.md). Scores are WOW / demand / ease.
+
+- **Barna** (4 / 4 / 4): a passport for each lot of pesticide; when the state bans a lot, every farm that bought it turns red. Case from Feb 2026, but ⚠️ search snippets only. The lead pick of the five.
+- **Hardhia** (4 / 3 / 4): wine passport; a winery cannot seal more labels than the grapes delivered allow. Same "kg in, units out" trick as Pastër.
+- **Goma** (3 / 3 / 5): tyre passport from import to scrapping; a scrapped tyre cannot come back as "new". The law that would force it is not in force yet.
+- **Lodra** (3 / 3 / 5): toy passport with a live recall. The EU date is 2030, and the only Kosovo recall found is from 2018.
+- **Mbledhësi** (4 / 3 / 3): passport for wild herbs, mushrooms and berries, from picker zone to export jar. Demand comes from buyer audits, not a new law.
+
+### Çka fitoi në gara të ngjashme
+
+Lessons from past winners. Full table: [research/Z7-past-winners.md](research/Z7-past-winners.md). No winner of a DPP-specific or earlier BlockJump hackathon could be found, and the Infrachain fields were small (4-6 teams), so these are analogues, not proof.
+
+- **Name the authority and the legal duty on slide 1,** then run one scenario live. Every Infrachain winner did this (parking permits, e-prescriptions, a regulator's filing).
+- **Put one number next to the pain.** The 2020 winner showed about €150,000 saved a year.
+- **Make the Registry do what a database cannot:** the old version stays readable and a tampered record fails the check. Winners leaned on the organiser's own platform.
+- **One flow that works beats many features.** Margins were "a few points"; match the report line by line.
+- **Show a pilot path with a first user we can reach,** and first outreach already done. Plain certificate checkers won nowhere; a regulator-facing record with an audit trail did.
+
 ## Top 3
 
 | # | Idea | Challenge | Why it can win |
