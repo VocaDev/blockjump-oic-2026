@@ -1,4 +1,4 @@
-# Top 5: për diskutim (7 Dhjetor 2026, version 3)
+# Top: për diskutim (7 Dhjetor 2026, version 4)
 
 > Renditja sipas rregullit të Gentit: **WOW në demo + kërkesë në treg + ndërtim i lehtë**. Blerësi vlen vetëm kur dy ide janë baras, dhe çdo ide ka blerës përtej bankave.
 > Asgjë e mbyllur. ✅ = e verifikuar nga kontrolluesi · ⚠️ = e paverifikuar · ❓ = e panjohur.
@@ -8,12 +8,10 @@
 |---|---|---|---|---|
 | 1 | **OraZero**, kutia e zezë e incidenteve (C3) | 4/5 | 5/5 ✅ | 3/5 |
 | 2 | Banesa në plan (C3) | 4/5 | 3/5 ✅ | 5/5 |
-| 3 | Mandati, AI agent me mandat (C3) | 4/5 | 2/5 | 3/5 |
-| 4 | Kush e pa? (C3) | 4/5 | 2/5 | 4/5 |
-| 5 | Dosja e Dëmit (C3) | 3/5 | 3/5 ⚠️ | 3/5 |
 
-**Drejtimi (7 Dhjetor):** OraZero prin, e shkallëzuar përtej bankave. Origjinali u hoq nga Genti ("i dont think this is a good idea").
+**Drejtimi (7 Dhjetor):** OraZero prin, e shkallëzuar përtej bankave. Banesa në plan është rezerva.
 **Në stol:** Gjurma e Pronës (shteti e verifikon në e-Kosova) · Ura (C1 plot, tregu i ngushtë: infermierët) · Pamja (pa ligj, pa blerës të qartë).
+**Të hequra nga Genti:** Origjinali · Mandati · Kush e pa? · Dosja e Dëmit (mund të kthehet vetëm si modul i OraZero, me të njëjtin motor vulosjeje).
 
 ---
 
@@ -95,61 +93,6 @@
 **Vështirësia:** e lehtë.
 
 **Pse jo:** ndërtuesit e pandershëm s'e përdorin vullnetarisht, kështu duhet kusht nga banka ose komuna.
-
----
-
-## 3. Mandati: AI agent me mandat të vulosur
-
-**Çka është:** kompania i jep një AI agjenti një mandat (kufij), dhe mandati e çdo veprim vulosen. Veprimi jashtë mandatit del i kuq.
-
-**WOW në demo:** agjenti tenton të fshijë bazën e të dhënave, dhe del "JASHTË MANDATIT" me provë.
-
-**Kërkesa:**
-- ✅ Një AI agjent fshiu bazën e të dhënave të një kompanie për 9 sekonda; pasoi një ndërprerje 30+ orëshe (Euronews, 28 prill 2026).
-- ✅ EU AI Act: detyrimet për sistemet me rrezik të lartë (log-et) u shtynë në 2 dhjetor 2027 (Rregullorja 2026/1744).
-- ❌ Kosova s'ka ligj apo autoritet për AI, dhe s'u gjet përdorim lokal i AI agjentëve.
-
-**Konkurrenca:** ✅ Microsoft Entra Agent ID dhe Okta (rreth fundit të prillit 2026) i japin log-et e agjentëve tashmë.
-
-**Blerësit:** firmat SaaS e fintech në BE · auditorët · sigurimet.
-
-**Pse jo:** temë e nxehtë, por e mbushur me lojtarë të mëdhenj dhe pa kërkesë në Kosovë.
-
----
-
-## 4. Kush e pa? Kush e hapi dosjen time
-
-**Çka është:** sa herë që një zyrtar hap dosjen e një qytetari, krijohet një vulë që qytetari e sheh.
-
-**WOW në demo:** "Dosja jote u hap nga Policia Kufitare pa arsye pune", dhe fshirja e log-ut s'e zhduk vulën.
-
-**Kërkesa:**
-- ✅ Korrik 2025: u rekomandua pezullimi i një zyrtari kufitar që dyshohet se hyri pa autorizim në bazën e policisë për të kontrolluar një qytetar.
-- ✅ Estonia e bën që nga 2017 (Data Tracker), por tregon institucionin, jo zyrtarin me emër.
-- ✅ Ligji i Kosovës për mbrojtjen e të dhënave (Neni 14) jep vetëm "marrësit ose kategoritë e marrësve". S'u gjet nen për log-e qasjeje.
-- ❓ Gjetja e Auditorit për qasjen në e-Kosova **s'u gjet**. Mos e citoni.
-
-**Blerësit:** ministritë dhe policia që i mbajnë të dhënat (jo qytetarët).
-
-**Pse jo:** duhet integrim nga shteti, dhe shteti është i ngadaltë. Kërkesa në Kosovë është e dobët.
-
----
-
-## 5. Dosja e Dëmit: hapat e pagesës së dëmit të vulosur
-
-**Çka është:** çdo hap i një dëmshpërblimi (aksidenti, raporti i policisë, vlerësimi, aprovimi, pagesa) vuloset nga pala që e bën: i dëmtuari, garazhi, mjeku, sigurimi. Askush brenda s'mund të krijojë një dëm fiktiv vetëm.
-
-**WOW në demo:** një "dëmshpërblim" pa raport policie dhe pa vulë nga i dëmtuari del i kuq para pagesës.
-
-**Kërkesa:**
-- ⚠️ Byroja Kosovare e Sigurimit, 8 janar 2026: 39 të arrestuar; dëmi i pretenduar mbi €1M, €1.3M të ngrira. Pagesa fiktive "dëmshpërblimi" nga brenda.
-- ✅ Siguruesit bien nën rregulloren e BQK-së për sistemet e informacionit.
-
-**Blerësit:** kompanitë e sigurimit · Byroja e Sigurimit · BQK (mbikëqyrja) · fondi i sigurimit shëndetësor · garazhet dhe spitalet si palë.
-
-**Vështirësia:** mesatare.
-
-**Pse jo:** e pa hulumtuar mirë, pa kontakt. Siguruesit kanë sisteme të veta.
 
 ---
 
@@ -262,6 +205,61 @@
 ---
 
 # Të hequra
+
+### Mandati: AI agent me mandat të vulosur
+
+**Çka është:** kompania i jep një AI agjenti një mandat (kufij), dhe mandati e çdo veprim vulosen. Veprimi jashtë mandatit del i kuq.
+
+**WOW në demo:** agjenti tenton të fshijë bazën e të dhënave, dhe del "JASHTË MANDATIT" me provë.
+
+**Kërkesa:**
+- ✅ Një AI agjent fshiu bazën e të dhënave të një kompanie për 9 sekonda; pasoi një ndërprerje 30+ orëshe (Euronews, 28 prill 2026).
+- ✅ EU AI Act: detyrimet për sistemet me rrezik të lartë (log-et) u shtynë në 2 dhjetor 2027 (Rregullorja 2026/1744).
+- ❌ Kosova s'ka ligj apo autoritet për AI, dhe s'u gjet përdorim lokal i AI agjentëve.
+
+**Konkurrenca:** ✅ Microsoft Entra Agent ID dhe Okta (rreth fundit të prillit 2026) i japin log-et e agjentëve tashmë.
+
+**Blerësit:** firmat SaaS e fintech në BE · auditorët · sigurimet.
+
+**Pse jo:** temë e nxehtë, por e mbushur me lojtarë të mëdhenj dhe pa kërkesë në Kosovë. (hequr nga Genti, 7 Dhjetor)
+
+---
+
+### Kush e pa? Kush e hapi dosjen time
+
+**Çka është:** sa herë që një zyrtar hap dosjen e një qytetari, krijohet një vulë që qytetari e sheh.
+
+**WOW në demo:** "Dosja jote u hap nga Policia Kufitare pa arsye pune", dhe fshirja e log-ut s'e zhduk vulën.
+
+**Kërkesa:**
+- ✅ Korrik 2025: u rekomandua pezullimi i një zyrtari kufitar që dyshohet se hyri pa autorizim në bazën e policisë për të kontrolluar një qytetar.
+- ✅ Estonia e bën që nga 2017 (Data Tracker), por tregon institucionin, jo zyrtarin me emër.
+- ✅ Ligji i Kosovës për mbrojtjen e të dhënave (Neni 14) jep vetëm "marrësit ose kategoritë e marrësve". S'u gjet nen për log-e qasjeje.
+- ❓ Gjetja e Auditorit për qasjen në e-Kosova **s'u gjet**. Mos e citoni.
+
+**Blerësit:** ministritë dhe policia që i mbajnë të dhënat (jo qytetarët).
+
+**Pse jo:** duhet integrim nga shteti, dhe shteti është i ngadaltë. Kërkesa në Kosovë është e dobët.
+
+---
+
+### Dosja e Dëmit: hapat e pagesës së dëmit të vulosur
+
+**Çka është:** çdo hap i një dëmshpërblimi (aksidenti, raporti i policisë, vlerësimi, aprovimi, pagesa) vuloset nga pala që e bën: i dëmtuari, garazhi, mjeku, sigurimi. Askush brenda s'mund të krijojë një dëm fiktiv vetëm.
+
+**WOW në demo:** një "dëmshpërblim" pa raport policie dhe pa vulë nga i dëmtuari del i kuq para pagesës.
+
+**Kërkesa:**
+- ⚠️ Byroja Kosovare e Sigurimit, 8 janar 2026: 39 të arrestuar; dëmi i pretenduar mbi €1M, €1.3M të ngrira. Pagesa fiktive "dëmshpërblimi" nga brenda.
+- ✅ Siguruesit bien nën rregulloren e BQK-së për sistemet e informacionit.
+
+**Blerësit:** kompanitë e sigurimit · Byroja e Sigurimit · BQK (mbikëqyrja) · fondi i sigurimit shëndetësor · garazhet dhe spitalet si palë.
+
+**Vështirësia:** mesatare.
+
+**Pse jo:** e pa hulumtuar mirë, pa kontakt. Siguruesit kanë sisteme të veta.
+
+---
 
 ### Origjinali: AI apo real (hequr nga Genti, 7 Dhjetor)
 
