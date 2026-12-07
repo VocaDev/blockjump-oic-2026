@@ -59,6 +59,8 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 | Doc | What is in it |
 |---|---|
+| [docs/STATUS-7-DEC.md](docs/STATUS-7-DEC.md) | **Start here (Albanian), 7 Dec evening:** Top 3 (Ura + CertiChain, device passport, cold chain), not locked; letter and expert status; next steps |
+| [docs/PER-EKSPERTIN-7-DEC.md](docs/PER-EKSPERTIN-7-DEC.md) | Brief for the blockchain expert (Albanian): Ura as SaaS, how it works, security inside Ura, the UMIB letter, what we ask |
 | [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
 | [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
 | [docs/ALL-IDEAS.md](docs/ALL-IDEAS.md) | Every idea raised, one row each, with status (⚪ new · 🟢 promising · 🔴 dropped) |
@@ -70,7 +72,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/COMPETITORS-6-DEC.md](docs/COMPETITORS-6-DEC.md) | Competitors, 6 Dec: 11 public rival repos per challenge, what nobody does, how to beat them, our Top 5 vs the field, questions for the organiser |
 | [docs/TOP-5.md](docs/TOP-5.md) | Top 5 (Albanian), 7 Dec: OraZero leads (incident "black box", every law); Banesa në plan; new: Numërimi, Kilometrazhi, Konkursi i Vulosur; bench and removed ideas |
 | [docs/REFLECTION-7-DEC.md](docs/REFLECTION-7-DEC.md) | Reflection, 7 Dec: the rules, C3 fit of each idea, what we learned, the idea journey, questions before locking |
-| [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z7 (6-7 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
+| [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z13 (6-7 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
