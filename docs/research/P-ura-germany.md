@@ -1,0 +1,61 @@
+# Ura for Germany: Kosovo workers (research 6 Dec 2026)
+Marks: ✅ read on page / PDF text · ⚠️ search snippet or page blocked (403/404) · ❓ not found / my estimate.
+
+## 1. Scale
+- ✅ Pristina embassy processed 21,712 national visas in 2025; **11,491 were "Erwerbstätigkeit"** (employment), the largest group. World total employment: 214,034, so Kosovo = 5.4%. "Processed" means issued + refused, not issued only. [AA statistics, 14 Jan 2026](https://www.auswaertiges-amt.de/resource/blob/2756162/ec04907290341d48d55566e631f9d533/statistik-2025-nationale-visa-data.pdf)
+- ✅ Same table, employment visas for neighbours: Serbia 10,863, Albania 8,923, N. Macedonia 7,884 (same source, 14 Jan 2026).
+- ✅ Westbalkanregelung quota: 50,000 consents/year since June 2024; exhausted end Nov 2025; BA issued 105,000 consents in 2025 because many never become visas. Issued visas are fewer than consents (embassy appointment shortage). [BDA paper, Aug 2026](https://arbeitgeber.de/wp-content/uploads/bda-arbeitgeber-positionspapier-weiterentwicklung_der_sogenannten_westbalkanregelung-2026_08.pdf)
+- ✅ Quota to be **halved to 25,000 from Jan 2027** (government plan); 2026 quota will run out before year end. [BA press release 40, 16 Oct 2026](https://www.arbeitsagentur.de/en/press/2026-40-high-level-of-labour-market-integration-under-the-western-balkans-scheme-the-federal-employment-agency-calls-for-the-quota-to-remain-unchanged)
+- ⚠️ Kosovo had the most BA pre-approvals in 2025: 11,980 (Albania 10,345; N. Macedonia 9,917; Serbia 9,253) and 7,279 of 33,731 WBR visa applications processed. Page returned 403, numbers from snippet. [Kosovo Online, 2026, undated](https://www.kosovo-online.com/en/news/business/german-government-kosovo-citizens-received-most-approvals-and-visas-under-western)
+- ✅ Sectors (all Western Balkans, not Kosovo only): 45% of 287,000 skilled workers sit in bottleneck jobs: construction, transport/logistics, hospitality, care. [BA, 16 Oct 2026](https://www.arbeitsagentur.de/en/press/2026-40-high-level-of-labour-market-integration-under-the-western-balkans-scheme-the-federal-employment-agency-calls-for-the-quota-to-remain-unchanged)
+- ⚠️ Construction ~30% of WBR visas (association quote in a snippet, same Kosovo Online source).
+- ❓ **No Kosovo split by nursing / trades / IT found.** Proxy for nursing, from union estimates (not official): >300 nurses leave per year, 713 got "documentation to leave" in 2023; 9,416 Kosovars worked in German health 2019–2023. ✅ [Periskopi, 21 May 2025](https://periskopi.com/en/2025/5/job-offers-degree-kosovo-medicine-factory)
+- ⚠️ Chancenkarte: 11,497 visas worldwide 1 Jun 2024–15 Jun 2025, India 3,721 on top; Kosovo not in the top list, own number ❓. [Bundestag Drs. 21/692](https://dserver.bundestag.de/btd/21/006/2100692.pdf)
+
+## 2. Recognition (Anerkennung)
+- ✅ **Westbalkan route needs NO recognition** (only for regulated professions such as medicine). Skilled-worker route (FEG) needs recognition, regulated or not. So most of the 11.5k flow never meets ZAB. [Make it in Germany, Jul 2025](https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/c_Landingpages/PDF-Dateien/Westbalkanregelung_EN_2025.pdf)
+- ✅ Germany 2025: ~76,200 applications; nursing ~21,500 (largest), doctors ~12,900; of 73,600 decided: 44% full equivalence, 45% compensation measure (exam/course), <2% negative. Kosovo and duration not in article. [Anerkennung portal, 19 Aug 2026](https://www.anerkennung-in-deutschland.de/html/de/pro/news-auswertung-anerkennungsstatistik-2025.php)
+- ✅ Who checks: Länder authorities for nursing; **GfG at ZAB** gives expert opinions on health professions (since 1 Sep 2016; info visible in anabin since 2022); ZAB online degree evaluation since 15 Feb 2024. [Anerkennung portal](https://www.anerkennung-in-deutschland.de/html/de/pro/anerkennung-optimiert-verfahren.php)
+- ✅ Nursing documents (since PflStudStG, § 43a PflAPrV): certified copies NOT standard; only on "justified doubt"; then certified copy or apostille/legalisation. Translations by sworn translators (foreign ones accepted if authorised there). Länder forms still differ, causing follow-up requests and delay. [BIBB, Feb 2025](https://www.bibb.de/dokumente/pdf/Empfehlungen_einzureichende_Dokumente_Pflege_Drittstaaten.pdf)
+- ✅ Same BIBB paper: apostille/legalisation prove only signature, seal and authority, NOT content. GfG does authenticity checks on request; main tools are plausibility, calling the issuer, and country databases (example EDEBO for Ukraine). GfG is compiling a list of such databases for anabin; needs local language skills; people dropped from registers for unpaid fees. **This is the gap Ura targets.**
+- ✅ Embassy Pristina: legalises only civil-status records for events after 18 Feb 2013; other public documents (notary papers etc.) not legalised. Embassy checks documents only on request of a German authority; private persons cannot ask. Diplomas not mentioned. [Merkblatt Legalisation, Feb 2021](https://pristina.diplo.de/blob/2116508/4a33e892cfa248923a7c3cb20f5865a7/l-legalisation-data.pdf) · [Urkundenprüfung, Dec 2023](https://pristina.diplo.de/resource/blob/1752558/0c2fa66600fcfc613ef08eafaecd941d/u-urkundenueberpruefung-merkblatt-data.pdf)
+- ⚠️ Kosovo acceded to the Apostille Convention 6 Nov 2015 (several states objected; Germany's position ❓). [HCCH](https://www.hcch.net/en/news-archive/details/?varevent=438)
+- ❓ Cost and duration for Kosovo nurses: not found (don't quote the 3-month legal deadline; not read on a page). Known bottlenecks ✅: embassy appointments, quota exhaustion, differing Länder checklists, translations. [BDA, Aug 2026](https://arbeitgeber.de/wp-content/uploads/bda-arbeitgeber-positionspapier-weiterentwicklung_der_sogenannten_westbalkanregelung-2026_08.pdf)
+- ✅ Digital route: cabinet adopted **Eckpunkte** for the Work-and-Stay-Agentur on 5 Nov 2025: no new authority (BA + Bundesamt für Auswärtige Angelegenheiten), one central IT platform, documents uploaded once; **no dates, no document-verification feature mentioned**. [Bundesregierung, 5 Nov 2025](https://www.bundesregierung.de/breg-de/aktuelles/kabinett-work-and-stay-agentur-2391978) ⚠️ no statute found yet.
+- ⚠️ EU Digital Credentials (Europass EDC) exist as infrastructure; DC4EU-DE explores EUDI-wallet diplomas in Germany; no evidence that ZAB or Länder verify them today, and Kosovo is not in the EU system ❓. [Europass](https://europass.europa.eu/de/europass-tools/european-digital-credentials-learning)
+- ✅ Kosovo side: KAA site has "Generate online confirmation" and "Verify confirmation" tools plus a spreadsheet "Accredited programs 2026/2027". So accreditation status is partly online; diploma-level proof is not. [KAA, page dated 17 Nov 2026](https://akreditimi.rks-gov.net/)
+
+## 3. Fraud
+- ✅ Kosovo Police (10 Mar 2023): "considerable number" of embassy referrals; most frequent fakes: **German language certificates**, savings papers, bank statements; Art. 390 up to 4 years. [Periskopi](https://periskopi.com/en/2023/3/kosovars-counterfeiting-documents-visa-application-languages-frequent-banking-mirrors)
+- ✅ Stuttgart Regional Court (10 Jun 2024): two Kosovo brothers, ~€880,000, up to €2,300 per forged document (incl. language-exam passes, permits); some "language schools" did not exist; >200 related cases. Provider not named. [Periskopi](https://periskopi.com/en/2024/6/germany-kosovo-brothers-court-allegedly-1m-euro-counterfeiting-language-tests-customers)
+- ✅ BIRN (4 Dec 2019): four emigrants paid others to sit German exams; a nurse paid €2,000 to skip B2; embassy then limited accepted exam providers. Market of private colleges and recruiters "largely unregulated". [Reprint](https://tippingpoint.net/will-the-last-doctor-in-kosovo-turn-out-the-lights/)
+- ⚠️ Germany-wide: Bonn, early 2025, three men sold >1,500 fake certificates; Bayern 213 fake-certificate cases reported Aug 2025; sold on social media. [Migrando](https://migrando.de/news/einbuergerung/nach-betrug-mit-sprachzertifikaten-und-leben-in-deutschland-test-bundesregierung-will-kuenftig-staerker-pruefen/)
+- ❓ **No documented case of a forged Kosovo nursing or trade diploma used in Germany found.** Only a 2017 Bosnia piece says police/prosecutors saw some diploma falsification ✅ [Fairplanet, 17 Feb 2017](https://www.fairplanet.org/story/balkan-health-workers-dream-a-german-dream/). Language certificates are the proven fraud; diplomas are the suspected one.
+- ⚠️ Verification today: Goethe has an online check (certificate number, birth date, issue date; kept 10 years; fallback pruefungen@goethe.de) [Goethe](https://www.goethe.de/ins/th/en/spr/prf/gzz.html); telc has a portal and QR code on digital certificates [telc](https://www.telc.net/en/language-examinations/telc-zertifikate-digital/); BAMF: g.a.s.t. and telc online-verifiable from exams Oct 2021, "Leben in Deutschland" not. ÖSD ❓.
+
+## 4. Who would pay
+| Payer | Evidence | Mark |
+|---|---|---|
+| Kosovo recruiters | InterPersonnel (Pristina language centre + recruiter, partner Dekra), Germanikos GmbH; BIRN: "numerous" firms | ✅ 2019 / ⚠️ ad |
+| German hospitals, care homes | Pay ~€6,000 per nurse to headhunters (2019); Vivantes publishes a Kosovo recruiting sheet (404) | ✅ / ⚠️ |
+| Private nursing colleges | 6 offered nursing/midwifery (2019), fees €1,000–2,000/yr; KAA reports exist for AAB, UBT, Rezonanca, Heimerer | ✅ / ⚠️ |
+| KAA / ministries | KAA already runs a confirmation tool; budget unknown | ✅ / ❓ |
+| German recognition offices | GfG/Länder: they want databases, but won't pay a startup soon | ✅ need / ❓ budget |
+- ⚠️ Programmes: GIZ Triple Win partners listed: Bosnia, Philippines, Serbia (also Tunisia, India); **Kosovo not listed**. [GIZ](https://giz.de/en/press/55916.html). ProRecognition sites exclude Kosovo ⚠️ [portal](https://www.anerkennung-in-deutschland.de/html/de/pro/prorecognition.php). BIBB advised a GIZ Kosovo project on recognition ⚠️. A ministry-brokered deal for ~250 Kosovo nurses with German hospitals, undated ⚠️ [Telegrafi](https://telegrafi.com/gjermania-kerkon-infermiere-nga-kosova-nenshkruhet-marreveshja-me-ministrine-e-shendetesise/).
+- ⚠️ Fair Recruitment seal (BMG/GAPA): employer pays, nurse pays nothing; 13 self-recruiting facilities held it in May 2023. Natural channel for a "verified credentials" add-on ❓. [BMG](https://www.bundesgesundheitsministerium.de/service/begriffe-von-a-z/f/faire-anwerbung-pflege-deutschland-guetesiegel)
+
+## 5. Verdict: **narrow but real, not a mass market. Pitch "Ura for nurses", not "Ura for Germany".**
+- Market is small: nursing from Kosovo is a few hundred per year (union estimate ❓), and the big Westbalkan flow needs no diploma check at all.
+- **Real gap:** apostille proves only signature/seal; BIBB says so. Germany has no Kosovo issuer register, GfG checks by phone/e-mail and is still building country lists. Ura gives: issuer-signed, instant, tamper-proof, "valid on issue date, college accredited then".
+- Not covered by Ura: language certificates (Goethe/telc/ÖSD would have to join; they already have own lookups).
+
+| Objection | Our best answer |
+|---|---|
+| "ZAB, anabin and apostille already exist" | They do not check content (BIBB); Ura adds a machine check at the source; it feeds ZAB, doesn't replace it. |
+| "German authorities won't change for a Kosovo startup" | Don't ask them. The verifier is a free web page; employers and agencies use it first. Aim at Work-and-Stay platform later. |
+| "Tiny market, who pays?" | Colleges and agencies pay per sealed diploma; value is trust in a market with documented fraud (2023, 2024). Price/volume ❓ untested. |
+| "Kosovo not in EU, EDC not usable" | Use W3C-style credentials so a later EUDI/EDC bridge is possible ❓. |
+| "No proof diplomas are forged" | True: only language certificates are proven. Say so; sell trust and speed, not fraud. |
+
+- **Demo (1 line):** a private nursing college seals a graduate's diploma + KAA accreditation status in Ura; a German care-home HR page scans the QR and shows green "authentic · issued 30 Jun 2026 · college accredited on that date"; change one letter in the PDF and it turns red.
+- Next, to settle ❓ items: ask 2 Kosovo nursing colleges and the German embassy Pristina (info@pris.diplo.de) what they accept for diplomas.

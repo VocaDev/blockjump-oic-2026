@@ -69,6 +69,8 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/MARKET-TRENDS-6-DEC.md](docs/MARKET-TRENDS-6-DEC.md) | Market and trends, 6 Dec: blockchain in 2026, what pays, per-challenge gaps, Kosovo / Luxembourg / Germany, bets for 2027-2030, wording rules |
 | [docs/COMPETITORS-6-DEC.md](docs/COMPETITORS-6-DEC.md) | Competitors, 6 Dec: 11 public rival repos per challenge, what nobody does, how to beat them, our Top 5 vs the field, questions for the organiser |
 | [docs/TOP-5.md](docs/TOP-5.md) | Top 5 (Albanian), 7 Dec: OraZero leads (incident "black box", every law); Banesa në plan; new: Numërimi, Kilometrazhi, Konkursi i Vulosur; bench and removed ideas |
+| [docs/REFLECTION-7-DEC.md](docs/REFLECTION-7-DEC.md) | Reflection, 7 Dec: the rules, C3 fit of each idea, what we learned, the idea journey, questions before locking |
+| [docs/research/](docs/research/) | Raw research notes A-Y (6-7 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
