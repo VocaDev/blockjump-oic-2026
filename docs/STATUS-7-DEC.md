@@ -26,3 +26,8 @@
 1. **Vendimi:** zgjedhim mes Urës dhe Pasaportës së Pajisjes, pasi të kemi një përgjigje nga një përdorues real (UMIB, kolegji ose një firmë IT).
 2. **Nesër nis ndërtimi**, cilado ide të jetë: Registry lokal me Docker, 3 versione të vulosura si test i parë.
 3. **Nga rivalët kopjojmë:** versionin e Registry-t të fiksuar, smoke test kundër Registry-t real, Shadownet me kosto të matur, videon dhe raportin në repo, dhe një komandë të vetme për ta nisur projektin.
+
+## Login dhe kriteret e organizatorëve (7 dhjetor, natën)
+
+- **Login (plani):** lëshuesi ka llogari me role (`admin` dhe `issuer_staff`); punëdhënësi ka llogari për verifikim me listë CSV, verifikimet e ruajtura dhe log auditimi. **Verifikimi i një certifikate mbetet publik, pa login dhe pa wallet.** Detajet: [Z15](research/Z15-why-platforms-win.md).
+- **A i plotësojmë kriteret?** Jo ende. Pa integrim me Registry, projekti nuk vlerësohet fare. Rreziqet kryesore: (1) s'kemi kod; (2) **pranueshmëria e UMIB-së nuk është konfirmuar** (brief-i përmend "University of Prishtina students"), dhe formulari i aplikimit duhet dorëzuar; (3) raporti me shabllonin e vërtetë (3 seksione), video, repo. Lista e plotë dhe 5 pyetjet për Discord: [Z16](research/Z16-organiser-criteria-check.md).
