@@ -72,5 +72,6 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/REFLECTION-7-DEC.md](docs/REFLECTION-7-DEC.md) | Reflection, 7 Dec: the rules, C3 fit of each idea, what we learned, the idea journey, questions before locking |
 | [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z7 (6-7 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
+| [docs/CERTICHAIN.md](docs/CERTICHAIN.md) | CertiChain (C1, Albanian), 7 Dec: diplomas issued and verified with QR via the Compellio Registry; issuer dashboard + public verification portal; revocation with version history |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
