@@ -1,26 +1,32 @@
-# Ura: PoC report skeleton (F4, owner: Flutura)
+# POC REPORT
 
-> Skeleton for the official **BlockJump PoC Report Template v1.2** (DOCX). F8 moves this text into the template and exports PDF.
-> Rules (Z16 rows 13, 18-23, 29, 32): **4 pages or fewer**, exported to PDF, delete the template's grey box,
-> **every claim in §1 must be visible in the repo or the video**. Section titles below follow the template's questions as
-> quoted in Z16; copy the exact headings from the DOCX when filling it in. `Ura` is a working name (find-replace once #41 decides).
+# Ura
+
+> Skeleton for the official **BlockJump PoC Report Template v1.2** (DOCX, copy in the project files: `templates/BlockJump_PoC_Report_Template_v1.2.docx`). F8 moves this text into the template and exports PDF.
+> Headings, header fields and the checklist below are copied word for word from the DOCX (checked 11 Dec 2026).
+> Rules (Z16 rows 13, 18-23, 29, 32): **4 pages or fewer**, exported to PDF, delete the template's "How to use this template" box and all grey prompt text,
+> **every claim in §1 must be visible in the repo or the video**. `Ura` is a working name (find-replace once #41 decides).
+> The grey prompts under each heading are the template's own questions; they are kept here only as a guide and must not be in the PDF.
 
 ## Header table
 
 | Field | Value |
 |---|---|
-| Challenge | C1: Certifications anyone can verify |
-| Team name | _TBD (#41)_ |
-| Members | Gentian Voca (admin), Flutura Hyseni, Tringa Hyseni, Arianit Xhafa |
+| Challenge | 1 Certifications |
+| Team or applicant | _TBD (#41)_ |
+| Members and roles | Gentian Voca (team admin, review), Flutura Hyseni (issuer and accreditor UI, certificate PDF, report), Tringa Hyseni (verify page, verdict engine, video), Arianit Xhafa (Registry and chain integration, API, deployment) _(roles from PLAN-MVP §4; confirm before export)_ |
 | Contact email | _one address the organisers can write to (TBD)_ |
-| Repository | _link to the `ura` repo; if private, Compellio access granted (Z16 row 14)_ |
-| Video | _unlisted URL, ≤2 min, filmed on Shadownet (T8)_ |
+| Code repository | _URL of the `ura` repo; if private, add `oic2026-compellio` as a collaborator before the deadline (Z16 row 14)_ |
+| Demo video | _URL of the unlisted 2-minute video that shows the working PoC, filmed on Shadownet (T8)_ |
 
-## 1. What we built and how it uses the Registry API (Scope and functionality, 70%)
+## 1. Scope and features
 
-_Template asks: does it work, does it use the Registry API properly, does it match this report, what is still partial or planned?_
+_ASSESSED UNDER SCOPE AND FUNCTIONALITY (70%)_
+
+_Template asks: What problem does your PoC address, and for whom? What does it do, and what is still partial or planned? How does it use the Compellio Registry API, and why does a verifiable record matter here? How can someone run it from your repository?_
 
 - **Problem in one line:** employers, tender committees and embassies check diplomas and course certificates by hand (KEK: 471 checked by hand), and a QR on a certificate can say "valid" while the issuer's accreditation was suspended (Suharekë, 1-23 Oct). _(sources: Z9 §1, Z8)_
+- **Why a verifiable record matters:** a PDF or a QR on its own can be copied or edited; a record on the Registry lets anyone check the exact bytes and the full history without trusting the issuer, us or Compellio.
 - **What Ura does:** an accredited issuer issues a certificate → a deterministic PDF with a QR → registered as a **CERT TAR** via `POST`; anyone checks it with the QR, the code or by dropping the PDF, with no login.
 - **Registry use (Z16 rows 6-10):**
   - two profile TARs (`ura-issuer-profile`, `ura-certificate-profile`); every record points to one with `@context`;
@@ -35,9 +41,11 @@ _Template asks: does it work, does it use the Registry API properly, does it mat
 - **Stated limits (Z9 §3, Z16 row 7):** one Registry wallet signs all writes (who issued is enforced by our login, not the chain); the demo accreditor is us; per-issuer keys and key rotation not built; `DELETE` and `/sd` not used (broken in v0.0.9); the Registry `find` is substring only, so we keep our own index; local block times prove nothing, so the video is on Shadownet.
 - **How to run it:** `docker compose up` (Registry v0.0.9 pinned, local chain, Postgres, app, seed); judges' steps in the repo README.
 
-## 2. Who uses it, who pays, and how big it is (Plan to adoption, 30%, part 1)
+## 2. Market potential
 
-_Template asks: who would use it and who would pay; how large is the opportunity and what do people use today instead?_
+_ASSESSED UNDER PLAN TO ADOPTION (30%)_
+
+_Template asks: Who would use it, and who would pay for it? How large is the opportunity, and what do people use today instead? How would you reach your first users, and what would a pilot need?_
 
 - **Users:** graduates who carry the QR; first: nursing graduates heading to Germany (100-150 a year at a Heimerer-type college) and UMIB/UIBM students. _(Z9 §2)_
 - **Verifiers (free):** HR, recruiters, tender committees, embassies; single check needs no login; employer bulk check with login.
@@ -45,18 +53,31 @@ _Template asks: who would use it and who would pay; how large is the opportunity
 - **Evidence:** UMIB coordinator email of 26 Nov; **UIBM email of interest, 8 Dec 2026** (Erzen Isufi, Senior Career Development Officer) (non-binding): after the contest UIBM wants to examine Ura and its integration into its systems as a service for its graduates; "an initiative with value and potential" (`submission/evidence/uibm-email-8-dec-2026.pdf`). It is an email, not a signed letter: say "email".
 - **Market size, each with a source:** _Kosovo course certificates (Z17), Prizren ~1,679 diplomas (Z9), BlockJump's own 200+ training certifications (Z16 row 22); add a price line._
 - **What people use today:** manual phone/email checks, notarised copies, state portals that are offline. _(source per fact)_
-
-## 3. How we reach users, what is new, and how we measure impact (Plan to adoption, 30%, part 2)
-
-_Template asks: how would you reach your first users and what would a pilot need? What is new, who benefits, how is impact measured?_
-
 - **Three dated reach steps:** _e.g. (1) UMIB pilot on one programme, Jan 2027; (2) one training centre via Kutia/BlockJump, Feb 2027; (3) one nursing college + German recruiter, Mar 2027 (all TBD)._
 - **What a pilot needs:** issuer account + logo/colour, a hosted verify page (sq/en/de), the issuer's existing PDFs or CSV, one accreditor contact.
+
+## 3. Innovation and impact
+
+_ASSESSED UNDER PLAN TO ADOPTION (30%)_
+
+_Template asks: What is new compared with how this is done today? Who benefits, and how could the impact be measured?_
+
 - **What is new:** "valid on the day" (accreditation joined by block time), history anyone can read (v1 stays readable after revoke/correct), evidence bundle that still verifies if we shut down.
 - **Who benefits:** graduates (faster hiring abroad), employers/tender committees (minutes instead of days), honest issuers (forgeries of their name are caught).
 - **One impact metric:** _minutes per check (manual vs Ura), or checks replaced per month._
-- **Data protection (Z16 row 29):** salted holder hashes, names, birth dates and grades never on chain (the PDF hash binds the grade), demo data is synthetic (`Demo College A`, `Arta K.`); no legal review done.
+- **Data protection (Z16 row 29):** salted holder hashes only; names, birth dates and grades never on chain (the PDF hash binds the grade), demo data is synthetic (`Demo College A`, `Arta K.`); no legal review done.
 - **Licence (Z16 row 28):** we call the GPL-3.0 Registry over HTTP only; our licence + third-party list in the repo.
 
 ---
-**Before you submit (template checklist):** ≤4 pages · PDF · repo link works / access granted · video ≤2 min · header table filled · Genti's review passed (Sun 17:00-19:00).
+
+## Before you submit
+
+_The template's own checklist, word for word. Go through it before exporting the PDF._
+
+- [ ] The report is 4 pages or fewer and exported to PDF.
+- [ ] The repository link works. If the repository is private, Compellio has access.
+- [ ] The video is 2 minutes or shorter and shows the PoC working.
+- [ ] The PoC uses the Compellio Registry API.
+- [ ] The box above and the grey text are gone.
+
+Team-only checks (not in the template, do not put in the PDF): header table filled, `Ura` replaced if #41 picks another name, every §1 claim visible in the repo or video, Genti's review passed (Sun 17:00-19:00).
