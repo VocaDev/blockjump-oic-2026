@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Me, Role } from "@/lib/api/types";
+import { tr } from "./lang-core";
 
 /** Where each role lands after login. */
 export function homeFor(role: Role): string {
@@ -34,9 +35,9 @@ export function useMe(allowed: Role[]) {
 
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 502) return `Regjistri ose zinxhiri nuk e konfirmoi veprimin. Asgjë nuk u ruajt si e suksesshme. (${e.message})`;
+    if (e.status === 502) return tr(`Regjistri ose zinxhiri nuk e konfirmoi veprimin. Asgjë nuk u ruajt si e suksesshme. (${e.message})`, `The Registry or the chain did not confirm the action. Nothing was saved as successful. (${e.message})`);
     return e.message;
   }
-  if (e instanceof TypeError) return "Nuk mund të lidhemi me serverin. Kontrolloni internetin dhe provoni përsëri.";
-  return e instanceof Error ? e.message : "Diçka shkoi keq.";
+  if (e instanceof TypeError) return tr("Nuk mund të lidhemi me serverin. Kontrolloni internetin dhe provoni përsëri.", "Cannot reach the server. Check your connection and try again.");
+  return e instanceof Error ? e.message : tr("Diçka shkoi keq.", "Something went wrong.");
 }
