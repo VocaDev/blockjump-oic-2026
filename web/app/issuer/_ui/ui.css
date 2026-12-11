@@ -1,0 +1,74 @@
+/* Flutura's UI styles (issuer, accreditor, login). Mobile first; checked at 375 px. */
+.u-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.u-top { background: var(--u-brand, #0b6e4f); color: #fff; }
+.u-top-inner { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.u-logo { font-weight: 800; font-size: 20px; letter-spacing: .5px; color: #fff; text-decoration: none; }
+.u-org { font-size: 13px; opacity: .9; }
+.u-spacer { flex: 1; }
+.u-who { font-size: 12px; opacity: .9; overflow-wrap: anywhere; }
+.u-nav { background: #fff; border-bottom: 1px solid #e3e6ea; overflow-x: auto; }
+.u-nav-inner { max-width: 1040px; margin: 0 auto; display: flex; gap: 4px; padding: 0 8px; }
+.u-nav a { padding: 12px 10px; color: #444; text-decoration: none; font-size: 14px; white-space: nowrap; border-bottom: 3px solid transparent; }
+.u-nav a.on { color: var(--u-brand, #0b6e4f); border-bottom-color: var(--u-brand, #0b6e4f); font-weight: 600; }
+.u-main { max-width: 1040px; width: 100%; margin: 0 auto; padding: 20px 16px 48px; }
+.u-h1 { font-size: 22px; margin: 0 0 4px; }
+.u-sub { color: #5b6470; margin: 0 0 20px; font-size: 14px; }
+.u-card { background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.u-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.u-grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) { .u-grid2 { grid-template-columns: 1fr 1fr; } }
+.u-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.u-field span { font-weight: 600; color: #333; }
+.u-field small { color: #6b7380; font-weight: 400; }
+.u-input, .u-select, .u-textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c9ced6; border-radius: 8px; background: #fff; width: 100%; }
+.u-input:focus, .u-select:focus, .u-textarea:focus { outline: 2px solid var(--u-brand, #0b6e4f); outline-offset: 0; border-color: transparent; }
+.u-textarea { min-height: 90px; resize: vertical; }
+.u-btn { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; background: var(--u-brand, #0b6e4f); color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; }
+.u-btn:disabled { opacity: .55; cursor: not-allowed; }
+.u-btn.ghost { background: #fff; color: #222; border-color: #c9ced6; }
+.u-btn.danger { background: #b42318; }
+.u-btn.amber { background: #b54708; }
+.u-btn.small { font-size: 13px; padding: 6px 10px; min-height: 32px; }
+.u-btn.block { width: 100%; }
+.u-alert { border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; border: 1px solid; }
+.u-alert.warn { background: #fffaeb; border-color: #fedf89; color: #93370d; }
+.u-alert.err { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+.u-alert.ok { background: #ecfdf3; border-color: #abefc6; color: #067647; }
+.u-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.u-badge.green { background: #dcfae6; color: #067647; }
+.u-badge.red { background: #fee4e2; color: #b42318; }
+.u-badge.amber { background: #fef0c7; color: #93370d; }
+.u-badge.grey { background: #eef0f3; color: #4a5260; }
+.u-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.u-table th { text-align: left; color: #5b6470; font-weight: 600; padding: 8px; border-bottom: 1px solid #e3e6ea; }
+.u-table td { padding: 10px 8px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+.u-table tr:last-child td { border-bottom: 0; }
+.u-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.u-muted { color: #6b7380; font-size: 13px; }
+.u-empty { text-align: center; padding: 32px 16px; color: #5b6470; }
+.u-empty b { display: block; color: #222; font-size: 16px; margin-bottom: 6px; }
+.u-link { color: var(--u-brand, #0b6e4f); font-weight: 600; text-decoration: none; }
+.u-link:hover { text-decoration: underline; }
+/* Table → cards on phones */
+@media (max-width: 639px) {
+  .u-table.stack, .u-table.stack tbody { display: block; width: 100%; }
+  .u-table.stack thead { display: none; }
+  .u-table.stack tr { display: block; border-bottom: 1px solid #e3e6ea; padding: 8px 0; }
+  .u-table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; }
+  .u-table.stack td { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+  .u-table.stack td::before { content: attr(data-label); color: #6b7380; font-weight: 600; flex-shrink: 0; text-align: left; }
+  .u-table.stack .u-badge { white-space: normal; text-align: left; border-radius: 8px; }
+}
+.u-dialog-back { position: fixed; inset: 0; background: rgba(16, 24, 40, .5); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+@media (min-width: 640px) { .u-dialog-back { align-items: center; } }
+.u-dialog { background: #fff; width: 100%; max-width: 480px; border-radius: 14px 14px 0 0; padding: 20px; max-height: 90vh; overflow: auto; }
+@media (min-width: 640px) { .u-dialog { border-radius: 14px; } }
+.u-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+.u-qr { width: 180px; height: 180px; image-rendering: pixelated; border: 1px solid #e3e6ea; border-radius: 8px; background: #fff; }
+.u-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: u-spin .8s linear infinite; }
+@keyframes u-spin { to { transform: rotate(360deg); } }
+.u-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, #0b6e4f 0%, #0d4f3c 100%); }
+.u-login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.u-demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.u-sep { display: flex; align-items: center; gap: 8px; color: #8a929e; font-size: 12px; margin: 18px 0 12px; }
+.u-sep::before, .u-sep::after { content: ""; flex: 1; height: 1px; background: #e3e6ea; }
