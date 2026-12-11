@@ -33,7 +33,7 @@ services:
       - registry-data:/data
 
   db:
-    # Postgres 16; schema in db/init.sql (A4).
+    # Postgres 16; db/init.sql runs once on an empty volume (A4).
     image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
       POSTGRES_USER: ura
@@ -43,6 +43,7 @@ services:
       - "5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
 volumes:
   anvil-state:

@@ -19,7 +19,8 @@ export function parseTarId(id: string): { chainId: number; contract: Address } {
 }
 
 export function createChainClient(rpcUrl: string): PublicClient {
-  return createPublicClient({ transport: http(rpcUrl) });
+  // Fail fast: a down chain must become an error quickly (viem retries 3x by default).
+  return createPublicClient({ transport: http(rpcUrl, { retryCount: 1, retryDelay: 200, timeout: 15_000 }) });
 }
 
 export async function totalVersions(c: PublicClient, contract: Address): Promise<number> {
@@ -42,4 +43,19 @@ export async function readVersions(c: PublicClient, contract: Address): Promise<
     out.push({ index: i, checksum: await getChecksum(c, contract, i), blockNumber: log.blockNumber, blockTime: Number(block.timestamp) });
   }
   return out;
+}
+
+/** One version with the block of its `Updated` event (cheaper than readVersions: one log filter). */
+export async function readVersion(c: PublicClient, contract: Address, index: number): Promise<ChainVersion> {
+  const logs = await c.getContractEvents({
+    address: contract,
+    abi: tarAbi,
+    eventName: "Updated",
+    args: { version: BigInt(index) },
+    fromBlock: 0n,
+  });
+  const log = logs[logs.length - 1];
+  if (!log) throw new Error(`No Updated event for version ${index} of ${contract}`);
+  const block = await c.getBlock({ blockNumber: log.blockNumber });
+  return { index, checksum: await getChecksum(c, contract, index), blockNumber: log.blockNumber, blockTime: Number(block.timestamp) };
 }

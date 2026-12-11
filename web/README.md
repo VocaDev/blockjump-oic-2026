@@ -21,6 +21,17 @@ In another terminal, from the repo root, check every endpoint answers:
 node scripts/check-mocks.mjs       # prints PASS: 28 passed, 0 failed
 ```
 
+## Real Registry (A2, A4)
+
+```bash
+docker compose up -d                  # chain (Anvil), registry (:6060), db (Postgres, schema from db/init.sql)
+node scripts/gonogo.mjs               # A2: POST + 2 PUT, hashes read back from the chain
+cd web && npm run test:int            # A4: registry client tests against the stack (fails if it is down)
+A4_STOP_CHAIN=1 npm run test:int      # also stops the real `chain` container for one test
+```
+
+`web/lib/registry/` writes TARs one at a time and reads every write back from the chain (`totalVersions()`, `getChecksum(n-1)`, and the bytes the Registry serves). Anything else is `RegistryError` (HTTP 502): a 201 alone is never success. Every version is also recorded in `tar_versions` (`web/lib/db/tar-index.ts`). If the DB volume was created before `db/init.sql` existed, run `docker compose down -v` once.
+
 ## Mock mode
 
 With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.
