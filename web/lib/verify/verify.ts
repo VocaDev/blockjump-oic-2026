@@ -1,0 +1,125 @@
+// T2 (Tringa): verifyCertificate = fetch the (untrusted) record, re-hash every version, compare with the chain, decide.
+// Nothing the server says is trusted: bytes are re-hashed here, checksums and block times come from the chain.
+import { parseTarId } from "@/lib/chain/client";
+import type { PublicRecord, VersionBytes } from "@/lib/api/types";
+import { decideVerdict } from "./decide";
+import { sha256Hex } from "./hash";
+import type { ChainReader, Facts, RecordSource, TarFacts, VerifyResponse, VersionFacts } from "./types";
+
+export class ChainUnreachable extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ChainUnreachable";
+  }
+}
+
+const strip0x = (h: string) => h.replace(/^0x/i, "").toLowerCase();
+
+function parse(raw: string): Record<string, unknown> | null {
+  try {
+    const v = JSON.parse(raw);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function tarFacts(chain: ChainReader, tarId: string, versions: VersionBytes[]): Promise<TarFacts> {
+  const { contract } = parseTarId(tarId);
+  const [total, owner] = await Promise.all([chain.totalVersions(contract), chain.owner(contract)]);
+  const sorted = [...versions].sort((a, b) => a.n - b.n);
+  const out: VersionFacts[] = [];
+  for (const v of sorted) {
+    const sha256 = await sha256Hex(v.raw);
+    const inChain = Number.isInteger(v.n) && v.n >= 1 && v.n <= total;
+    const chainChecksum = inChain ? strip0x(await chain.getChecksum(contract, v.n - 1)) : null;
+    const event = inChain && Number.isInteger(v.blockNumber) && v.blockNumber >= 0 ? await chain.updatedAt(contract, v.n - 1, v.blockNumber) : null;
+    out.push({
+      n: v.n,
+      raw: v.raw,
+      blockNumber: v.blockNumber,
+      sha256,
+      chainChecksum,
+      chainOk: chainChecksum === sha256 && event !== null,
+      blockTime: event?.blockTime ?? null,
+      data: parse(v.raw),
+    });
+  }
+  return { tarId, contract, owner, total, versions: out };
+}
+
+/** Reads the chain for every version in the record and builds the Facts. Throws ChainUnreachable if the RPC fails. */
+export async function gatherFacts(code: string, record: PublicRecord | null, chain: ChainReader, pdf?: Uint8Array): Promise<Facts> {
+  const pdfSha256 = pdf ? await sha256Hex(pdf) : undefined;
+  if (!record) return { code, found: false, chainId: 0, viaProxy: chain.viaProxy, cert: null, issuer: null, pdfSha256 };
+  try {
+    const [cert, issuer] = await Promise.all([
+      tarFacts(chain, record.cert.tarId, record.cert.versions),
+      tarFacts(chain, record.issuer.tarId, record.issuer.versions),
+    ]);
+    return {
+      code,
+      found: true,
+      chainId: record.chainId,
+      explorerBase: record.explorerBase,
+      viaProxy: chain.viaProxy,
+      cert,
+      issuer: { ...issuer, name: record.issuer.name },
+      pdfSha256,
+    };
+  } catch (e) {
+    if (e instanceof ChainUnreachable) throw e;
+    throw new ChainUnreachable(e instanceof Error ? e.message : String(e));
+  }
+}
+
+function validIds(r: PublicRecord): boolean {
+  try {
+    parseTarId(r.cert.tarId);
+    parseTarId(r.issuer.tarId);
+    return Array.isArray(r.cert.versions) && Array.isArray(r.issuer.versions);
+  } catch {
+    return false;
+  }
+}
+
+export type VerifyOptions = {
+  /** null = no record for this code (404). Throw for any other failure. */
+  fetchRecord: (code: string) => Promise<PublicRecord | null>;
+  /** the chain reader to use for this record (may depend on record.rpcUrl) */
+  chainFor: (record: PublicRecord | null) => Promise<ChainReader>;
+  pdf?: Uint8Array;
+  recordSource?: RecordSource;
+};
+
+/** The whole check. Never returns a green verdict when the chain cannot be read: it returns ok:false instead. */
+export async function verifyCertificate(code: string, opts: VerifyOptions): Promise<VerifyResponse> {
+  let record: PublicRecord | null;
+  try {
+    record = await opts.fetchRecord(code);
+  } catch (e) {
+    return { ok: false, error: "record_unavailable", message: e instanceof Error ? e.message : String(e), code };
+  }
+  if (record && record.code !== code) record = null; // a record for another code is no record for this one
+  if (record && !validIds(record)) record = null; // not even a TAR id: nothing on any chain to check against
+  let chain: ChainReader;
+  try {
+    chain = await opts.chainFor(record);
+    if (record) {
+      const id = await chain.chainId();
+      const certChain = parseTarId(record.cert.tarId).chainId;
+      const issuerChain = parseTarId(record.issuer.tarId).chainId;
+      if (id !== record.chainId || id !== certChain || id !== issuerChain)
+        return {
+          ok: false,
+          error: "wrong_chain",
+          message: `The chain answering (${id}) is not the chain of this record (${certChain})`,
+          code,
+        };
+    }
+    const facts = await gatherFacts(code, record, chain, opts.pdf);
+    return { ok: true, result: decideVerdict(facts, { rpc: chain.label, mockChain: chain.mock, recordSource: opts.recordSource ?? "api" }) };
+  } catch (e) {
+    return { ok: false, error: "chain_unreachable", message: e instanceof Error ? e.message : String(e), code };
+  }
+}
