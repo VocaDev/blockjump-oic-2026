@@ -7,9 +7,9 @@ const STATUSES = ["accredited", "suspended", "withdrawn"];
 
 /** Accreditor only: each status change = PUT on the ISSUER TAR (version + 1). */
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ issuerId: string }> }) {
-  if (!isMock()) return notImplemented(); // A7
-  const user = requireRole(req, ["accreditor"]);
+  const user = await requireRole(req, ["accreditor"]);
   if (user instanceof NextResponse) return user;
+  if (!isMock()) return notImplemented(); // A7
   const { issuerId } = await params;
   const issuer = store().issuers.find((i) => i.issuerId === issuerId);
   if (!issuer) return apiError(404, "not_found", `No issuer ${issuerId}`);
