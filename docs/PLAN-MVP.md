@@ -19,7 +19,7 @@
 4. Shared files (`package.json`, `layout.tsx`, `globals.css`, `middleware.ts`, `.env.example`) go through Arianit.
 5. QR base URL fixed before the Shadownet seed (#16 before #28).
 6. Report, video and repo exist; the report claims only what the build shows.
-7. Sun 20:00 freeze, Genti's review 17:00-19:00, submit by 23:00.
+7. Working build pushed to `main` by **Sat 17:00**: Genti reviews, fixes and tests from then on; submit Sun by 23:00.
 
 Behind schedule? Say it in the issue early; cut from the NICE list (§5) before touching a MUST.
 
@@ -192,7 +192,7 @@ QR alone checks the record; the PDF drop checks the paper too. The page says whi
 | F8: Report on the official template (draft with Claude Code from this plan + Z9/Z14/Z16) | Flutura | `submission/report.docx` → PDF | ≤4 pages; header table filled; §1 (70%) every claim visible in repo or video; §2–3 (30%) user, buyer, market, reach, impact metric; limits paragraph | A10 |
 | T8: 2-min video on Shadownet | Tringa | `submission/video.mp4` + unlisted upload | ≤2:00; shows the 6 steps + Advanced panel; says "the demo regulator is us; one wallet signs all writes" | A9, T7 |
 | A12: Fixes, secret scan, repo access | Arianit | whole repo | no key matching `0x[0-9a-f]{64}` except the public Anvil key; `.env` untracked; Compellio access or public repo | A10 |
-| G1: **Review slot 17:00–19:00** | Genti | read-only | checklist below passes, or issues filed with owners | F8 draft, T8 cut, A10 |
+| G1: **Review, fix and test from Sat 17:00** | Genti | read-only | checklist below passes, or issues filed with owners | F8 draft, T8 cut, A10 |
 | **20:00 freeze.** 21:00 fresh-clone run (Arianit). **22:00 go/no-go to submit (Genti).** **23:00 submit.** | | | | |
 
 **Genti's review checklist (G1):** fresh clone → `docker compose up` → the 6 story steps work · smoke CI green · report ≤4 pages, 3 sections, no claim missing from the build · video ≤2:00 and matches the report · README run steps work · no secrets, no real names, no rival names in the repo · repo link + access works · submission channel known.
