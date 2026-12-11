@@ -1,5 +1,5 @@
 import type { IssueCertBody } from "@/lib/api/types";
-import { tr } from "../_ui/lang";
+import { tr } from "../_ui/lang-core";
 
 export const CSV_HEADER = ["holder_name", "holder_dob", "programme", "grade", "issued_on"] as const;
 export const CSV_EXAMPLE =

@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { LogIn, ScanLine } from "lucide-react";
 import { Logo } from "../issuer/_ui/components";
 import { LangToggle, useLang } from "../issuer/_ui/lang";
+import { InstallButton } from "../_pwa/InstallButton";
 import "../issuer/_ui/ui.css";
 
 export function Landing() {
@@ -30,6 +31,7 @@ export function Landing() {
           <Logo />
           <span className="u-spacer" />
           <a className="u-navlink hide-sm" href="#si-funksionon">{L("Si funksionon", "How it works")}</a>
+          <InstallButton />
           <LangToggle />
           <Link className="u-btn ghost small" href="/login"><LogIn size={15} aria-hidden /> {L("Hyr", "Sign in")}</Link>
         </header>

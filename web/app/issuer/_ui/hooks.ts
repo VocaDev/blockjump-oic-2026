@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Me, Role } from "@/lib/api/types";
-import { tr } from "./lang";
+import { tr } from "./lang-core";
 
 /** Where each role lands after login. */
 export function homeFor(role: Role): string {

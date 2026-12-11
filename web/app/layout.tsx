@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Public_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { PwaRegister } from "./_pwa/PwaRegister";
 
 // Public Sans: a civic sans for the interface; Source Serif 4: document-like headings; IBM Plex Mono: codes and hashes only.
 const body = Public_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
@@ -13,13 +14,17 @@ const mono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "5
 export const metadata: Metadata = {
   title: "Ura",
   description: "Certificates anyone can check by QR, recorded on the Compellio Registry.",
+  applicationName: "Ura",
+  appleWebApp: { capable: true, title: "Ura", statusBarStyle: "default" },
+  icons: { icon: [{ url: "/pwa-icon/any-192", type: "image/png" }], apple: [{ url: "/pwa-icon/apple-180" }] },
+  formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#1e5c45", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#1e5c45", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sq" className={`${body.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>{children}<PwaRegister /></body>
     </html>
   );
 }
