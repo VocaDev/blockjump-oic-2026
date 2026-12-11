@@ -1,0 +1,74 @@
+# Ura web app (A1: scaffold, API types, client, mock API)
+
+Plan, API contract and task owners: [`docs/PLAN-MVP.md`](../docs/PLAN-MVP.md). This is A1 ([#9](https://github.com/VocaDev/blockjump-oic-2026/issues/9)).
+
+> Status (Fri 11 Dec): Next.js 15 app with the §2.1 API types, a typed client and a mock backend for every endpoint. No Registry, chain or database yet: those land in A2, A4–A7.
+
+## Run it (mocks)
+
+Needs Node 20+.
+
+```bash
+cp .env.example web/.env.local     # from the repo root: NEXT_PUBLIC_API_MOCK=1, DEMO_MODE=1
+cd web
+npm ci
+npm run dev                        # http://localhost:3000
+```
+
+In another terminal, from the repo root, check every endpoint answers:
+
+```bash
+node scripts/check-mocks.mjs       # prints PASS: 28 passed, 0 failed
+```
+
+## Mock mode
+
+With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.
+
+The UI calls the same `/api/*` routes in both modes, through `api` in `web/lib/api/client.ts`.
+
+Mock logins, password `demo1234` (the same accounts as Flutura's login page):
+
+| Email | Role | Org |
+|---|---|---|
+| `accreditor@demo.ura` | accreditor | Demo Accreditation Agency |
+| `admin@college-a.demo` | issuer_admin | Demo College A |
+| `staff@college-a.demo` | issuer_staff | Demo College A |
+| `admin@college-b.demo` | issuer_admin | Demo College B (suspended since 2026-12-12) |
+| `staff@college-b.demo` | issuer_staff | Demo College B |
+| `hr@employer.demo` | verifier | Demo Employer Ltd |
+
+`POST /api/auth/demo {"role": "..."}` logs in as the first account with that role (on with `DEMO_MODE=1`, and always in mock mode).
+
+A holder name containing `fail` makes `POST /api/certs` answer `502 read_back_failed` (Registry 201, chain write not confirmed: the UI must never say "issued").
+
+Mock certificates: `URA-7K2M-9QXD` (valid), `URA-2NHS-7CUG` (valid), `URA-3F8P-2LWA` (revoked), `URA-9TQR-5HNC` (corrected), `URA-4JXV-8MZE` (College B, before suspension), `URA-6WDK-1RBY` (College B, issued while suspended). Codes also resolve in lowercase or with spaces (`ura 7k2m 9qxd`).
+
+To change the mock data, edit `scripts/gen-mocks.mjs` and run `node scripts/gen-mocks.mjs`.
+
+## Using the API from the UI
+
+```ts
+import { api, ApiError, MOCK } from "@/lib/api/client";
+import type { CertSummary } from "@/lib/api/types";
+
+const me = await api.login("staff@college-a.demo", "demo1234");
+const certs: CertSummary[] = await api.listCerts();
+const href = await api.pdfHref(certs[0]);
+// errors throw ApiError { status, code, message }
+```
+
+Every §2.1 endpoint has a function: `login`, `logout`, `me`, `demoLogin`, `listCerts`, `issueCert`, `updateCert`, `certPdf`, `pdfHref`, `listIssuers`, `setIssuerStatus`, `publicRecord`, `bundle`, `bulkCheck`, `listChecks`, `getCheck`, `audit`.
+
+## Who owns what
+
+Nobody edits another person's files; to change one, open an issue for its owner.
+
+- **Flutura:** `web/app/(auth)`, `web/app/issuer`, `web/app/accreditor`, `web/lib/pdf`
+- **Tringa:** `web/app/v`, `web/app/employer`, `web/components/verdict`, `web/lib/verify` (her `VerifyResult` mocks in `web/lib/verify/mock/`), `web/lib/i18n`, `web/lib/tar`
+- **Arianit:** `web/app/api`, `web/lib/{api,registry,chain,auth,db}`, `db/`, `scripts/`, compose, CI, and the shared files `web/package.json`, `web/app/layout.tsx`, `web/app/globals.css`, `web/middleware.ts`, `.env.example`
+
+## Rules
+
+- No secrets in the repo: the Shadownet key goes in `.env` (gitignored).
+- Demo data is synthetic. No real names, birth dates or grades on chain.
