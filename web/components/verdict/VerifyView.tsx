@@ -1,0 +1,122 @@
+"use client";
+// T5 (Tringa): runs the check in the browser and shows the result.
+// Record from the API (or the static index / an evidence file), bytes re-hashed here, chain read here.
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
+import { api } from "@/lib/api/client";
+import type { PublicRecord } from "@/lib/api/types";
+import { useI18n } from "@/lib/i18n";
+import { browserChain, mockChainFromRecord } from "@/lib/verify/chain";
+import { sha256Hex } from "@/lib/verify/hash";
+import { mockOutcome } from "@/lib/verify/mock";
+import { RECORD_SOURCE, recordFetcher } from "@/lib/verify/source";
+import type { RecordSource, VerifyResponse } from "@/lib/verify/types";
+import { verifyCertificate } from "@/lib/verify/verify";
+import { AdvancedPanel } from "./Advanced";
+import { PdfDrop, type DroppedFile } from "./PdfDrop";
+import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
+import "./verdict.css";
+
+/** NEXT_PUBLIC_API_MOCK=1: no chain is running, so a pretend chain is used and the page says so. */
+const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
+
+async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined): Promise<VerifyResponse> {
+  const sample = code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
+  if (sample) return { ok: true, result: sample };
+  const source: RecordSource = bundle ? "bundle" : RECORD_SOURCE;
+  const fetchRecord = bundle ? async () => bundle : recordFetcher(source);
+  return verifyCertificate(code, {
+    fetchRecord,
+    chainFor: async (rec) => (API_MOCK ? mockChainFromRecord(rec) : browserChain(rec)),
+    pdf,
+    recordSource: source,
+  });
+}
+
+export function VerifyView({ code, bundle, showAnother = true }: { code: string; bundle?: PublicRecord; showAnother?: boolean }) {
+  const { t } = useI18n();
+  const [res, setRes] = useState<VerifyResponse | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [file, setFile] = useState<DroppedFile | null>(null);
+  const run = useRef(0);
+
+  const go = useCallback(
+    async (f: DroppedFile | null) => {
+      const mine = ++run.current;
+      setBusy(true);
+      const r = await check(code, f?.bytes, bundle).catch(
+        (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: String(e), code }),
+      );
+      if (mine === run.current) {
+        setRes(r);
+        setBusy(false);
+      }
+    },
+    [code, bundle],
+  );
+
+  useEffect(() => {
+    void go(file);
+    // re-run when the code or the file changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go, file]);
+
+  const sample = code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
+  const bundleUrl =
+    res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
+
+  return (
+    <div>
+      {sample && res?.ok && (
+        <div className="vr-banner" role="note"><TriangleAlert size={16} aria-hidden /><span>{t("verify.demoSample", { verdict: t(`verdict.${res.result.verdict}`) })}</span></div>
+      )}
+      {!sample && res?.ok && res.result.advanced.mockChain && <div className="vr-banner" role="note"><TriangleAlert size={16} aria-hidden /><span>{t("verify.mockChain")}</span></div>}
+      {!sample && res?.ok && res.result.advanced.recordSource === "static" && <div className="vr-banner info"><Info size={16} aria-hidden /><span>{t("verify.staticSource")}</span></div>}
+      {bundle && res?.ok && <div className="vr-banner info"><Info size={16} aria-hidden /><span>{t("verify.bundleSource")}</span></div>}
+
+      {busy && !res && (
+        <>
+          <section className="vr-card vr-loading" aria-busy="true">
+            <h2>
+              <span className="vr-spin" aria-hidden />
+              {t("verify.checking")}
+            </h2>
+            <ul className="vr-steps">
+              <li><span className="ic"><Database size={15} aria-hidden /></span>{t("verify.step.record")}</li>
+              <li><span className="ic"><Fingerprint size={15} aria-hidden /></span>{t("verify.step.hash")}</li>
+              <li><span className="ic"><Blocks size={15} aria-hidden /></span>{t("verify.step.chain")}</li>
+            </ul>
+          </section>
+          <section className="vr-card" aria-hidden>
+            <div className="vr-skel" style={{ width: "40%", marginBottom: 14 }} />
+            <div className="vr-skel" style={{ width: "85%", marginBottom: 10 }} />
+            <div className="vr-skel" style={{ width: "70%", marginBottom: 10 }} />
+            <div className="vr-skel" style={{ width: "55%" }} />
+          </section>
+        </>
+      )}
+
+      {res && !res.ok && <ErrorCard e={res} onRetry={() => void go(file)} />}
+
+      {res?.ok && (
+        <>
+          <VerdictCard r={res.result} />
+          <ProofStrip r={res.result} />
+          <FactsCard r={res.result} />
+          <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
+          <VersionsCard r={res.result} />
+          <AdvancedPanel r={res.result} bundleUrl={bundleUrl} />
+        </>
+      )}
+
+      {res && showAnother && (
+        <div className="vr-row" style={{ marginTop: 6 }}>
+          <Link className="vr-link" href="/v">
+            <ArrowLeft size={16} aria-hidden /> {t("verify.another")}
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

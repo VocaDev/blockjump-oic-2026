@@ -1,0 +1,31 @@
+// Verdict → colour, icon, and the translated note lines. Shared by the verify page and the employer table.
+import type { Note, Verdict } from "@/lib/verify/types";
+
+export type Tone = "green" | "amber" | "red" | "grey";
+
+export const TONE: Record<Verdict | "error", Tone> = {
+  valid: "green",
+  changed: "amber",
+  revoked: "red",
+  forged: "red",
+  not_accredited_on_day: "red",
+  error: "grey",
+};
+
+export const ICON: Record<Tone, string> = { green: "✓", amber: "!", red: "✕", grey: "?" };
+
+type T = (key: string, params?: Record<string, string | number | undefined>) => string;
+type Time = (at: string | number | null | undefined) => string;
+
+/** One note in the reader's language; times are re-formatted, statuses translated. */
+export function noteLine(n: Note, t: T, time: Time): string {
+  const p = { ...(n.params ?? {}) } as Record<string, string | number | undefined>;
+  if (typeof p.at === "string") p.at = time(p.at);
+  if (typeof p.since === "string") p.since = time(p.since);
+  if (typeof p.status === "string") p.status = t(`status.${p.status}`);
+  if (typeof p.what === "string") p.what = t(`what.${p.what}`);
+  if ("reason" in p && !p.reason) p.reason = t("reason.none");
+  return t(`note.${n.key}`, p);
+}
+
+export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${s}`) : "—");
