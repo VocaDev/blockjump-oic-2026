@@ -69,5 +69,11 @@ CREATE TABLE audit_log (
   target  text NOT NULL
 );
 
+-- Seed resume markers and the profile TAR ids (web/lib/seed).
+CREATE TABLE IF NOT EXISTS settings (
+  key   text PRIMARY KEY,
+  value text NOT NULL
+);
+
 CREATE INDEX certificates_org_idx ON certificates (org_id);
 CREATE INDEX audit_log_at_idx ON audit_log (at DESC);

@@ -61,8 +61,9 @@ const s2 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: cookies.admi
 ok(s2.status === 403, "PUT /api/issuers/ISS-B/status as issuer_admin -> 403");
 const s3 = await call("PUT", "/api/issuers/ISS-B/status", { body: stat });
 ok(s3.status === 401, "PUT /api/issuers/ISS-B/status logged out -> 401");
-const s4 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: cookies.accreditor, body: stat });
-ok(s4.status !== 401 && s4.status !== 403, "PUT /api/issuers/ISS-B/status as accreditor passes the role check", `status ${s4.status} (501 until A7)`);
+// An unknown issuer id: the role check passes and the answer is 404, and no real issuer changes status.
+const s4 = await call("PUT", "/api/issuers/ISS-NOPE/status", { cookie: cookies.accreditor, body: stat });
+ok(s4.status !== 401 && s4.status !== 403, "PUT /api/issuers/:id/status as accreditor passes the role check", `status ${s4.status} (404 for an unknown issuer)`);
 const a1 = await call("GET", "/api/audit", { cookie: cookies.staff });
 ok(a1.status === 403, "GET /api/audit as staff -> 403");
 const c1 = await call("POST", "/api/checks/bulk", { cookie: cookies.staff, body: { csv: "code,holder_name" } });

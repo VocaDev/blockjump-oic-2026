@@ -5,17 +5,20 @@ import { registryFromEnv } from "@/lib/registry/client";
 import { PgTarIndex } from "@/lib/db/tar-index";
 import { getPool } from "@/lib/db/pool";
 import { apiError } from "@/lib/api/server";
+import { getSetting, PROFILE_CERT_KEY, PROFILE_ISSUER_KEY } from "@/lib/seed/settings";
 import { HttpError, type Deps } from "./service";
 
 const g = globalThis as unknown as { __uraDeps?: Deps };
 
-export function getDeps(): Deps {
+/** Profile TAR ids: the environment wins, otherwise what the seed stored in the database. */
+export async function getDeps(): Promise<Deps> {
   if (!g.__uraDeps) {
     const pool = getPool();
-    const certProfileTar = process.env.CERT_PROFILE_TAR;
-    const issuerProfileTar = process.env.ISSUER_PROFILE_TAR;
+    const stored = async (key: string) => getSetting(pool, key).catch(() => null);
+    const certProfileTar = process.env.CERT_PROFILE_TAR || (await stored(PROFILE_CERT_KEY));
+    const issuerProfileTar = process.env.ISSUER_PROFILE_TAR || (await stored(PROFILE_ISSUER_KEY));
     if (!certProfileTar || !issuerProfileTar)
-      throw new HttpError(500, "config_missing", "CERT_PROFILE_TAR and ISSUER_PROFILE_TAR are not set: run the seed and copy them from its output into .env");
+      throw new HttpError(500, "config_missing", "Profile TARs are not set: run `node scripts/seed.mjs` (or set CERT_PROFILE_TAR and ISSUER_PROFILE_TAR)");
     g.__uraDeps = {
       pool,
       registry: registryFromEnv(new PgTarIndex(pool)),
@@ -32,7 +35,7 @@ export function getDeps(): Deps {
 /** Runs a handler body; maps our errors to the API's {error:{code,message}} shape. */
 export async function guarded(run: (d: Deps) => Promise<NextResponse>): Promise<NextResponse> {
   try {
-    return await run(getDeps());
+    return await run(await getDeps());
   } catch (e) {
     if (e instanceof HttpError) return apiError(e.status, e.code, e.message);
     if (e instanceof RegistryError) return apiError(502, e.code, e.message);

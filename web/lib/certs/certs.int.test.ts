@@ -42,8 +42,15 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
   let d: Deps;
   const chain = createChainClient(RPC_URL);
 
+  let originalIssuerTars: { id: string; tar: string | null }[] = [];
+  afterAll(async () => {
+    // The seed (A5) may have set real issuer TARs on these orgs: put them back.
+    for (const o of originalIssuerTars) await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [o.id, o.tar]);
+  });
+
   beforeAll(async () => {
     await seedDemoUsers(pool);
+    originalIssuerTars = (await pool.query("SELECT id, issuer_tar_id AS tar FROM orgs WHERE id IN ('org-a','org-b')")).rows;
     const registry = createRegistry({ registryUrl: REGISTRY_URL, rpcUrl: RPC_URL, index: new PgTarIndex(pool) });
     const issuerProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-issuer-profile", note: "a7 test" })).tarId;
     const certProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-certificate-profile", note: "a7 test" })).tarId;

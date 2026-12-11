@@ -53,6 +53,14 @@ cd web && npm run test:int                                   # 8 A7 tests agains
 node scripts/check-certs.mjs                                 # 25 HTTP checks (see the header of that file for the dev-server env)
 ```
 
+## Seed (A5)
+
+```bash
+docker compose up -d && node scripts/seed.mjs     # waits for the Registry; rerun = "Nothing to do"
+```
+
+Writes the 2 profile TARs (ids also stored in the `settings` table, so the API needs no env for them), issuers A (accredited) and B (accredited, then suspended), and 6 demo certificates: 3 valid, 1 revoked, 1 corrected, 1 issued while B was suspended. It prints each code with the verdict the verify page must show. Each step stores a marker, so an interrupted run resumes. `scripts/check-auth.mjs` and `scripts/check-certs.mjs` change data (`check-certs` suspends and restores ISS-B): after them run `docker compose down -v && docker compose up -d && node scripts/seed.mjs` to get the clean demo state back.
+
 ## Mock mode
 
 With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.
