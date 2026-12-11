@@ -8,7 +8,7 @@ import { audit } from "@/lib/auth/service";
 import { parseTarId } from "@/lib/chain/client";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import type { Registry } from "@/lib/registry/client";
-import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
+import { buildCertTar, buildIssuerTar, declaredIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
 
 export class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -220,6 +220,7 @@ export async function publicRecord(d: Deps, code: string, opts: { audit: boolean
       .map((v) => ({ n: v.n, raw: v.raw, blockNumber: v.blockNumber as number }));
   const cert = await pick(r.tar_id);
   if (cert.length === 0) throw new HttpError(404, "not_found", `No confirmed record for ${code}`);
+  const issuerTar = declaredIssuerTar(cert[0].raw, r.issuer_tar_id);
   if (opts.audit) await audit(d.pool, null, "public_verify", code);
   return {
     code,
@@ -227,6 +228,6 @@ export async function publicRecord(d: Deps, code: string, opts: { audit: boolean
     rpcUrl: d.rpcUrl,
     ...(d.explorerBase ? { explorerBase: d.explorerBase } : {}),
     cert: { tarId: r.tar_id, versions: cert },
-    issuer: { tarId: r.issuer_tar_id, name: r.issuer_name, versions: await pick(r.issuer_tar_id) },
+    issuer: { tarId: issuerTar, name: r.issuer_name, versions: await pick(issuerTar) },
   };
 }

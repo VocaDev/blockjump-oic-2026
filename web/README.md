@@ -61,6 +61,17 @@ docker compose up -d && node scripts/seed.mjs     # waits for the Registry; reru
 
 Writes the 2 profile TARs (ids also stored in the `settings` table, so the API needs no env for them), issuers A (accredited) and B (accredited, then suspended), and 6 demo certificates: 3 valid, 1 revoked, 1 corrected, 1 issued while B was suspended. It prints each code with the verdict the verify page must show. Each step stores a marker, so an interrupted run resumes. `scripts/check-auth.mjs` and `scripts/check-certs.mjs` change data (`check-certs` suspends and restores ISS-B): after them run `docker compose down -v && docker compose up -d && node scripts/seed.mjs` to get the clean demo state back.
 
+## Public index and evidence bundle (A11)
+
+```bash
+node scripts/export-public.mjs                       # writes web/public/public-index.json (code -> TAR bytes + block numbers)
+node scripts/verify-bundle.mjs web/public/public-index.json   # re-hash every byte against the chain: PASS / FAIL, exit 1 on any mismatch
+curl -OJ http://localhost:3000/api/bundle/URA-XXXX-XXXX        # one evidence bundle
+node scripts/verify-bundle.mjs URA-XXXX-XXXX-evidence.json     # works on a bundle too, with no server of ours
+```
+
+The export refuses to write a file that contains a holder's name or birth date. With `RECORD_SOURCE=static` the app serves `/api/public/records/:code` and `/api/bundle/:code` from that file (read from `<site>/public-index.json`, or `RECORD_INDEX_URL`) and needs no database: this is the hosted verify-only site. The file is untrusted by design: the verifier checks every version against the chain checksum and the block of its `Updated` event. The index is per chain: regenerate it after every seed, and after the Shadownet seed (A9) commit that one for the hosted site.
+
 ## Mock mode
 
 With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.

@@ -46,6 +46,8 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
   afterAll(async () => {
     // The seed (A5) may have set real issuer TARs on these orgs: put them back.
     for (const o of originalIssuerTars) await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [o.id, o.tar]);
+    // The certificates this test made point at throw-away issuer TARs: remove them from the demo data.
+    await pool.query("DELETE FROM certificates WHERE holder_name IN ('Arben Krasniqë', 'Parallel Test', 'Should Not Exist')");
   });
 
   beforeAll(async () => {

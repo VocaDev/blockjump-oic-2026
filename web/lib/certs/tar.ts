@@ -79,3 +79,13 @@ export function buildIssuerTar(i: {
     ...(i.reason ? { reason: i.reason } : {}),
   };
 }
+
+/** The issuer TAR a certificate declares in its first version: the record must follow that pointer, not the org's current one. */
+export function declaredIssuerTar(rawV1: string | undefined, fallback: string): string {
+  try {
+    const t = (JSON.parse(rawV1 ?? "") as { issuerTar?: unknown }).issuerTar;
+    return typeof t === "string" && t ? t : fallback;
+  } catch {
+    return fallback;
+  }
+}
