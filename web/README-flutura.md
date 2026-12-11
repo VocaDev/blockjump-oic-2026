@@ -38,4 +38,11 @@ Without `NEXT_PUBLIC_API_MOCK=1` the UI calls the real `/api/*` routes from §2.
 - accreditor suspends Demo College B → B staff see the warning banner on the issue form;
 - no console errors, no horizontal scroll at 375 px; `next build` passes.
 
+**UX pass (11 Dec, Genti: focus on UI/UX end to end):** login shows a one-click demo box first, a show/hide password and a "just verifying?" pointer;
+dashboard has counters that filter (all / active / revoked), clickable rows, newest first, skeleton loading and a retry on errors;
+issuing is 3 steps (fill → check → done) because a Registry write cannot be deleted, missing fields are marked, future dates refused;
+the result page has copy buttons for code and link and a "next step" hint; detail page has copy buttons; CSV has a template download and "start over";
+the accreditor page explains what each status does to verification; every page sets its tab title; dialogs lock scroll and give focus back;
+on phones the header stays on one line and tables become cards.
+
 Not done here: `/api/certs/:code` has no GET in §2.1, so the detail page reads the list and picks the code.

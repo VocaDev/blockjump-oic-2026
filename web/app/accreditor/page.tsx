@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { IssuerStatus, IssuerSummary } from "@/lib/api/types";
-import { Dialog, IssuerStatusBadge, ISSUER_STATUS_LABEL, Spinner } from "../issuer/_ui/components";
+import { Dialog, IssuerStatusBadge, ISSUER_STATUS_LABEL, Skeleton, Spinner, useTitle } from "../issuer/_ui/components";
 import { errorText } from "../issuer/_ui/hooks";
 
 export default function AccreditorPanel() {
@@ -10,6 +10,7 @@ export default function AccreditorPanel() {
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [edit, setEdit] = useState<IssuerSummary | null>(null);
+  useTitle("Institucionet");
 
   useEffect(() => { api.listIssuers().then(setIssuers, (e) => setErr(errorText(e))); }, []);
 
@@ -20,7 +21,7 @@ export default function AccreditorPanel() {
       {err && <div className="u-alert err" role="alert">{err}</div>}
       {ok && <div className="u-alert ok" role="status">{ok}</div>}
       <div className="u-card">
-        {issuers === null && !err && <p className="u-muted">Duke i ngarkuar…</p>}
+        {issuers === null && !err && <Skeleton rows={3} />}
         {issuers && issuers.length === 0 && <div className="u-empty"><b>Asnjë institucion ende</b>Institucionet shtohen nga seed-i.</div>}
         {issuers && issuers.length > 0 && (
           <table className="u-table stack">
@@ -38,6 +39,14 @@ export default function AccreditorPanel() {
             </tbody>
           </table>
         )}
+      </div>
+      <div className="u-card">
+        <strong style={{ display: "block", marginBottom: 8 }}>Si ndikon statusi te verifikimi</strong>
+        <div className="u-legend">
+          <div><span className="u-badge green">I akredituar</span> certifikatat e reja dalin të gjelbra.</div>
+          <div><span className="u-badge amber">I pezulluar</span> certifikatat e regjistruara <b>pas</b> pezullimit dalin të kuqe ("jo i akredituar në atë ditë"); të mëparshmet mbeten të gjelbra me shënimin "i pezulluar që nga …".</div>
+          <div><span className="u-badge red">Akreditimi i tërhequr</span> njësoj si pezullimi, por përfundimisht.</div>
+        </div>
       </div>
       <p className="u-muted">Në demo, akreditori jemi ne (një portofol i vetëm nënshkruan të gjitha shkrimet). E themi këtë në video dhe në raport.</p>
       {edit && (

@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { api, MOCK } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { errorText, homeFor } from "../../issuer/_ui/hooks";
-import { Spinner } from "../../issuer/_ui/components";
+import { Spinner, useTitle } from "../../issuer/_ui/components";
 import "../../issuer/_ui/ui.css";
 
-const DEMO: { role: Role; label: string }[] = [
-  { role: "issuer_admin", label: "Admin i kolegjit" },
-  { role: "issuer_staff", label: "Staf i kolegjit" },
-  { role: "accreditor", label: "Akreditori" },
-  { role: "verifier", label: "Punëdhënësi" },
+const DEMO: { role: Role; label: string; hint: string }[] = [
+  { role: "issuer_admin", label: "Admin i kolegjit", hint: "lëshon, revokon, sheh akreditimin" },
+  { role: "issuer_staff", label: "Staf i kolegjit", hint: "lëshon dhe revokon" },
+  { role: "accreditor", label: "Akreditori", hint: "pezullon ose akrediton kolegjet" },
+  { role: "verifier", label: "Punëdhënësi", hint: "kontrollon lista certifikatash" },
 ];
 // Demo buttons show in mock mode, or when the server runs DEMO_MODE=1 (NEXT_PUBLIC_DEMO_MODE=1 tells the UI).
 const SHOW_DEMO = MOCK || process.env.NEXT_PUBLIC_DEMO_MODE === "1";
@@ -22,6 +22,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  useTitle("Hyrja");
 
   async function go(p: Promise<{ role: Role }>, which: string) {
     setBusy(which); setErr("");
@@ -38,33 +40,36 @@ export default function LoginPage() {
     <div className="u-login">
       <div className="u-login-card">
         <div style={{ fontSize: 28, fontWeight: 800, color: "#0b6e4f" }}>Ura</div>
-        <p className="u-sub" style={{ marginTop: 4 }}>Hyrja për institucionet, akreditorët dhe punëdhënësit.</p>
+        <p className="u-sub" style={{ marginTop: 4 }}>Certifikata që kushdo i verifikon me një skanim. Hyrja është për institucionet, akreditorët dhe punëdhënësit.</p>
         {err && <div className="u-alert err" role="alert">{err}</div>}
-        <form onSubmit={submit} className="u-grid2" style={{ gridTemplateColumns: "1fr" }} noValidate>
-          <label className="u-field">
-            <span>Email</span>
-            <input className="u-input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label className="u-field">
-            <span>Fjalëkalimi</span>
-            <input className="u-input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
-          <button className="u-btn block" disabled={!!busy}>{busy === "form" ? <Spinner /> : null}Hyr</button>
-        </form>
         {SHOW_DEMO && (
-          <>
-            <div className="u-sep">ose provo demon</div>
+          <div className="u-demo-box">
+            <p><strong>Demo:</strong> hyni me një klik në një nga rolet.</p>
             <div className="u-demo-btns">
               {DEMO.map((d) => (
-                <button key={d.role} className="u-btn ghost small" disabled={!!busy} onClick={() => go(api.demoLogin(d.role), d.role)}>
-                  {busy === d.role ? "…" : d.label}
+                <button key={d.role} className="u-btn ghost small" disabled={!!busy} onClick={() => go(api.demoLogin(d.role), d.role)} title={d.hint}>
+                  {busy === d.role ? <>…</> : d.label}
                 </button>
               ))}
             </div>
-          </>
+          </div>
         )}
+        <form onSubmit={submit} className="u-grid2" style={{ gridTemplateColumns: "1fr" }} noValidate>
+          <label className="u-field">
+            <span>Email</span>
+            <input className="u-input" type="email" inputMode="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="emri@institucioni.edu" />
+          </label>
+          <label className="u-field">
+            <span>Fjalëkalimi</span>
+            <div className="u-pw">
+              <input className="u-input" type={showPw ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ paddingRight: 70 }} />
+              <button type="button" onClick={() => setShowPw(!showPw)} aria-label={showPw ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin"}>{showPw ? "Fshih" : "Shfaq"}</button>
+            </div>
+          </label>
+          <button className="u-btn block" disabled={!!busy}>{busy === "form" ? <Spinner /> : null}{busy === "form" ? "Duke hyrë…" : "Hyr"}</button>
+        </form>
         <p className="u-muted" style={{ marginTop: 18 }}>
-          Për të verifikuar një certifikatë nuk duhet hyrje: skanoni kodin QR ose hapni <a className="u-link" href="/v">/v</a>.
+          <strong>Doni vetëm të verifikoni një certifikatë?</strong> Nuk duhet hyrje: skanoni kodin QR në certifikatë ose hapni <a className="u-link" href="/v">faqen e verifikimit</a>.
         </p>
       </div>
     </div>

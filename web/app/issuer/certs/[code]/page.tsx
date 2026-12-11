@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { CertSummary } from "@/lib/api/types";
-import { CertStatusBadge, Dialog, PdfButton, QrImage, Spinner } from "../../_ui/components";
+import { CertStatusBadge, CopyButton, Dialog, PdfButton, QrImage, Skeleton, Spinner, useTitle } from "../../_ui/components";
 import { errorText } from "../../_ui/hooks";
 
 type Mode = "revoke" | "correct" | null;
@@ -16,6 +16,7 @@ export default function CertDetail() {
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [mode, setMode] = useState<Mode>(null);
+  useTitle(decoded);
 
   useEffect(() => {
     api.listCerts().then((all) => setCert(all.find((c) => c.code === decoded) ?? null), (e) => setErr(errorText(e)));
@@ -23,7 +24,7 @@ export default function CertDetail() {
 
   const close = useCallback(() => setMode(null), []);
 
-  if (cert === undefined) return err ? <div className="u-alert err">{err}</div> : <p className="u-muted">Duke e ngarkuar…</p>;
+  if (cert === undefined) return err ? <div className="u-alert err">{err}</div> : <div className="u-card"><Skeleton rows={6} /></div>;
   if (cert === null)
     return (
       <div className="u-card u-empty">
@@ -37,7 +38,7 @@ export default function CertDetail() {
     <>
       <Link className="u-link" href="/issuer">← Certifikatat</Link>
       <div className="u-row" style={{ margin: "10px 0 16px" }}>
-        <h1 className="u-h1 u-mono" style={{ margin: 0 }}>{cert.code}</h1>
+        <h1 className="u-h1 u-mono" style={{ margin: 0 }}>{cert.code}</h1><CopyButton text={cert.code} />
         <CertStatusBadge c={cert} />
       </div>
       {ok && <div className="u-alert ok" role="status">{ok}</div>}
@@ -54,7 +55,7 @@ export default function CertDetail() {
             <dt className="u-muted">Versioni</dt><dd style={{ margin: 0 }}>v{cert.version}</dd>
             <dt className="u-muted">TAR</dt><dd style={{ margin: 0 }} className="u-mono">{cert.tarId}</dd>
             <dt className="u-muted">Verifikimi</dt>
-            <dd style={{ margin: 0 }}><a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a></dd>
+            <dd style={{ margin: 0 }}><a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a><CopyButton text={cert.verifyUrl} label="Kopjo lidhjen" /></dd>
           </dl>
           <div className="u-row" style={{ marginTop: 16 }}>
             <PdfButton cert={cert} />

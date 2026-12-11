@@ -1,9 +1,11 @@
 "use client";
 import { AdminOnly } from "../_ui/AdminOnly";
 import { useIssuerMe } from "../_ui/me-context";
+import { useTitle } from "../_ui/components";
 
 export default function StaffPage() {
   const me = useIssuerMe();
+  useTitle("Stafi");
   return (
     <AdminOnly>
       <h1 className="u-h1">Stafi</h1>

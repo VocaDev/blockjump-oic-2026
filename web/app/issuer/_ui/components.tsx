@@ -93,9 +93,11 @@ export function PdfButton({ cert, className = "u-btn ghost" }: { cert: CertSumma
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; prev?.focus?.(); };
   }, [onClose]);
   return (
     <div className="u-dialog-back" onClick={onClose}>
@@ -108,3 +110,32 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 }
 
 export function Spinner() { return <span className="u-spinner" aria-hidden />; }
+
+export function Skeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Duke u ngarkuar">
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="u-skel" style={{ width: `${90 - (i % 3) * 15}%` }} />)}
+    </div>
+  );
+}
+
+export function CopyButton({ text, label = "Kopjo" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="u-copy"
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); } catch {}
+      }}
+      aria-label={`${label}: ${text}`}
+    >
+      {done ? "U kopjua ✓" : label}
+    </button>
+  );
+}
+
+/** Sets the browser tab title: "<page> · Ura". */
+export function useTitle(t: string) {
+  useEffect(() => { document.title = `${t} · Ura`; }, [t]);
+}

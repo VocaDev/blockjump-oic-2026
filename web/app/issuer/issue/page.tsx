@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api/client";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
-import { PdfButton, QrImage, Spinner } from "../_ui/components";
+import { CopyButton, PdfButton, QrImage, Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
@@ -17,22 +17,32 @@ export default function IssuePage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<CertSummary | null>(null);
+  const [review, setReview] = useState(false);
+  useTitle(done ? "Certifikata u lëshua" : "Lësho certifikatë");
   const set = (k: keyof IssueCertBody) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
-  async function submit(e: FormEvent) {
+  const missing = (Object.keys(f) as (keyof IssueCertBody)[]).filter((k) => !f[k].trim());
+  function submit(e: FormEvent) {
     e.preventDefault();
-    const missing = (Object.keys(f) as (keyof IssueCertBody)[]).filter((k) => !f[k].trim());
-    if (missing.length) { setErr("Plotësoni të gjitha fushat."); return; }
+    if (missing.length) { setErr("Plotësoni fushat e shënuara."); return; }
     if (f.holderDob >= f.issuedOn) { setErr("Data e lindjes duhet të jetë para datës së lëshimit."); return; }
+    if (f.issuedOn > today()) { setErr("Data e lëshimit nuk mund të jetë në të ardhmen."); return; }
+    setErr(""); setReview(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function confirm() {
     setBusy(true); setErr("");
-    try { setDone(await api.issueCert(f)); }
+    try { setDone(await api.issueCert({ ...f, holderName: f.holderName.trim().replace(/\s+/g, " ") })); setReview(false); }
     catch (e2) { setErr(errorText(e2)); }
     finally { setBusy(false); }
   }
+  const showMissing = err === "Plotësoni fushat e shënuara.";
+  const inv = (k: keyof IssueCertBody) => (showMissing && !f[k].trim() ? { "aria-invalid": true, style: { borderColor: "#b42318" } } : {});
 
   if (done) {
     return (
       <>
+        <div className="u-steps"><span>1. Plotëso</span><span>›</span><span>2. Kontrollo</span><span>›</span><b>3. Gati ✓</b></div>
         <h1 className="u-h1">Certifikata u lëshua</h1>
         <p className="u-sub">E regjistruar në Regjistër dhe e konfirmuar nga zinxhiri{done.readBack ? "" : " (ende pa konfirmim)"}.</p>
         {done.warning && <div className="u-alert warn" role="status">{done.warning}</div>}
@@ -41,15 +51,16 @@ export default function IssuePage() {
           <QrImage text={done.verifyUrl} />
           <div style={{ flex: 1, minWidth: 220 }}>
             <div className="u-muted">Kodi i verifikimit</div>
-            <div className="u-mono" style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 12px" }}>{done.code}</div>
+            <div className="u-mono" style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 12px" }}>{done.code}<CopyButton text={done.code} /></div>
             <div className="u-muted">Mbajtësi</div><div style={{ marginBottom: 8 }}>{done.holderName}</div>
             <div className="u-muted">Programi</div><div style={{ marginBottom: 8 }}>{done.programme}</div>
             <div className="u-muted">Lidhja e verifikimit</div>
-            <a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a>
+            <a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a><CopyButton text={done.verifyUrl} label="Kopjo lidhjen" />
+            <p className="u-muted" style={{ marginTop: 12 }}>Hapi tjetër: shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap këtë lidhje.</p>
             <div className="u-row" style={{ marginTop: 16 }}>
               <PdfButton cert={done} className="u-btn" />
               <Link className="u-btn ghost" href={`/issuer/certs/${encodeURIComponent(done.code)}`}>Hap certifikatën</Link>
-              <button className="u-btn ghost" onClick={() => { setDone(null); setF(empty()); }}>Lësho një tjetër</button>
+              <button className="u-btn ghost" onClick={() => { setDone(null); setF({ ...empty(), programme: f.programme, issuedOn: f.issuedOn }); }}>Lësho një tjetër (i njëjti program)</button>
             </div>
           </div>
         </div>
@@ -57,8 +68,35 @@ export default function IssuePage() {
     );
   }
 
+  if (review) {
+    return (
+      <>
+        <div className="u-steps"><span>1. Plotëso</span><span>›</span><b>2. Kontrollo</b><span>›</span><span>3. Gati</span></div>
+        <h1 className="u-h1">Kontrolloni para regjistrimit</h1>
+        <p className="u-sub">Pas regjistrimit certifikata nuk fshihet. Një gabim mund të korrigjohet vetëm me një version të ri që shihet publikisht.</p>
+        <NotAccreditedBanner issuer={issuer} />
+        {err && <div className="u-alert err" role="alert">{err}</div>}
+        <div className="u-card">
+          <dl className="u-review">
+            <dt>Mbajtësi</dt><dd>{f.holderName}</dd>
+            <dt>Data e lindjes</dt><dd>{f.holderDob}</dd>
+            <dt>Programi</dt><dd>{f.programme}</dd>
+            <dt>Nota</dt><dd>{f.grade}</dd>
+            <dt>Lëshuar më</dt><dd>{f.issuedOn}</dd>
+          </dl>
+          <div className="u-row" style={{ marginTop: 18 }}>
+            <button className="u-btn" onClick={confirm} disabled={busy} autoFocus>{busy && <Spinner />}{busy ? "Duke regjistruar dhe konfirmuar…" : "Po, lësho dhe regjistro"}</button>
+            <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}>← Ndrysho</button>
+          </div>
+          {busy && <p className="u-muted" style={{ marginTop: 10 }}>Regjistri shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.</p>}
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
+      <div className="u-steps"><b>1. Plotëso</b><span>›</span><span>2. Kontrollo</span><span>›</span><span>3. Gati</span></div>
       <h1 className="u-h1">Lësho certifikatë</h1>
       <p className="u-sub">Emri, data e lindjes dhe nota nuk shkojnë në zinxhir. Zinxhiri ruan vetëm gjurmën e PDF-së dhe një hash me kripë.</p>
       <NotAccreditedBanner issuer={issuer} />
@@ -66,18 +104,18 @@ export default function IssuePage() {
       <form className="u-card" onSubmit={submit} noValidate>
         <div className="u-grid2">
           <label className="u-field"><span>Emri i mbajtësit</span>
-            <input className="u-input" value={f.holderName} onChange={set("holderName")} placeholder="p.sh. Arta K." autoComplete="off" /></label>
+            <input className="u-input" value={f.holderName} onChange={set("holderName")} {...inv("holderName")} placeholder="p.sh. Arta K." autoComplete="off" /></label>
           <label className="u-field"><span>Data e lindjes</span>
-            <input className="u-input" type="date" value={f.holderDob} onChange={set("holderDob")} /></label>
+            <input className="u-input" type="date" value={f.holderDob} onChange={set("holderDob")} {...inv("holderDob")} /></label>
           <label className="u-field"><span>Programi</span>
-            <input className="u-input" value={f.programme} onChange={set("programme")} placeholder="p.sh. Nursing Assistant (Level 4)" /></label>
+            <input className="u-input" value={f.programme} onChange={set("programme")} {...inv("programme")} placeholder="p.sh. Nursing Assistant (Level 4)" /></label>
           <label className="u-field"><span>Nota</span>
-            <input className="u-input" value={f.grade} onChange={set("grade")} placeholder="p.sh. 9" /></label>
+            <input className="u-input" value={f.grade} onChange={set("grade")} {...inv("grade")} placeholder="p.sh. 9" /></label>
           <label className="u-field"><span>Data e lëshimit</span>
-            <input className="u-input" type="date" value={f.issuedOn} onChange={set("issuedOn")} /></label>
+            <input className="u-input" type="date" max={today()} value={f.issuedOn} onChange={set("issuedOn")} {...inv("issuedOn")} /></label>
         </div>
         <div className="u-row" style={{ marginTop: 18 }}>
-          <button className="u-btn" disabled={busy}>{busy && <Spinner />}{busy ? "Duke regjistruar…" : "Lësho dhe regjistro"}</button>
+          <button className="u-btn">Vazhdo te kontrolli →</button>
           <Link href="/issuer" className="u-btn ghost">Anulo</Link>
         </div>
       </form>

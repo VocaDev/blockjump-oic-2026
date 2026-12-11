@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
 import type { CertSummary } from "@/lib/api/types";
-import { Spinner } from "../_ui/components";
+import { Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
@@ -19,6 +19,7 @@ export default function BulkIssuePage() {
   const [parseErr, setParseErr] = useState("");
   const [results, setResults] = useState<Record<number, Result>>({});
   const [running, setRunning] = useState(false);
+  useTitle("Lëshim me CSV");
 
   function preview(src: string) {
     setResults({});
@@ -70,12 +71,14 @@ export default function BulkIssuePage() {
             <input type="file" accept=".csv,text/csv" hidden onChange={(e) => onFile(e.target.files?.[0])} disabled={running} />
           </label>
           <button className="u-btn ghost small" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}>Përdor shembullin</button>
+          <a className="u-btn ghost small" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv">Shkarko shabllonin</a>
         </div>
         <label className="u-field"><span>ose ngjite këtu <small>kolonat: {CSV_HEADER.join(", ")}</small></span>
           <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={5} placeholder={CSV_EXAMPLE} />
         </label>
         <div className="u-row" style={{ marginTop: 12 }}>
-          <button className="u-btn ghost" onClick={() => preview(text)} disabled={running || !text.trim()}>Shiko paraprakisht</button>
+          <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}>Shiko paraprakisht</button>
+          {rows && !running && <button className="u-btn ghost" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}>Fillo nga e para</button>}
         </div>
       </div>
 
