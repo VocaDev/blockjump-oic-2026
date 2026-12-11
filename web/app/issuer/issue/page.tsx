@@ -1,6 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, CircleCheck, Eye } from "lucide-react";
+import { renderCertificatePdf } from "@/lib/pdf/certificate";
+import { useIssuerMe } from "../_ui/me-context";
+import { PdfPreview } from "../_ui/PdfPreview";
 import { api } from "@/lib/api/client";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
 import { CopyButton, PdfButton, QrImage, Spinner, useTitle } from "../_ui/components";
@@ -18,6 +23,18 @@ export default function IssuePage() {
   const [err, setErr] = useState("");
   const [done, setDone] = useState<CertSummary | null>(null);
   const [review, setReview] = useState(false);
+  const me = useIssuerMe();
+  const [preview, setPreview] = useState<Uint8Array | null>(null);
+  // Draft PDF preview on the check step (placeholder code; the real code comes from the Registry write).
+  useEffect(() => {
+    if (!review) return;
+    let live = true;
+    renderCertificatePdf({
+      code: "URA-XXXX-XXXX", holderName: f.holderName, programme: f.programme, grade: f.grade, issuedOn: f.issuedOn,
+      issuerName: me?.orgName ?? "", verifyUrl: `${window.location.origin}/v/URA-XXXX-XXXX`,
+    }).then((b) => live && setPreview(b), () => live && setPreview(null));
+    return () => { live = false; setPreview(null); };
+  }, [review, f, me]);
   useTitle(done ? "Certifikata u lëshua" : "Lësho certifikatë");
   const set = (k: keyof IssueCertBody) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
@@ -32,8 +49,12 @@ export default function IssuePage() {
   }
   async function confirm() {
     setBusy(true); setErr("");
-    try { setDone(await api.issueCert({ ...f, holderName: f.holderName.trim().replace(/\s+/g, " ") })); setReview(false); }
-    catch (e2) { setErr(errorText(e2)); }
+    try {
+      const c = await api.issueCert({ ...f, holderName: f.holderName.trim().replace(/\s+/g, " ") });
+      setDone(c); setReview(false);
+      toast.success(`Certifikata ${c.code} u regjistrua`, { description: c.readBack ? "E konfirmuar nga zinxhiri." : "Ende pa konfirmim nga zinxhiri." });
+    }
+    catch (e2) { setErr(errorText(e2)); toast.error("Lëshimi dështoi", { description: errorText(e2) }); }
     finally { setBusy(false); }
   }
   const showMissing = err === "Plotësoni fushat e shënuara.";
@@ -84,9 +105,16 @@ export default function IssuePage() {
             <dt>Nota</dt><dd>{f.grade}</dd>
             <dt>Lëshuar më</dt><dd>{f.issuedOn}</dd>
           </dl>
+          {review && (
+            <details style={{ marginTop: 16 }} open>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}><Eye size={15} aria-hidden style={{ verticalAlign: "-2px" }} /> Pamja paraprake e PDF-së</summary>
+              <div style={{ marginTop: 10 }}><PdfPreview bytes={preview} label="Pamja paraprake e certifikatës" /></div>
+              <p className="u-muted">Kodi dhe QR-ja këtu janë shembull; të vërtetat krijohen kur regjistroni. Logoja dhe ngjyra e institucionit shtohen në PDF-në përfundimtare.</p>
+            </details>
+          )}
           <div className="u-row" style={{ marginTop: 18 }}>
-            <button className="u-btn" onClick={confirm} disabled={busy} autoFocus>{busy && <Spinner />}{busy ? "Duke regjistruar dhe konfirmuar…" : "Po, lësho dhe regjistro"}</button>
-            <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}>← Ndrysho</button>
+            <button className="u-btn" onClick={confirm} disabled={busy} autoFocus>{!busy && <CircleCheck size={16} aria-hidden />}{busy && <Spinner />}{busy ? "Duke regjistruar dhe konfirmuar…" : "Po, lësho dhe regjistro"}</button>
+            <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> Ndrysho</button>
           </div>
           {busy && <p className="u-muted" style={{ marginTop: 10 }}>Regjistri shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.</p>}
         </div>

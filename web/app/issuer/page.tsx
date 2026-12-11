@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api/client";
+import { FileBadge, Plus, Search } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, Skeleton, useTitle } from "./_ui/components";
 import { errorText } from "./_ui/hooks";
@@ -47,7 +48,7 @@ export default function IssuerDashboard() {
           <h1 className="u-h1">Certifikatat</h1>
           <p className="u-sub" style={{ margin: 0 }}>Çdo certifikatë ka një kod QR që punëdhënësit e kontrollojnë falas.</p>
         </div>
-        <Link href="/issuer/issue" className="u-btn">+ Lësho certifikatë</Link>
+        <Link href="/issuer/issue" className="u-btn"><Plus size={16} aria-hidden /> Lësho certifikatë</Link>
       </div>
 
       <NotAccreditedBanner issuer={issuer} />
@@ -69,11 +70,15 @@ export default function IssuerDashboard() {
 
       <div className="u-card">
         {certs && certs.length > 0 && (
-          <input className="u-input" type="search" placeholder="Kërko me kod, emër ose program" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 12 }} aria-label="Kërko" />
+          <div style={{ position: "relative", marginBottom: 12 }}>
+            <Search size={16} aria-hidden style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#8a929e" }} />
+            <input className="u-input" type="search" placeholder="Kërko me kod, emër ose program" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 36 }} aria-label="Kërko" />
+          </div>
         )}
         {certs === null && !err && <Skeleton rows={5} />}
         {certs && certs.length === 0 && (
           <div className="u-empty">
+            <FileBadge size={40} aria-hidden style={{ color: "#0b6e4f", marginBottom: 8 }} />
             <b>Ende s'keni lëshuar asnjë certifikatë</b>
             Lëshoni të parën: merr më pak se një minutë dhe del me kod QR.
             <div className="u-row" style={{ marginTop: 14, justifyContent: "center" }}>
