@@ -4,7 +4,7 @@
 
 **Goal:** a working PoC where an issuer registers a certificate as a Compellio Registry TAR and anyone checks it by QR, including "valid on the day" against a versioned issuer-accreditation TAR.
 **Architecture:** one repo `ura`; `docker compose up` starts the pinned Registry, a local chain, Postgres, the Next.js app and a one-shot seed. The browser recomputes SHA-256 of the exact TAR bytes and compares them with `getChecksum(v)` read from the chain.
-**Stack:** Next.js 15 (TS, App Router, route handlers = API) · Postgres 16 · DCAP.Web `v0.0.9` · Anvil · viem · pdf-lib · qrcode · vitest. That is the whole dependency list: Genti approves it before A1 (his install rule).
+**Stack:** Next.js 15 (TS, App Router, route handlers = API) · Postgres 16 · DCAP.Web `v0.0.9` · Anvil · viem · pdf-lib · qrcode · vitest. That is the whole dependency list. **Approved by Genti, 11 Dec** (the team knows React + TypeScript).
 **Spec:** `docs/research/Z9`, `Z14`, `Z15 §6`, `Z16`, `docs/REGISTRY.md`, `docs/research/Z11 §4c`.
 
 ## Global constraints
@@ -125,7 +125,7 @@ QR alone checks the record; the PDF drop checks the paper too. The page says whi
 **Fri evening (18:00–24:00)**
 | ID: title | Owner | Files / area | Done when: | Deps |
 |---|---|---|---|---|
-| A1: Repo `ura`, Next scaffold, API types + mocks | Arianit | `web/`, `web/lib/api/{types,client}.ts`, `web/lib/api/mock/`, `.gitignore`, `.env.example` | private repo pushed by 19:30; `npm run dev` with mocks answers every §2.1 endpoint | Genti OKs deps (admin) |
+| A1: Repo `ura`, Next scaffold, API types + mocks | Arianit | `web/`, `web/lib/api/{types,client}.ts`, `web/lib/api/mock/`, `.gitignore`, `.env.example` | private repo pushed by 19:30; `npm run dev` with mocks answers every §2.1 endpoint | none (stack approved by Genti, 11 Dec: team knows React + TypeScript) |
 | A2: **GO/NO-GO: Registry + 3 versions read back from the chain** | Arianit | `docker-compose.yml`, `scripts/gonogo.mjs`, `web/lib/chain/{abi,client}.ts`, `fixtures/gonogo/` | by 23:30, `node scripts/gonogo.mjs` prints PASS: POST + 2 PUT → `totalVersions()`=3; SHA-256(`/version/raw/{id}:{n}`) = `getChecksum(n-1)` for n=1..3; 3 `Updated` block times; it also logs whether the POST checksum = SHA-256 of our sent bytes, a "ë" test and a `find` test | A1 |
 | F0: Shadownet wallet + faucet | Flutura | `.env` on the filming laptop only (key handed to Arianit offline, never in chat or repo) | fresh wallet holds Shadownet coins (faucet is once per 24 h) | none |
 | F1: Login page + issuer dashboard shell (mocks) | Flutura | `web/app/(auth)/login`, `web/app/issuer/page.tsx`, `web/app/issuer/layout.tsx` | mock login routes by role; certificate list renders; staff do not see "Accreditation"/"Staff" | A1 |
