@@ -11,7 +11,7 @@
 |---|---|
 | Challenge | C1: Certifications anyone can verify |
 | Team name | _TBD (#41)_ |
-| Members | Gentian Voca (admin), Flutura Hyseni, Tringa _surname_, Arianit Xhafa |
+| Members | Gentian Voca (admin), Flutura Hyseni, Tringa Hyseni, Arianit Xhafa |
 | Contact email | _one address the organisers can write to (TBD)_ |
 | Repository | _link to the `ura` repo; if private, Compellio access granted (Z16 row 14)_ |
 | Video | _unlisted URL, ≤2 min, filmed on Shadownet (T8)_ |
@@ -42,7 +42,7 @@ _Template asks: who would use it and who would pay; how large is the opportunity
 - **Users:** graduates who carry the QR; first: nursing graduates heading to Germany (100-150 a year at a Heimerer-type college) and UMIB/UIBM students. _(Z9 §2)_
 - **Verifiers (free):** HR, recruiters, tender committees, embassies; single check needs no login; employer bulk check with login.
 - **Buyer:** issuers pay (universities, private colleges, training centres, language schools); verifying is free.
-- **Evidence:** UMIB coordinator email of 26 Nov; **UIBM email of interest, 11 Dec 2026** (non-binding): after the contest UIBM wants to examine Ura and its integration into its systems as a service for its graduates; "an initiative with value and potential" (`docs/letters/uibm-email-11-dec.md`). It is an email, not a signed letter: say "email".
+- **Evidence:** UMIB coordinator email of 26 Nov; **UIBM email of interest, 8 Dec 2026** (Erzen Isufi, Senior Career Development Officer) (non-binding): after the contest UIBM wants to examine Ura and its integration into its systems as a service for its graduates; "an initiative with value and potential" (`submission/evidence/uibm-email-8-dec-2026.pdf`). It is an email, not a signed letter: say "email".
 - **Market size, each with a source:** _Kosovo course certificates (Z17), Prizren ~1,679 diplomas (Z9), BlockJump's own 200+ training certifications (Z16 row 22); add a price line._
 - **What people use today:** manual phone/email checks, notarised copies, state portals that are offline. _(source per fact)_
 
