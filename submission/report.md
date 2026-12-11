@@ -42,7 +42,7 @@ _Template asks: who would use it and who would pay; how large is the opportunity
 - **Users:** graduates who carry the QR; first: nursing graduates heading to Germany (100-150 a year at a Heimerer-type college) and UMIB/UIBM students. _(Z9 §2)_
 - **Verifiers (free):** HR, recruiters, tender committees, embassies; single check needs no login; employer bulk check with login.
 - **Buyer:** issuers pay (universities, private colleges, training centres, language schools); verifying is free.
-- **Evidence:** UMIB coordinator email of 26 Nov; letter of interest (#8) _only if received, never write "letter" without one_.
+- **Evidence:** UMIB coordinator email of 26 Nov; **UIBM email of interest, 11 Dec 2026** (non-binding): after the contest UIBM wants to examine Ura and its integration into its systems as a service for its graduates; "an initiative with value and potential" (`docs/letters/uibm-email-11-dec.md`). It is an email, not a signed letter: say "email".
 - **Market size, each with a source:** _Kosovo course certificates (Z17), Prizren ~1,679 diplomas (Z9), BlockJump's own 200+ training certifications (Z16 row 22); add a price line._
 - **What people use today:** manual phone/email checks, notarised copies, state portals that are offline. _(source per fact)_
 
