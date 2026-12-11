@@ -31,6 +31,6 @@ export async function verifyPassword(password: string, stored: string): Promise<
 let dummy: Promise<string> | undefined;
 /** Verify against a throwaway hash so an unknown email costs the same time as a wrong password. */
 export async function burnPasswordCheck(password: string): Promise<void> {
-  dummy ??= hashPassword("not-a-real-password");
+  dummy ??= hashPassword(randomBytes(16).toString("hex")); // random at runtime: no password literal in the source
   await verifyPassword(password, await dummy);
 }
