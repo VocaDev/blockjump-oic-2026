@@ -1,4 +1,5 @@
 import type { IssueCertBody } from "@/lib/api/types";
+import { tr } from "../_ui/lang-core";
 
 export const CSV_HEADER = ["holder_name", "holder_dob", "programme", "grade", "issued_on"] as const;
 export const CSV_EXAMPLE =
@@ -30,25 +31,25 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** today = "YYYY-MM-DD" (local); issue dates after it are refused, as in the single issue form. */
 export function parseCsv(text: string, today: string = new Date().toLocaleDateString("sv-SE")): { rows: CsvRow[]; error?: string } {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim() !== "");
-  if (lines.length === 0) return { rows: [], error: "Skedari është bosh." };
+  if (lines.length === 0) return { rows: [], error: tr("Skedari është bosh.", "The file is empty.") };
   const head = splitLine(lines[0]).map((h) => h.toLowerCase());
   const idx = CSV_HEADER.map((h) => head.indexOf(h));
   const missing = CSV_HEADER.filter((_, i) => idx[i] < 0);
-  if (missing.length) return { rows: [], error: `Mungojnë kolonat: ${missing.join(", ")}. Rreshti i parë duhet të jetë: ${CSV_HEADER.join(",")}` };
+  if (missing.length) return { rows: [], error: tr(`Mungojnë kolonat: ${missing.join(", ")}. Rreshti i parë duhet të jetë: ${CSV_HEADER.join(",")}`, `Missing columns: ${missing.join(", ")}. The first line must be: ${CSV_HEADER.join(",")}`) };
   const rows = lines.slice(1).map((line, i): CsvRow => {
     const cells = splitLine(line);
     const get = (k: number) => cells[idx[k]] ?? "";
     const body: IssueCertBody = { holderName: get(0), holderDob: get(1), programme: get(2), grade: get(3), issuedOn: get(4) };
     const errors: string[] = [];
-    if (!body.holderName) errors.push("mungon emri");
-    if (!DATE.test(body.holderDob)) errors.push("data e lindjes duhet YYYY-MM-DD");
-    if (!body.programme) errors.push("mungon programi");
-    if (!body.grade) errors.push("mungon nota");
-    if (!DATE.test(body.issuedOn)) errors.push("data e lëshimit duhet YYYY-MM-DD");
-    if (DATE.test(body.holderDob) && DATE.test(body.issuedOn) && body.holderDob >= body.issuedOn) errors.push("lindja pas lëshimit");
-    if (DATE.test(body.issuedOn) && body.issuedOn > today) errors.push("data e lëshimit në të ardhmen");
+    if (!body.holderName) errors.push(tr("mungon emri", "name missing"));
+    if (!DATE.test(body.holderDob)) errors.push(tr("data e lindjes duhet YYYY-MM-DD", "birth date must be YYYY-MM-DD"));
+    if (!body.programme) errors.push(tr("mungon programi", "programme missing"));
+    if (!body.grade) errors.push(tr("mungon nota", "grade missing"));
+    if (!DATE.test(body.issuedOn)) errors.push(tr("data e lëshimit duhet YYYY-MM-DD", "issue date must be YYYY-MM-DD"));
+    if (DATE.test(body.holderDob) && DATE.test(body.issuedOn) && body.holderDob >= body.issuedOn) errors.push(tr("lindja pas lëshimit", "born after issue date"));
+    if (DATE.test(body.issuedOn) && body.issuedOn > today) errors.push(tr("data e lëshimit në të ardhmen", "issue date in the future"));
     return { row: i + 2, body, errors };
   });
-  if (rows.length === 0) return { rows, error: "Skedari ka vetëm kokën, pa rreshta." };
+  if (rows.length === 0) return { rows, error: tr("Skedari ka vetëm kokën, pa rreshta.", "The file has only the header, no rows.") };
   return { rows };
 }

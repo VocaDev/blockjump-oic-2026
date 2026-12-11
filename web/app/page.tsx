@@ -1,9 +1,9 @@
-// Placeholder home page; the issuer, verifier and accreditor pages live in their owners' folders.
+// Landing page (public, no login). The content is a client component because of the SQ/EN switch.
+import type { Metadata } from "next";
+import { Landing } from "./_landing/Landing";
+
+export const metadata: Metadata = { title: "Ura · Certifikata që kushdo i verifikon" };
+
 export default function Home() {
-  return (
-    <main style={{ maxWidth: 640, margin: "3rem auto", padding: "0 1rem" }}>
-      <h1>Ura</h1>
-      <p>Check a certificate: open the link in its QR code, or go to <code>/v</code>.</p>
-    </main>
-  );
+  return <Landing />;
 }
