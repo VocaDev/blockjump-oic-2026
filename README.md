@@ -72,7 +72,8 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 | [docs/COMPETITORS-6-DEC.md](docs/COMPETITORS-6-DEC.md) | Competitors, 6 Dec: 11 public rival repos per challenge, what nobody does, how to beat them, our Top 5 vs the field, questions for the organiser |
 | [docs/TOP-5.md](docs/TOP-5.md) | Top 5 (Albanian), 7 Dec: OraZero leads (incident "black box", every law); Banesa në plan; new: Numërimi, Kilometrazhi, Konkursi i Vulosur; bench and removed ideas |
 | [docs/REFLECTION-7-DEC.md](docs/REFLECTION-7-DEC.md) | Reflection, 7 Dec: the rules, C3 fit of each idea, what we learned, the idea journey, questions before locking |
-| [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z16 (6-7 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
+| [docs/PLAN-MVP.md](docs/PLAN-MVP.md) | **The build plan to Sunday 23:59**: scope, API contract, data model, tasks per person (one GitHub issue each) |
+| [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z18 (6-11 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
 | [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.
