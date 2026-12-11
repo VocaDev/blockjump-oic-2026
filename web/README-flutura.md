@@ -45,4 +45,6 @@ the result page has copy buttons for code and link and a "next step" hint; detai
 the accreditor page explains what each status does to verification; every page sets its tab title; dialogs lock scroll and give focus back;
 on phones the header stays on one line and tables become cards.
 
+**UX pass 2 (11 Dec):** small libraries inside Flutura's folders (allowed by the plan): `lucide-react` icons on nav and actions, `sonner` toasts for every result (issue, revoke/correct, status change, CSV, copy, PDF), `pdfjs-dist` for a real preview of the certificate PDF on the check step (canvas, works on phones). Arianit: add these three to `web/package.json` in `ura`.
+
 Not done here: `/api/certs/:code` has no GET in §2.1, so the detail page reads the list and picks the code.

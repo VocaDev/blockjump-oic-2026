@@ -3,11 +3,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
+import { Toaster, toast } from "sonner";
+import { Check, Copy, Download, LogOut, type LucideIcon } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { CertSummary, IssuerStatus, Me } from "@/lib/api/types";
 import "./ui.css";
 
-export type NavItem = { href: string; label: string };
+export type NavItem = { href: string; label: string; icon?: LucideIcon };
 
 export function Shell({ me, nav, children }: { me: Me | null; nav: NavItem[]; children: ReactNode }) {
   const path = usePathname();
@@ -22,8 +24,8 @@ export function Shell({ me, nav, children }: { me: Me | null; nav: NavItem[]; ch
           <span className="u-spacer" />
           {me && <span className="u-who">{me.email}</span>}
           {me && (
-            <button className="u-btn ghost small" onClick={async () => { await api.logout().catch(() => {}); router.replace("/login"); }}>
-              Dil
+            <button className="u-btn ghost small" aria-label="Dil" onClick={async () => { await api.logout().catch(() => {}); router.replace("/login"); }}>
+              <LogOut size={15} aria-hidden /> Dil
             </button>
           )}
         </div>
@@ -32,12 +34,15 @@ export function Shell({ me, nav, children }: { me: Me | null; nav: NavItem[]; ch
         <nav className="u-nav" aria-label="Menyja">
           <div className="u-nav-inner">
             {nav.map((n) => (
-              <Link key={n.href} href={n.href} className={active(n.href) ? "on" : ""}>{n.label}</Link>
+              <Link key={n.href} href={n.href} className={active(n.href) ? "on" : ""} aria-current={active(n.href) ? "page" : undefined}>
+                {n.icon && <n.icon size={16} aria-hidden style={{ verticalAlign: "-3px", marginRight: 6 }} />}{n.label}
+              </Link>
             ))}
           </div>
         </nav>
       )}
-      <main className="u-main">{me ? children : <p className="u-muted">Duke u ngarkuar…</p>}</main>
+      <main className="u-main" id="main">{me ? children : <Skeleton rows={5} />}</main>
+      <Toaster position="top-center" richColors closeButton />
     </div>
   );
 }
@@ -80,11 +85,12 @@ export function PdfButton({ cert, className = "u-btn ghost" }: { cert: CertSumma
             const a = document.createElement("a");
             a.href = href; a.download = `${cert.code}.pdf`; a.rel = "noopener";
             document.body.appendChild(a); a.click(); a.remove();
-          } catch { setErr("PDF-ja nuk u shkarkua. Provoni përsëri."); }
+            toast.success(`PDF-ja ${cert.code}.pdf u shkarkua`);
+          } catch { setErr("PDF-ja nuk u shkarkua. Provoni përsëri."); toast.error("PDF-ja nuk u shkarkua"); }
           finally { setBusy(false); }
         }}
       >
-        {busy ? "Duke përgatitur…" : "Shkarko PDF"}
+        <Download size={16} aria-hidden />{busy ? "Duke përgatitur…" : "Shkarko PDF"}
       </button>
       {err && <span className="u-muted" role="alert">{err}</span>}
     </>
@@ -126,11 +132,12 @@ export function CopyButton({ text, label = "Kopjo" }: { text: string; label?: st
       type="button"
       className="u-copy"
       onClick={async () => {
-        try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); } catch {}
+        try { await navigator.clipboard.writeText(text); setDone(true); toast.success("U kopjua"); setTimeout(() => setDone(false), 1500); }
+        catch { toast.error("Nuk u kopjua: zgjidheni tekstin dhe kopjojeni me dorë."); }
       }}
       aria-label={`${label}: ${text}`}
     >
-      {done ? "U kopjua ✓" : label}
+      {done ? <Check size={12} aria-hidden /> : <Copy size={12} aria-hidden />} {done ? "U kopjua" : label}
     </button>
   );
 }

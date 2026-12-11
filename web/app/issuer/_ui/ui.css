@@ -93,7 +93,7 @@
 .u-review { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; font-size: 15px; margin: 0; }
 .u-review dt { color: #6b7380; }
 .u-review dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.u-copy { font: inherit; font-size: 12px; border: 1px solid #c9ced6; background: #fff; border-radius: 6px; padding: 2px 8px; cursor: pointer; margin-left: 6px; vertical-align: middle; }
+.u-copy { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; border: 1px solid #c9ced6; background: #fff; border-radius: 6px; padding: 2px 8px; cursor: pointer; margin-left: 6px; vertical-align: middle; }
 .u-pw { position: relative; }
 .u-pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--u-brand, #0b6e4f); font-weight: 600; cursor: pointer; font-size: 13px; padding: 6px; }
 .u-demo-box { background: #f0f8f4; border: 1px solid #cfe9dc; border-radius: 10px; padding: 12px; margin-bottom: 18px; }

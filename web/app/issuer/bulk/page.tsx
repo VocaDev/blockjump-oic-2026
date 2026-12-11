@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
+import { toast } from "sonner";
+import { Download, RotateCcw, Upload } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
@@ -50,6 +52,9 @@ export default function BulkIssuePage() {
       setResults({ ...next });
     }
     setRunning(false);
+    const ok = Object.values(next).filter((r) => r.state === "done").length;
+    const bad = Object.values(next).filter((r) => r.state === "error").length;
+    if (bad) toast.warning(`U lëshuan ${ok}, dështuan ${bad}`); else toast.success(`U lëshuan ${ok} certifikata`);
   }
 
   const valid = rows?.filter((r) => r.errors.length === 0).length ?? 0;
@@ -67,18 +72,18 @@ export default function BulkIssuePage() {
       <div className="u-card">
         <div className="u-row" style={{ marginBottom: 10 }}>
           <label className="u-btn ghost" style={{ cursor: "pointer" }}>
-            Zgjidh skedarin CSV
+            <Upload size={16} aria-hidden /> Zgjidh skedarin CSV
             <input type="file" accept=".csv,text/csv" hidden onChange={(e) => onFile(e.target.files?.[0])} disabled={running} />
           </label>
           <button className="u-btn ghost small" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}>Përdor shembullin</button>
-          <a className="u-btn ghost small" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv">Shkarko shabllonin</a>
+          <a className="u-btn ghost small" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={14} aria-hidden /> Shkarko shabllonin</a>
         </div>
         <label className="u-field"><span>ose ngjite këtu <small>kolonat: {CSV_HEADER.join(", ")}</small></span>
           <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={5} placeholder={CSV_EXAMPLE} />
         </label>
         <div className="u-row" style={{ marginTop: 12 }}>
           <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}>Shiko paraprakisht</button>
-          {rows && !running && <button className="u-btn ghost" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}>Fillo nga e para</button>}
+          {rows && !running && <button className="u-btn ghost" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}><RotateCcw size={15} aria-hidden /> Fillo nga e para</button>}
         </div>
       </div>
 
