@@ -4,9 +4,9 @@ import { apiError, isMock, notImplemented, requireRole } from "@/lib/api/server"
 import { store } from "@/lib/api/mock/store";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!isMock()) return notImplemented(); // A8
-  const user = requireRole(req, ["verifier"]);
+  const user = await requireRole(req, ["verifier"]);
   if (user instanceof NextResponse) return user;
+  if (!isMock()) return notImplemented(); // A8
   const { id } = await params;
   const c = store().checks.find((x) => x.checkId === id && x.orgId === user.orgId);
   if (!c) return apiError(404, "not_found", `No saved check ${id}`);

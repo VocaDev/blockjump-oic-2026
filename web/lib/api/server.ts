@@ -2,6 +2,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, type ApiErrorBody, type Me, type Role } from "./types";
 import { userById } from "./mock/store";
+import { getPool } from "@/lib/db/pool";
+import { userForToken, SESSION_TTL_SECONDS } from "@/lib/auth/sessions";
 
 export const isMock = () => process.env.NEXT_PUBLIC_API_MOCK === "1";
 export const isDemoMode = () => process.env.DEMO_MODE === "1";
@@ -22,28 +24,30 @@ export async function readJson<T>(req: NextRequest): Promise<T | null> {
   }
 }
 
-/** Mock session lookup. A6 replaces this with the sessions table. */
-export function currentUser(req: NextRequest): Me | null {
+/** Mock mode: cookie "mock:<userId>". Real mode: random token, looked up in the sessions table (A6). */
+export async function currentUser(req: NextRequest): Promise<Me | null> {
   const v = req.cookies.get(SESSION_COOKIE)?.value;
-  return v?.startsWith("mock:") ? (userById(v.slice(5)) ?? null) : null;
+  if (isMock()) return v?.startsWith("mock:") ? (userById(v.slice(5)) ?? null) : null;
+  return userForToken(getPool(), v);
 }
 
 /** Returns the user, or an error response: 401 when logged out, 403 for the wrong role. */
-export function requireRole(req: NextRequest, roles: Role[] | "any"): Me | NextResponse {
-  const user = currentUser(req);
+export async function requireRole(req: NextRequest, roles: Role[] | "any"): Promise<Me | NextResponse> {
+  const user = await currentUser(req);
   if (!user) return apiError(401, "unauthenticated", "Log in first");
   if (roles !== "any" && !roles.includes(user.role))
     return apiError(403, "forbidden", `Role ${user.role} cannot do this`);
   return user;
 }
 
-export function withSession(res: NextResponse, user: Me) {
-  res.cookies.set(SESSION_COOKIE, "mock:" + user.id, {
+/** Sets the session cookie: `token` is the real session token (real mode); mock mode derives "mock:<id>". */
+export function withSession(res: NextResponse, user: Me, token?: string) {
+  res.cookies.set(SESSION_COOKIE, token ?? "mock:" + user.id, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 12,
+    maxAge: SESSION_TTL_SECONDS,
   });
   return res;
 }
