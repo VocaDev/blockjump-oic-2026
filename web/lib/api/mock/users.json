@@ -1,0 +1,7 @@
+[
+  { "id": "u1", "email": "accreditor@demo.ura", "password": "demo1234", "role": "accreditor", "orgId": "o-acc", "orgName": "Demo Accreditation Agency" },
+  { "id": "u2", "email": "admin@college-a.demo", "password": "demo1234", "role": "issuer_admin", "orgId": "o-a", "orgName": "Demo College A" },
+  { "id": "u3", "email": "staff@college-a.demo", "password": "demo1234", "role": "issuer_staff", "orgId": "o-a", "orgName": "Demo College A" },
+  { "id": "u4", "email": "staff@college-b.demo", "password": "demo1234", "role": "issuer_staff", "orgId": "o-b", "orgName": "Demo College B" },
+  { "id": "u5", "email": "hr@employer.demo", "password": "demo1234", "role": "verifier", "orgId": "o-e", "orgName": "Demo Employer" }
+]

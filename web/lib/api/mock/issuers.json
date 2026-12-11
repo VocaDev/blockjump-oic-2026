@@ -1,0 +1,4 @@
+[
+  { "issuerId": "ISS-A", "tarId": "urn:tar:eip155.31337:0xI1", "name": "Demo College A", "status": "accredited", "version": 1, "orgId": "o-a", "accreditationRef": "DEMO-ACC-2024-11", "colour": "#0B6E4F" },
+  { "issuerId": "ISS-B", "tarId": "urn:tar:eip155.31337:0xI2", "name": "Demo College B", "status": "accredited", "version": 1, "orgId": "o-b", "accreditationRef": "DEMO-ACC-2024-17", "colour": "#7A1F5C" }
+]
