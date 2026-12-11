@@ -18,7 +18,7 @@ Services started by `docker-compose.yml` (images pinned by digest, used unmodifi
 
 | Image | Licence |
 |---|---|
-| `ghcr.io/compellio/dcap-web:v0.0.9` (Compellio Registry, DCAP.Web) | see the Compellio repository; provided by the challenge organisers |
+| `ghcr.io/compellio/dcap-web:v0.0.9` (Compellio Registry, DCAP.Web) | GPL-3.0 (called over HTTP only; none of its code is copied into this repo) |
 | `ghcr.io/foundry-rs/foundry` (Anvil) | MIT / Apache-2.0 |
 | `postgres:16-alpine` | PostgreSQL Licence |
 | `node:22-alpine` (base of `web/Dockerfile`) | MIT (Node.js) |

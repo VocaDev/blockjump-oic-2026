@@ -1,62 +1,151 @@
-# Ura: PoC report skeleton (F4, owner: Flutura)
+# POC REPORT
 
-> Skeleton for the official **BlockJump PoC Report Template v1.2** (DOCX). F8 moves this text into the template and exports PDF.
-> Rules (Z16 rows 13, 18-23, 29, 32): **4 pages or fewer**, exported to PDF, delete the template's grey box,
-> **every claim in §1 must be visible in the repo or the video**. Section titles below follow the template's questions as
-> quoted in Z16; copy the exact headings from the DOCX when filling it in. `Ura` is a working name (find-replace once #41 decides).
+# Ura
+
+> **Draft for F8 (13 Dec).** Text for the official **BlockJump PoC Report Template v1.2** (DOCX): copy each section under the
+> matching heading, delete the template's "How to use this template" box and all grey prompt text, export to PDF (≤ 4 pages).
+> Headings and header fields follow the template word for word (Flutura's alignment in #51, included here).
+> Every claim in §1 is in the repo, in CI (`.github/workflows/smoke.yml`, `scripts/story.test.mjs`) or in the video.
+> **Still to fill or confirm before export:** items marked ⟨…⟩. `Ura` is a working name (one find-replace if #41 picks another).
 
 ## Header table
 
 | Field | Value |
 |---|---|
-| Challenge | C1: Certifications anyone can verify |
-| Team name | _TBD (#41)_ |
-| Members | Gentian Voca (admin), Flutura Hyseni, Tringa Hyseni, Arianit Xhafa |
-| Contact email | _one address the organisers can write to (TBD)_ |
-| Repository | _link to the `ura` repo; if private, Compellio access granted (Z16 row 14)_ |
-| Video | _unlisted URL, ≤2 min, filmed on Shadownet (T8)_ |
+| Challenge | 1 Certifications |
+| Team or applicant | BlockChainers ⟨name on the UMIB BlockJump sign-up sheet; confirm⟩ |
+| Members and roles | Gentian Voca (team admin, review and testing), Flutura Hyseni (issuer and accreditor UI, certificate PDF, report), Tringa Hyseni (verify page, verdict engine, translations, video), Arianit Xhafa (Registry and chain integration, API, database, deployment) |
+| Contact email | ⟨one address the organisers can write to⟩ |
+| Code repository | ⟨repo URL; if private, `oic2026-compellio` added as a collaborator⟩ |
+| Demo video | ⟨unlisted URL, ≤ 2 min, filmed on Shadownet⟩ |
 
-## 1. What we built and how it uses the Registry API (Scope and functionality, 70%)
+## 1. Scope and features
 
-_Template asks: does it work, does it use the Registry API properly, does it match this report, what is still partial or planned?_
+**Problem.** In Kosovo a diploma or course certificate is a PDF or a sheet of paper with a stamp. No course provider we checked
+shows a verification link or QR; the check is a phone call, a letter or a paid stamp (our survey of providers and AKK, 11 Dec 2026).
+When the state energy company hired in 2024–25, HR sent a list of 471 candidates to every school to confirm their diplomas by hand
+(Periskopi). In August 2026 a centre in Prizren that was never accredited allegedly issued 1,679 vocational diplomas (press reports).
+The question an employer really needs answered is not only "is this file unchanged?" but **"was this issuer allowed to certify
+on the day it did?"**. Today nobody can answer it quickly, in Kosovo or abroad.
 
-- **Problem in one line:** employers, tender committees and embassies check diplomas and course certificates by hand (KEK: 471 checked by hand), and a QR on a certificate can say "valid" while the issuer's accreditation was suspended (Suharekë, 1-23 Oct). _(sources: Z9 §1, Z8)_
-- **What Ura does:** an accredited issuer issues a certificate → a deterministic PDF with a QR → registered as a **CERT TAR** via `POST`; anyone checks it with the QR, the code or by dropping the PDF, with no login.
-- **Registry use (Z16 rows 6-10):**
-  - two profile TARs (`ura-issuer-profile`, `ura-certificate-profile`); every record points to one with `@context`;
-  - one **ISSUER TAR** per issuer, each accreditation status change = `PUT` (new version);
-  - one **CERT TAR** per certificate; revoke and correct = `PUT` with a reason; v1 stays readable via `GET /version/<id>:<n>`;
-  - canonical JSON, one write at a time, and after **every** write we read `totalVersions()` and `getChecksum(n-1)` from the chain (a 201 alone is never success).
-- **Verification runs in the browser:** SHA-256 of the exact TAR bytes compared with `getChecksum(v)` read straight from the chain; it trusts neither us nor Compellio.
-- **Five verdicts:** `valid` (green), `changed` (amber), `revoked`, `forged`, `not_accredited_on_day` (red).
-- **The sharp difference ("valid on the day"):** the same PDF with the same hash is red if the issuer was not accredited on the block day of v1; a certificate recorded before a suspension stays green with "issuer suspended since …". No public C1 rival documents this (Z9 §4, COMPETITORS-6-DEC, our inference).
-- **Demo story (matches the video and `scripts/story.test.mjs`):** issue → QR scan → valid → forged / revoked / changed → valid on the day → _(bulk check, only if A8/T6 ship)_.
-- **Works / Mocked / Not built:** _copy the table from the README for judges (A10)._
-- **Stated limits (Z9 §3, Z16 row 7):** one Registry wallet signs all writes (who issued is enforced by our login, not the chain); the demo accreditor is us; per-issuer keys and key rotation not built; `DELETE` and `/sd` not used (broken in v0.0.9); the Registry `find` is substring only, so we keep our own index; local block times prove nothing, so the video is on Shadownet.
-- **How to run it:** `docker compose up` (Registry v0.0.9 pinned, local chain, Postgres, app, seed); judges' steps in the repo README.
+**What Ura does.** An accredited issuer (a college or training centre) issues a certificate in Ura. Ura renders a deterministic PDF
+with a QR code and records the certificate on the Compellio Registry. Anyone (an employer, recruiter, tender committee or embassy)
+scans the QR or types the code and gets one of five answers, with no account and in Albanian, English or German:
 
-## 2. Who uses it, who pays, and how big it is (Plan to adoption, 30%, part 1)
+| Verdict | When |
+|---|---|
+| **Valid** (green) | the record matches the chain and the issuer was accredited when it was recorded |
+| **Changed** (amber) | the issuer corrected it; the earlier version is still readable |
+| **Revoked** (red) | the issuer withdrew it, with a reason and the time |
+| **Not valid** (red) | unknown code, a record that does not match the chain, or a dropped PDF that matches no version |
+| **Issuer not accredited on the day** (red) | the hash matches, but the issuer was suspended or withdrawn when it was recorded |
 
-_Template asks: who would use it and who would pay; how large is the opportunity and what do people use today instead?_
+Dropping the PDF on the page also checks the paper: a single edited byte (a changed grade) turns it red. Employers can upload a
+CSV list and get a verdict and a holder-name match per row, saved with an audit log. An accreditor can suspend or re-accredit an issuer.
 
-- **Users:** graduates who carry the QR; first: nursing graduates heading to Germany (100-150 a year at a Heimerer-type college) and UMIB/UIBM students. _(Z9 §2)_
-- **Verifiers (free):** HR, recruiters, tender committees, embassies; single check needs no login; employer bulk check with login.
-- **Buyer:** issuers pay (universities, private colleges, training centres, language schools); verifying is free.
-- **Evidence:** UMIB coordinator email of 26 Nov; **UIBM email of interest, 8 Dec 2026** (Erzen Isufi, Senior Career Development Officer) (non-binding): after the contest UIBM wants to examine Ura and its integration into its systems as a service for its graduates; "an initiative with value and potential" (`submission/evidence/uibm-email-8-dec-2026.pdf`). It is an email, not a signed letter: say "email".
-- **Market size, each with a source:** _Kosovo course certificates (Z17), Prizren ~1,679 diplomas (Z9), BlockJump's own 200+ training certifications (Z16 row 22); add a price line._
-- **What people use today:** manual phone/email checks, notarised copies, state portals that are offline. _(source per fact)_
+**How it uses the Compellio Registry API.**
+- Two **profile TARs** (issuer, certificate) with a JSON-LD `@context`; every record points to its profile.
+- One **ISSUER TAR** per institution. Every accreditation change (accredited → suspended → re-accredited) is a `PUT`, i.e. a new version.
+- One **CERT TAR** per certificate: issuer, programme, date claimed, a salted holder hash and the SHA-256 of the PDF. Revoke and
+  correct are `PUT`s with a reason; version 1 stays readable.
+- Canonical JSON (sorted keys, ASCII only), one write at a time, and after **every** write we read `totalVersions()` and
+  `getChecksum(n−1)` back from the chain. A `201` alone is never treated as success; if the read-back fails, the UI shows an error.
 
-## 3. How we reach users, what is new, and how we measure impact (Plan to adoption, 30%, part 2)
+**Why a verifiable record matters here.** The check runs **in the verifier's browser**. It downloads the exact bytes of every version,
+computes SHA-256 itself, and compares them with `getChecksum()` read straight from the chain. It also checks that the `Updated` event
+sits in the stated block (that block's time is the recorded time), and that the certificate and the issuer record were written by the
+same Registry wallet. So the page trusts neither our server nor Compellio: if a server edits a record, hides a revocation or a
+suspension, or gives a false block number, the result is red. If the chain cannot be reached, the page says so and never shows green.
+"Valid on the day" compares the certificate's first block with the issuer record's versions. A certificate recorded before a
+suspension stays green with the line "issuer suspended since …"; one recorded after it is red, although its hash matches.
 
-_Template asks: how would you reach your first users and what would a pilot need? What is new, who benefits, how is impact measured?_
+**What works, what is partial.**
 
-- **Three dated reach steps:** _e.g. (1) UMIB pilot on one programme, Jan 2027; (2) one training centre via Kutia/BlockJump, Feb 2027; (3) one nursing college + German recruiter, Mar 2027 (all TBD)._
-- **What a pilot needs:** issuer account + logo/colour, a hosted verify page (sq/en/de), the issuer's existing PDFs or CSV, one accreditor contact.
-- **What is new:** "valid on the day" (accreditation joined by block time), history anyone can read (v1 stays readable after revoke/correct), evidence bundle that still verifies if we shut down.
-- **Who benefits:** graduates (faster hiring abroad), employers/tender committees (minutes instead of days), honest issuers (forgeries of their name are caught).
-- **One impact metric:** _minutes per check (manual vs Ura), or checks replaced per month._
-- **Data protection (Z16 row 29):** salted holder hashes, names, birth dates and grades never on chain (the PDF hash binds the grade), demo data is synthetic (`Demo College A`, `Arta K.`); no legal review done.
-- **Licence (Z16 row 28):** we call the GPL-3.0 Registry over HTTP only; our licence + third-party list in the repo.
+| Works (in the repo, tested in CI on every push) | Partial or stated limit |
+|---|---|
+| Issue, revoke, correct via Registry `POST`/`PUT` with chain read-back | One Registry wallet signs all writes; who issued is enforced by our login, not by a per-issuer key |
+| Deterministic PDF with QR; its hash is in the CERT TAR | The demo accreditor is us (no real accreditation body connected) |
+| Browser verification, 5 verdicts, PDF drop, Advanced panel (TAR id, versions, checksums, block times, explorer link) | AKK's public register shows no records yet, so accreditation is entered by the accreditor role |
+| "Valid on the day" against the versioned ISSUER TAR | Registry `DELETE` and `/sd` not used (not working in v0.0.9); `find` is substring only, so we keep our own index |
+| Login with roles, employer bulk check, saved checks, audit log, sq/en/de | Per-issuer signing keys, key rotation, email delivery, SSO: not built |
+| Evidence bundle download that verifies again on `/v`; public index for a hosted verify page | Hosted verify page: ⟨URL, or remove this line and the word "abroad"⟩ |
+
+**How to run it.** `docker compose up -d --build` starts the pinned Registry (DCAP.Web v0.0.9), a local chain, Postgres, the web
+app and a seed with two demo colleges and six demo certificates (one per verdict). The README gives the demo logins and the test
+commands. `scripts/story.test.mjs` replays the six steps of the video against the running stack. The video is filmed on Etherlink
+Shadownet (chain 127823) ⟨confirm after the Shadownet run⟩, so its block times are public.
+
+## 2. Market potential
+
+**Who uses it, who pays.** *Holders* (graduates) carry the QR; first: nursing and vocational graduates applying in Germany, and
+university graduates (UIBM). *Verifiers* use it free: HR, recruiters, tender committees, embassies. *Issuers* pay: private colleges,
+vocational and training centres, language schools and universities, because a checkable certificate makes their name worth more
+and saves the staff time spent answering verification calls. Accreditation bodies (AKK, KAA) are a partner, not a buyer.
+
+**How big.** Kosovo's national qualifications law already requires accredited institutions to report every certificate they issue,
+and AKK to keep a database of them (Law 03/L-060, Art. 15 and 17); nobody has built the public check. AKK published 82 documents in 2026 alone, many of them accreditation decisions on individual institutions,
+and the Ministry certifies hundreds of trainees per round in a single digital-skills
+programme (272 in 2023). Abroad, Kosovo's diploma-recognition platform has been offline since March 2025 (Prishtina Insight, Nov 2025),
+so diaspora and emigrating graduates fall back to paper. Global credential platforms exist (Accredible from $45 a month, Sertifier
+$750 a year for 500 certificates; prices read 26 Nov 2026), but none is local, paper-first, in Albanian, or checks the issuer's
+accreditation on the day. ⟨Price line, proposed: verification always free; issuers free up to 50 certificates a year, then a
+per-certificate fee well below the global platforms. Team to confirm.⟩
+
+**What people use today instead.** A phone call or letter to the school (KEK's 471-name list), notarised copies, a paid ministry
+stamp, or nothing: "accepted on trust" abroad, as a KAA study-visit report puts it.
+
+**Evidence of demand.** UIBM's Senior Career Development Officer wrote on 8 Dec 2026 that after the competition UIBM wants to
+examine Ura and its integration into its systems as a service for its graduates, calling it "an initiative with value and potential"
+(email, non-binding; `submission/evidence/uibm-email-8-dec-2026.pdf`).
+
+**First users and what a pilot needs.**
+1. ⟨Jan 2027⟩ UIBM: one programme's graduating class, existing diplomas re-issued with a QR.
+2. ⟨Feb 2027⟩ One accredited training centre (shortlist: Probit Academy, Cacttus Education, Beetroot Academy Kosovo), reached
+   through the BlockJump/Kutia network; its next course cohort issued in Ura.
+3. ⟨Mar 2027⟩ One nursing or vocational college with graduates going to Germany, plus one German recruiter as a verifier.
+
+A pilot needs an issuer account with its logo and colour, its accreditation decision entered once, its certificate data as a CSV
+(bulk issue is built), a hosted verify page in sq/en/de, and on the Registry side a production node and a funded signing wallet.
+
+## 3. Innovation and impact
+
+**What is new.**
+- **"Valid on the day."** Accreditation is its own versioned record, joined to each certificate by block time. The same file with
+  the same hash can be valid for a certificate issued in September and invalid for one issued after a suspension. A timestamp
+  cannot say whether the issuer was allowed to certify at that moment; Ura can, and anyone can re-check it.
+- **History anyone can read.** A correction or revocation is a new version; version 1 stays readable, with reasons and times.
+- **Verification that trusts no server.** The browser re-computes every hash and reads the chain itself; an evidence bundle keeps
+  verifying even if Ura or the issuer disappears, because the checksums are on the chain.
+- **Paper first.** The QR goes on the PDF the issuer already prints, and the PDF hash binds details such as the grade without
+  putting them on the chain.
+
+**Who benefits.** Graduates get hired faster, especially abroad. Employers and tender committees get an answer in seconds instead
+of letters to every school. Honest issuers are protected, because a forged certificate in their name or an edited grade shows red.
+Regulators get the certificate register the law already asks for.
+
+**How we measure impact.** One metric for the pilots: **time from "is this certificate real?" to an answer**, manual (letter or phone
+to the school) against an Ura scan, measured on the pilot issuer's real verification requests. We also count the requests answered
+by Ura instead of by the issuer's staff, and the share of certificates that are checked at least once.
+
+**Data protection.** Names, birth dates and grades never go on the chain. A certificate record holds only
+`SHA-256(salt | name | date of birth)` with a random salt kept in our database, and the PDF's hash. The public index for the hosted
+page contains no names (the export refuses otherwise). All demo data is made up. No legal review has been done yet.
+**Licence.** Our code is MIT; the Registry (GPL-3.0) is called over HTTP only; third-party licences are listed in the repo.
 
 ---
-**Before you submit (template checklist):** ≤4 pages · PDF · repo link works / access granted · video ≤2 min · header table filled · Genti's review passed (Sun 17:00-19:00).
+
+## Before you submit
+
+_The template's own checklist, word for word. Go through it before exporting the PDF._
+
+- [ ] The report is 4 pages or fewer and exported to PDF.
+- [ ] The repository link works. If the repository is private, Compellio has access.
+- [ ] The video is 2 minutes or shorter and shows the PoC working.
+- [ ] The PoC uses the Compellio Registry API.
+- [ ] The box above and the grey text are gone.
+
+Team-only checks (not in the template, do not put in the PDF): every ⟨…⟩ filled or removed; `Ura` replaced if #41 picks another
+name; the Shadownet and hosted-page lines match what was actually run; Genti's review passed.
+
+Sources for §1–3 (team notes, with links): `docs/research/Z17-kosovo-course-certificates.md` (law, AKK, providers, KEK, Prizren,
+NARIC), `docs/LANDSCAPE.md` (platform prices), `docs/research/Z9-ura-certichain-merge.md`, `docs/research/Z16-organiser-criteria-check.md`.
