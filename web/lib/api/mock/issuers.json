@@ -1,0 +1,16 @@
+[
+  {
+    "issuerId": "ISS-A",
+    "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000b1",
+    "name": "Demo College A",
+    "status": "accredited",
+    "version": 1
+  },
+  {
+    "issuerId": "ISS-B",
+    "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000b2",
+    "name": "Demo College B",
+    "status": "suspended",
+    "version": 2
+  }
+]

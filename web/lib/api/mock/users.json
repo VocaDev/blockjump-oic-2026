@@ -1,0 +1,44 @@
+[
+  {
+    "id": "u-acc",
+    "email": "accreditor@demo.ura",
+    "role": "accreditor",
+    "orgId": "org-acc",
+    "orgName": "Demo Accreditation Agency"
+  },
+  {
+    "id": "u-a-admin",
+    "email": "admin@college-a.demo",
+    "role": "issuer_admin",
+    "orgId": "org-a",
+    "orgName": "Demo College A"
+  },
+  {
+    "id": "u-a-staff",
+    "email": "staff@college-a.demo",
+    "role": "issuer_staff",
+    "orgId": "org-a",
+    "orgName": "Demo College A"
+  },
+  {
+    "id": "u-b-admin",
+    "email": "admin@college-b.demo",
+    "role": "issuer_admin",
+    "orgId": "org-b",
+    "orgName": "Demo College B"
+  },
+  {
+    "id": "u-b-staff",
+    "email": "staff@college-b.demo",
+    "role": "issuer_staff",
+    "orgId": "org-b",
+    "orgName": "Demo College B"
+  },
+  {
+    "id": "u-emp",
+    "email": "hr@employer.demo",
+    "role": "verifier",
+    "orgId": "org-emp",
+    "orgName": "Demo Employer Ltd"
+  }
+]
