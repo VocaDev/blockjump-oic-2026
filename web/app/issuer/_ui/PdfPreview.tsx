@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "./lang";
 
 /** Renders page 1 of a PDF (bytes) to a canvas with pdf.js, so the preview works on every browser, phones included. */
 export function PdfPreview({ bytes, label }: { bytes: Uint8Array | null; label: string }) {
+  const { L } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
@@ -36,8 +38,8 @@ export function PdfPreview({ bytes, label }: { bytes: Uint8Array | null; label: 
 
   return (
     <div ref={box} style={{ maxWidth: 520, width: "100%" }}>
-      {state === "loading" && <div className="u-skel" style={{ height: 300 }} aria-label="Duke përgatitur pamjen" />}
-      {state === "error" && <p className="u-muted">Pamja paraprake nuk u shfaq, por PDF-ja do të krijohet normalisht.</p>}
+      {state === "loading" && <div className="u-skel" style={{ height: 300 }} aria-label={L("Duke përgatitur pamjen", "Preparing the preview")} />}
+      {state === "error" && <p className="u-muted">{L("Pamja paraprake nuk u shfaq, por PDF-ja do të krijohet normalisht.", "The preview did not load, but the PDF will be created as normal.")}</p>}
       <canvas ref={canvas} role="img" aria-label={label} style={{ display: state === "ok" ? "block" : "none", border: "1px solid #e3e6ea", borderRadius: 8, boxShadow: "0 6px 20px rgba(0,0,0,.08)", background: "#fff" }} />
     </div>
   );

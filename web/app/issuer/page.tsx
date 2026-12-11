@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { api } from "@/lib/api/client";
-import { ArrowUpRight, FileBadge, FilePen, FileSpreadsheet, FileX2, Layers, Plus, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { FileBadge, FileSpreadsheet, Plus, RefreshCw, Search } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, Skeleton, useTitle } from "./_ui/components";
 import { errorText } from "./_ui/hooks";
+import { useLang } from "./_ui/lang";
 import { NotAccreditedBanner } from "./_ui/NotAccreditedBanner";
 import { ProofPanel } from "./_ui/ProofPanel";
 import { useOwnIssuer } from "./_ui/useOwnIssuer";
@@ -20,7 +21,8 @@ const match: Record<Filter, (c: CertSummary) => boolean> = {
 };
 
 export default function IssuerDashboard() {
-  useTitle("Certifikatat");
+  const { L } = useLang();
+  useTitle(L("Certifikatat", "Certificates"));
   const issuer = useOwnIssuer();
   const [certs, setCerts] = useState<CertSummary[] | null>(null);
   const [err, setErr] = useState("");
@@ -55,44 +57,41 @@ export default function IssuerDashboard() {
   };
   const onKey = (e: KeyboardEvent, c: CertSummary) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } };
 
-  const STATS: { k: Filter; label: string; icon: typeof Layers; tone: string }[] = [
-    { k: "all", label: "Gjithsej", icon: Layers, tone: "" },
-    { k: "active", label: "Aktive", icon: ShieldCheck, tone: "blue" },
-    { k: "corrected", label: "Të korrigjuara", icon: FilePen, tone: "amber" },
-    { k: "revoked", label: "Të revokuara", icon: FileX2, tone: "red" },
+  const FILTERS: [Filter, string][] = [
+    ["all", L("Të gjitha", "All")],
+    ["active", L("Aktive", "Active")],
+    ["corrected", L("Të korrigjuara", "Corrected")],
+    ["revoked", L("Të revokuara", "Revoked")],
   ];
-  const FILTERS: [Filter, string][] = [["all", "Të gjitha"], ["active", "Aktive"], ["corrected", "Korrigjuar"], ["revoked", "Revokuar"]];
 
   return (
     <>
       <div className="u-page-head">
         <div>
-          <p className="u-eyebrow">{issuer?.name ?? "Institucioni"}</p>
-          <h1 className="u-h1">Certifikatat</h1>
-          <p className="u-sub" style={{ margin: 0 }}>Çdo certifikatë ka një kod QR që punëdhënësit e kontrollojnë falas.</p>
+          <h1 className="u-h1">{L("Certifikatat", "Certificates")}</h1>
+          <p className="u-sub" style={{ margin: 0 }}>{issuer?.name ? `${issuer.name}. ` : ""}{L("Çdo certifikatë ka një kod QR që punëdhënësit e kontrollojnë falas.", "Every certificate has a QR code that employers check for free.")}</p>
         </div>
         <div className="u-row" style={{ gap: 8 }}>
-          <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> CSV</Link>
-          <Link href="/issuer/issue" className="u-btn"><Plus size={16} aria-hidden /> Lësho certifikatë</Link>
+          <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Lësho me CSV", "Issue from CSV")}</Link>
+          <Link href="/issuer/issue" className="u-btn"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
         </div>
       </div>
 
       <NotAccreditedBanner issuer={issuer} />
       {err && (
         <div className="u-alert err" role="alert">
-          {err} <button className="u-btn ghost small" onClick={load} style={{ marginLeft: 8 }}><RefreshCw size={14} aria-hidden /> Provo përsëri</button>
+          {err} <button className="u-btn ghost small" onClick={load} style={{ marginLeft: 8 }}><RefreshCw size={14} aria-hidden /> {L("Provo përsëri", "Try again")}</button>
         </div>
       )}
 
-      <div className="u-stats" aria-label="Përmbledhje">
-        {certs === null && !err
-          ? STATS.map((s) => <div key={s.k} className="u-skel block" />)
-          : STATS.map((s) => (
-              <button key={s.k} type="button" className={`u-stat ${filter === s.k ? "on" : ""}`} aria-pressed={filter === s.k} onClick={() => setFilter(s.k)} disabled={!certs?.length}>
-                <span className={`u-stat-ico ${s.tone}`} aria-hidden><s.icon size={16} /></span>
-                <b>{counts[s.k]}</b><span>{s.label}</span>
-              </button>
-            ))}
+      {/* Ledger strip: the counts are also the filter. */}
+      <div className="u-ledger" role="group" aria-label={L("Filtro sipas gjendjes", "Filter by status")}>
+        {FILTERS.map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} disabled={certs === null}>
+            <span className="u-ledger-n">{certs === null ? "–" : counts[k]}</span>
+            <span className="u-ledger-l">{label}</span>
+          </button>
+        ))}
       </div>
 
       <div className="u-dash">
@@ -101,51 +100,46 @@ export default function IssuerDashboard() {
             <div className="u-toolbar">
               <div className="u-search">
                 <Search size={16} aria-hidden />
-                <input className="u-input" type="search" placeholder="Kërko me kod, emër ose program" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Kërko certifikata" />
+                <input className="u-input" type="search" placeholder={L("Kodi, emri ose programi", "Code, name or programme")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={L("Kërko certifikata", "Search certificates")} />
               </div>
-              <div className="u-seg" role="group" aria-label="Filtro sipas gjendjes">
-                {FILTERS.map(([k, label]) => (
-                  <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{label} <em>{counts[k]}</em></button>
-                ))}
-              </div>
+              <span className="u-muted" aria-live="polite">{L(`${shown.length} nga ${certs.length}`, `${shown.length} of ${certs.length}`)}</span>
             </div>
           )}
           {certs === null && !err && <div className="u-skel-rows"><Skeleton rows={6} /></div>}
           {certs && certs.length === 0 && (
             <div className="u-empty">
-              <div className="u-empty-ico"><FileBadge size={26} aria-hidden /></div>
-              <b>Ende s'keni lëshuar asnjë certifikatë</b>
-              Lëshoni të parën: merr më pak se një minutë dhe del me kod QR.
+              <FileBadge size={28} aria-hidden className="u-empty-mark" />
+              <b>{L("Ende s'keni lëshuar asnjë certifikatë", "You have not issued a certificate yet")}</b>
+              {L("Lëshoni të parën: merr më pak se një minutë dhe del me kod QR.", "Issue the first one: it takes under a minute and comes with a QR code.")}
               <div className="u-row" style={{ marginTop: 16, justifyContent: "center" }}>
-                <Link href="/issuer/issue" className="u-btn">Lësho të parën</Link>
-                <Link href="/issuer/bulk" className="u-btn ghost">Ngarko një listë CSV</Link>
+                <Link href="/issuer/issue" className="u-btn">{L("Lësho të parën", "Issue the first one")}</Link>
+                <Link href="/issuer/bulk" className="u-btn ghost">{L("Ngarko një listë CSV", "Upload a CSV list")}</Link>
               </div>
             </div>
           )}
           {certs && certs.length > 0 && shown.length === 0 && (
             <div className="u-empty">
-              <div className="u-empty-ico"><Search size={24} aria-hidden /></div>
-              <b>Asgjë nuk përputhet</b>Provoni një kod tjetër ose pjesë të emrit.
-              <div style={{ marginTop: 12 }}><button className="u-btn ghost small" onClick={() => { setQ(""); setFilter("all"); }}>Pastro filtrat</button></div>
+              <b>{L("Asgjë nuk përputhet", "Nothing matches")}</b>{L("Provoni një kod tjetër ose pjesë të emrit.", "Try another code or part of the name.")}
+              <div style={{ marginTop: 12 }}><button className="u-btn ghost small" onClick={() => { setQ(""); setFilter("all"); }}>{L("Pastro filtrat", "Clear filters")}</button></div>
             </div>
           )}
           {shown.length > 0 && (
             <table className="u-table stack">
-              <caption className="u-sr">Certifikatat. Zgjidhni një rresht për të parë provën në blockchain.</caption>
-              <thead><tr><th>Kodi</th><th>Mbajtësi</th><th>Lëshuar</th><th>Gjendja</th><th><span className="u-sr">Hap</span></th></tr></thead>
+              <caption className="u-sr">{L("Certifikatat. Zgjidhni një rresht për të parë provën në blockchain.", "Certificates. Select a row to see its blockchain proof.")}</caption>
+              <thead><tr><th>{L("Kodi", "Code")}</th><th>{L("Mbajtësi", "Holder")}</th><th>{L("Lëshuar", "Issued")}</th><th>{L("Gjendja", "Status")}</th><th><span className="u-sr">{L("Hap", "Open")}</span></th></tr></thead>
               <tbody>
                 {shown.map((c) => (
                   <tr key={c.code} className={`u-tr-link ${sel === c.code ? "sel" : ""}`} onClick={() => pick(c)} onKeyDown={(e) => onKey(e, c)} tabIndex={0} aria-selected={sel === c.code}>
-                    <td data-label="Kodi"><span className="u-mono u-cell-main">{c.code}</span></td>
-                    <td data-label="Mbajtësi"><span><span className="u-cell-main">{c.holderName}</span><span className="u-cell-sub">{c.programme}</span></span></td>
-                    <td data-label="Lëshuar" className="u-mono">{c.issuedOn}</td>
-                    <td data-label="Gjendja">
+                    <td data-label={L("Kodi", "Code")}><span className="u-serial">{c.code}</span></td>
+                    <td data-label={L("Mbajtësi", "Holder")}><span><span className="u-cell-main">{c.holderName}</span><span className="u-cell-sub">{c.programme}</span></span></td>
+                    <td data-label={L("Lëshuar", "Issued")} className="u-num">{c.issuedOn}</td>
+                    <td data-label={L("Gjendja", "Status")}>
                       <CertStatusBadge c={c} />
-                      {!c.readBack && <span className="u-badge red" style={{ marginLeft: 4 }}>Pa konfirmim zinxhiri</span>}
+                      {!c.readBack && <span className="u-badge red" style={{ marginLeft: 4 }}>{L("Pa konfirmim zinxhiri", "Not confirmed on chain")}</span>}
                     </td>
-                    <td data-label="Detajet">
-                      <Link className="u-btn ghost small" href={`/issuer/certs/${encodeURIComponent(c.code)}`} onClick={(e) => e.stopPropagation()} aria-label={`Hap ${c.code}`}>
-                        Hap <ArrowUpRight size={14} aria-hidden />
+                    <td data-label={L("Detajet", "Details")}>
+                      <Link className="u-btn ghost small" href={`/issuer/certs/${encodeURIComponent(c.code)}`} onClick={(e) => e.stopPropagation()} aria-label={L(`Hap ${c.code}`, `Open ${c.code}`)}>
+                        {L("Hap", "Open")}
                       </Link>
                     </td>
                   </tr>

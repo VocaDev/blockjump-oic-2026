@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, UploadCloud } from "lucide-react";
+import { useLang } from "./lang";
 
 export function PageHeader({ eyebrow, title, sub, back, actions, children }: {
   eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; back?: { href: string; label: string }; actions?: ReactNode; children?: ReactNode;
@@ -25,8 +26,10 @@ export function PageHeader({ eyebrow, title, sub, back, actions, children }: {
 
 /** Visual progress for a multi-step flow. `at` is 0-based; steps before it are done. */
 export function Stepper({ steps, at }: { steps: string[]; at: number }) {
+  const { L } = useLang();
+  const n = Math.min(at + 1, steps.length);
   return (
-    <ol className="u-stepper" aria-label={`Hapi ${at + 1} nga ${steps.length}`}>
+    <ol className="u-stepper" aria-label={L(`Hapi ${n} nga ${steps.length}`, `Step ${n} of ${steps.length}`)}>
       {steps.map((s, i) => (
         <li key={s} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
           <span className="u-step-dot" aria-hidden>{i < at ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
@@ -42,12 +45,13 @@ export function Field({ label, hint, error, optional, children }: {
   label: string; hint?: ReactNode; error?: string; optional?: boolean; children: (a: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => ReactNode;
 }) {
   const id = useId();
+  const { L } = useLang();
   const hintId = hint ? `${id}-h` : undefined;
   const errId = error ? `${id}-e` : undefined;
   const describedBy = [errId, hintId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={`u-field ${error ? "bad" : ""}`}>
-      <label htmlFor={id}><span>{label}{optional && <small> (opsionale)</small>}</span></label>
+      <label htmlFor={id}><span>{label}{optional && <small> {L("(opsionale)", "(optional)")}</small>}</span></label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {error ? <small className="u-field-err" id={errId}>{error}</small> : hint ? <small id={hintId}>{hint}</small> : null}
     </div>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CircleCheck, Eye, EyeOff, FileBadge, GraduationCap, Lock, PartyPopper, Plus, User } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, EyeOff, Lock, Plus } from "lucide-react";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import { useIssuerMe } from "../_ui/me-context";
 import { PdfPreview } from "../_ui/PdfPreview";
@@ -13,14 +13,15 @@ import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
 import { Field, PageHeader, Stepper } from "../_ui/kit";
-
-const STEPS = ["Plotëso", "Kontrollo", "Gati"];
+import { useLang } from "../_ui/lang";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const empty = (): IssueCertBody => ({ holderName: "", holderDob: "", programme: "", grade: "", issuedOn: today() });
 
 export default function IssuePage() {
   const issuer = useOwnIssuer();
+  const { L } = useLang();
+  const STEPS = [L("Plotëso", "Fill in"), L("Kontrollo", "Check"), L("Gati", "Done")];
   const [f, setF] = useState<IssueCertBody>(empty);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -38,15 +39,15 @@ export default function IssuePage() {
     }).then((b) => live && setPreview(b), () => live && setPreview(null));
     return () => { live = false; setPreview(null); };
   }, [review, f, me]);
-  useTitle(done ? "Certifikata u lëshua" : "Lësho certifikatë");
+  useTitle(done ? L("Certifikata u lëshua", "Certificate issued") : L("Lësho certifikatë", "Issue certificate"));
   const set = (k: keyof IssueCertBody) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   const [tried, setTried] = useState(false);
   const fieldErr = (k: keyof IssueCertBody): string | undefined => {
     if (!tried) return undefined;
-    if (!f[k].trim()) return "E detyrueshme";
-    if (k === "holderDob" && f.holderDob >= f.issuedOn) return "Duhet të jetë para datës së lëshimit";
-    if (k === "issuedOn" && f.issuedOn > today()) return "Nuk mund të jetë në të ardhmen";
+    if (!f[k].trim()) return L("E detyrueshme", "Required");
+    if (k === "holderDob" && f.holderDob >= f.issuedOn) return L("Duhet të jetë para datës së lëshimit", "Must be before the issue date");
+    if (k === "issuedOn" && f.issuedOn > today()) return L("Nuk mund të jetë në të ardhmen", "Cannot be in the future");
     return undefined;
   };
   function submit(e: FormEvent) {
@@ -55,7 +56,7 @@ export default function IssuePage() {
     const bad = (Object.keys(f) as (keyof IssueCertBody)[]).some((k) => !f[k].trim())
       || f.holderDob >= f.issuedOn || f.issuedOn > today();
     if (bad) {
-      setErr("Disa fusha duhen rregulluar. I kemi shënuar me të kuqe.");
+      setErr(L("Disa fusha duhen rregulluar. I kemi shënuar me të kuqe.", "Some fields need fixing. They are marked in red."));
       requestAnimationFrame(() => (document.querySelector('.u-field.bad input') as HTMLInputElement | null)?.focus());
       return;
     }
@@ -67,9 +68,9 @@ export default function IssuePage() {
     try {
       const c = await api.issueCert({ ...f, holderName: f.holderName.trim().replace(/\s+/g, " ") });
       setDone(c); setReview(false);
-      toast.success(`Certifikata ${c.code} u regjistrua`, { description: c.readBack ? "E konfirmuar nga zinxhiri." : "Ende pa konfirmim nga zinxhiri." });
+      toast.success(L(`Certifikata ${c.code} u regjistrua`, `Certificate ${c.code} registered`), { description: c.readBack ? L("E konfirmuar nga zinxhiri.", "Confirmed by the chain.") : L("Ende pa konfirmim nga zinxhiri.", "Not yet confirmed by the chain.") });
     }
-    catch (e2) { setErr(errorText(e2)); toast.error("Lëshimi dështoi", { description: errorText(e2) }); }
+    catch (e2) { setErr(errorText(e2)); toast.error(L("Lëshimi dështoi", "Issuing failed"), { description: errorText(e2) }); }
     finally { setBusy(false); }
   }
 
@@ -79,31 +80,31 @@ export default function IssuePage() {
         <Stepper steps={STEPS} at={3} />
         <div className="u-card">
           <div className="u-success">
-            <div className="u-success-ico"><PartyPopper size={28} aria-hidden /></div>
-            <h1 className="u-h1">Certifikata u lëshua</h1>
-            <p className="u-sub" style={{ margin: 0 }}>{done.readBack ? "E regjistruar në Registry dhe e konfirmuar nga zinxhiri." : "E regjistruar në Registry, ende pa konfirmim nga zinxhiri."}</p>
+            <div className="u-success-ico"><Check size={22} aria-hidden /></div>
+            <h1 className="u-h1">{L("Certifikata u lëshua", "Certificate issued")}</h1>
+            <p className="u-sub" style={{ margin: 0 }}>{done.readBack ? L("E regjistruar në Registry dhe e konfirmuar nga zinxhiri.", "Registered on the Registry and confirmed by the chain.") : L("E regjistruar në Registry, ende pa konfirmim nga zinxhiri.", "Registered on the Registry, not yet confirmed by the chain.")}</p>
           </div>
           {done.warning && <div className="u-alert warn" role="status" style={{ marginTop: 16 }}>{done.warning}</div>}
-          {!done.readBack && <div className="u-alert err" role="alert" style={{ marginTop: 16 }}>Zinxhiri ende nuk e ka konfirmuar shkrimin. Mos ia jepni certifikatën mbajtësit derisa të konfirmohet.</div>}
+          {!done.readBack && <div className="u-alert err" role="alert" style={{ marginTop: 16 }}>{L("Zinxhiri ende nuk e ka konfirmuar shkrimin. Mos ia jepni certifikatën mbajtësit derisa të konfirmohet.", "The chain has not confirmed the write yet. Do not hand the certificate over until it is confirmed.")}</div>}
           <div className="u-ticket" style={{ marginTop: 20 }}>
             <QrImage text={done.verifyUrl} size={168} />
             <div>
-              <div className="u-muted">Kodi i verifikimit</div>
+              <div className="u-muted">{L("Kodi i verifikimit", "Verification code")}</div>
               <div className="u-code-big" style={{ margin: "2px 0 14px" }}>{done.code}<CopyButton text={done.code} /></div>
               <dl className="u-dl">
-                <dt>Mbajtësi</dt><dd>{done.holderName}</dd>
-                <dt>Programi</dt><dd>{done.programme}</dd>
-                <dt>Lidhja</dt>
-                <dd><a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a><CopyButton text={done.verifyUrl} label="Kopjo lidhjen" /></dd>
+                <dt>{L("Mbajtësi", "Holder")}</dt><dd>{done.holderName}</dd>
+                <dt>{L("Programi", "Programme")}</dt><dd>{done.programme}</dd>
+                <dt>{L("Lidhja", "Link")}</dt>
+                <dd><a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a><CopyButton text={done.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} /></dd>
               </dl>
             </div>
           </div>
-          <div className="u-alert info" style={{ marginTop: 18, marginBottom: 0 }}><b>Hapi tjetër:</b> shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap lidhjen e verifikimit.</div>
+          <div className="u-alert info" style={{ marginTop: 18, marginBottom: 0 }}><b>{L("Hapi tjetër:", "Next step:")}</b> {L("shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap lidhjen e verifikimit.", "download the PDF and give it to the holder. The QR code on the PDF opens the verification link.")}</div>
           <div className="u-actions">
             <PdfButton cert={done} className="u-btn" />
-            <Link className="u-btn ghost" href={`/issuer/certs/${encodeURIComponent(done.code)}`}>Hap certifikatën</Link>
+            <Link className="u-btn ghost" href={`/issuer/certs/${encodeURIComponent(done.code)}`}>{L("Hap certifikatën", "Open certificate")}</Link>
             <span className="u-spacer" />
-            <button className="u-btn ghost" onClick={() => { setDone(null); setTried(false); setF({ ...empty(), programme: f.programme, issuedOn: f.issuedOn }); }}><Plus size={16} aria-hidden /> Një tjetër, i njëjti program</button>
+            <button className="u-btn ghost" onClick={() => { setDone(null); setTried(false); setF({ ...empty(), programme: f.programme, issuedOn: f.issuedOn }); }}><Plus size={16} aria-hidden /> {L("Një tjetër, i njëjti program", "Another, same programme")}</button>
           </div>
         </div>
       </>
@@ -114,29 +115,29 @@ export default function IssuePage() {
     return (
       <>
         <Stepper steps={STEPS} at={1} />
-        <PageHeader title="Kontrolloni para regjistrimit" sub="Pas regjistrimit certifikata nuk fshihet. Një gabim korrigjohet vetëm me një version të ri që shihet publikisht." />
+        <PageHeader title={L("Kontrolloni para regjistrimit", "Check before registering")} sub={L("Pas regjistrimit certifikata nuk fshihet. Një gabim korrigjohet vetëm me një version të ri që shihet publikisht.", "Once registered, a certificate cannot be deleted. A mistake can only be fixed with a new, publicly visible version.")} />
         <NotAccreditedBanner issuer={issuer} />
         {err && <div className="u-alert err" role="alert">{err}</div>}
         <div className="u-split">
           <div className="u-card" style={{ marginBottom: 0 }}>
-            <div className="u-section-title"><span className="u-si"><Eye size={16} aria-hidden /></span><div><b>Pamja paraprake e PDF-së</b><small>Kodi dhe QR-ja këtu janë shembull; të vërtetat krijohen kur regjistroni.</small></div></div>
-            <PdfPreview bytes={preview} label="Pamja paraprake e certifikatës" />
+            <div className="u-section-title"><div><b>{L("Pamja paraprake e PDF-së", "PDF preview")}</b><small>{L("Kodi dhe QR-ja këtu janë shembull; të vërtetat krijohen kur regjistroni.", "The code and QR here are placeholders; the real ones are created when you register.")}</small></div></div>
+            <PdfPreview bytes={preview} label={L("Pamja paraprake e certifikatës", "Certificate preview")} />
           </div>
           <aside>
             <div className="u-card">
-              <div className="u-section-title"><span className="u-si"><FileBadge size={16} aria-hidden /></span><b>Të dhënat</b></div>
+              <div className="u-section-title"><b>{L("Të dhënat", "Details")}</b></div>
               <dl className="u-dl">
-                <dt>Mbajtësi</dt><dd>{f.holderName}</dd>
-                <dt>Lindur më</dt><dd>{f.holderDob}</dd>
-                <dt>Programi</dt><dd>{f.programme}</dd>
-                <dt>Nota</dt><dd>{f.grade}</dd>
-                <dt>Lëshuar më</dt><dd>{f.issuedOn}</dd>
+                <dt>{L("Mbajtësi", "Holder")}</dt><dd>{f.holderName}</dd>
+                <dt>{L("Lindur më", "Born")}</dt><dd>{f.holderDob}</dd>
+                <dt>{L("Programi", "Programme")}</dt><dd>{f.programme}</dd>
+                <dt>{L("Nota", "Grade")}</dt><dd>{f.grade}</dd>
+                <dt>{L("Lëshuar më", "Issued on")}</dt><dd>{f.issuedOn}</dd>
               </dl>
               <div className="u-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                <button className="u-btn lg" onClick={confirm} disabled={busy} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? "Duke regjistruar…" : "Po, lësho dhe regjistro"}</button>
-                <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> Ndrysho të dhënat</button>
+                <button className="u-btn lg" onClick={confirm} disabled={busy} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
+                <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> {L("Ndrysho të dhënat", "Edit details")}</button>
               </div>
-              {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.</p>}
+              {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.", "The Registry writes a version and we read it back from the chain. This usually takes a few seconds.")}</p>}
             </div>
           </aside>
         </div>
@@ -147,36 +148,36 @@ export default function IssuePage() {
   return (
     <>
       <Stepper steps={STEPS} at={0} />
-      <PageHeader title="Lësho certifikatë" sub="Plotësoni të dhënat. Në hapin tjetër shihni PDF-në para se të regjistrohet." />
+      <PageHeader title={L("Lësho certifikatë", "Issue certificate")} sub={L("Plotësoni të dhënat. Në hapin tjetër shihni PDF-në para se të regjistrohet.", "Fill in the details. The next step shows the PDF before anything is registered.")} />
       <NotAccreditedBanner issuer={issuer} />
       {err && <div className="u-alert err" role="alert">{err}</div>}
       <div className="u-split">
         <form className="u-card" onSubmit={submit} noValidate style={{ marginBottom: 0 }}>
-          <div className="u-section-title"><span className="u-si"><User size={16} aria-hidden /></span><div><b>Mbajtësi</b><small>Nuk del në regjistrimin publik; mbetet te PDF-ja dhe te institucioni.</small></div></div>
+          <div className="u-section-title"><div><b>{L("Mbajtësi", "Holder")}</b><small>{L("Nuk del në regjistrimin publik; mbetet te PDF-ja dhe te institucioni.", "Not in the public record; it stays on the PDF and with the institution.")}</small></div></div>
           <div className="u-grid2">
-            <Field label="Emri i plotë" error={fieldErr("holderName")}>{(a) => <input className="u-input" {...a} value={f.holderName} onChange={set("holderName")} placeholder="p.sh. Arta K." autoComplete="off" />}</Field>
-            <Field label="Data e lindjes" error={fieldErr("holderDob")}>{(a) => <input className="u-input" type="date" {...a} value={f.holderDob} onChange={set("holderDob")} max={f.issuedOn || today()} />}</Field>
+            <Field label={L("Emri i plotë", "Full name")} error={fieldErr("holderName")}>{(a) => <input className="u-input" {...a} value={f.holderName} onChange={set("holderName")} placeholder={L("p.sh. Arta K.", "e.g. Arta K.")} autoComplete="off" />}</Field>
+            <Field label={L("Data e lindjes", "Date of birth")} error={fieldErr("holderDob")}>{(a) => <input className="u-input" type="date" {...a} value={f.holderDob} onChange={set("holderDob")} max={f.issuedOn || today()} />}</Field>
           </div>
-          <div className="u-section-title" style={{ marginTop: 24 }}><span className="u-si"><GraduationCap size={16} aria-hidden /></span><div><b>Certifikata</b><small>Programi dhe data dalin te verifikimi publik.</small></div></div>
+          <div className="u-section-title" style={{ marginTop: 24 }}><div><b>{L("Certifikata", "Certificate")}</b><small>{L("Programi dhe data dalin te verifikimi publik.", "The programme and date appear on the public check.")}</small></div></div>
           <div className="u-grid2">
-            <Field label="Programi" error={fieldErr("programme")}>{(a) => <input className="u-input" {...a} value={f.programme} onChange={set("programme")} placeholder="p.sh. Nursing Assistant (Level 4)" />}</Field>
-            <Field label="Nota" error={fieldErr("grade")}>{(a) => <input className="u-input" {...a} value={f.grade} onChange={set("grade")} placeholder="p.sh. 9" />}</Field>
-            <Field label="Data e lëshimit" error={fieldErr("issuedOn")} hint="Sot ose më herët.">{(a) => <input className="u-input" type="date" {...a} max={today()} value={f.issuedOn} onChange={set("issuedOn")} />}</Field>
+            <Field label={L("Programi", "Programme")} error={fieldErr("programme")}>{(a) => <input className="u-input" {...a} value={f.programme} onChange={set("programme")} placeholder={L("p.sh. Nursing Assistant (Level 4)", "e.g. Nursing Assistant (Level 4)")} />}</Field>
+            <Field label={L("Nota", "Grade")} error={fieldErr("grade")}>{(a) => <input className="u-input" {...a} value={f.grade} onChange={set("grade")} placeholder={L("p.sh. 9", "e.g. 9")} />}</Field>
+            <Field label={L("Data e lëshimit", "Issue date")} error={fieldErr("issuedOn")} hint={L("Sot ose më herët.", "Today or earlier.")}>{(a) => <input className="u-input" type="date" {...a} max={today()} value={f.issuedOn} onChange={set("issuedOn")} />}</Field>
           </div>
           <div className="u-actions">
-            <button className="u-btn lg">Vazhdo te kontrolli <ArrowRight size={17} aria-hidden /></button>
-            <Link href="/issuer" className="u-btn ghost">Anulo</Link>
+            <button className="u-btn lg">{L("Vazhdo te kontrolli", "Continue to check")}</button>
+            <Link href="/issuer" className="u-btn ghost">{L("Anulo", "Cancel")}</Link>
           </div>
         </form>
         <aside>
           <div className="u-note">
-            <h3><Lock size={15} aria-hidden /> Çfarë del në regjistrimin publik</h3>
+            <h3><Lock size={15} aria-hidden /> {L("Çfarë del në regjistrimin publik", "What goes in the public record")}</h3>
             <ul>
-              <li><CircleCheck size={15} className="on" aria-hidden />Gjurma (SHA-256) e PDF-së</li>
-              <li><CircleCheck size={15} className="on" aria-hidden />Zinxhiri ruan checksum-in e çdo versioni</li>
-              <li><CircleCheck size={15} className="on" aria-hidden />Programi, data dhe institucioni</li>
-              <li><CircleCheck size={15} className="on" aria-hidden />Një hash me kripë i mbajtësit</li>
-              <li><EyeOff size={15} className="off" aria-hidden />Emri, data e lindjes dhe nota <b>nuk</b> dalin</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Gjurma (SHA-256) e PDF-së", "The PDF fingerprint (SHA-256)")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Zinxhiri ruan checksum-in e çdo versioni", "The chain keeps each version's checksum")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Programi, data dhe institucioni", "Programme, date and institution")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Një hash me kripë i mbajtësit", "A salted hash of the holder")}</li>
+              <li><EyeOff size={15} className="off" aria-hidden />{L("Emri, data e lindjes dhe nota nuk dalin", "Name, date of birth and grade are not included")}</li>
             </ul>
           </div>
         </aside>
