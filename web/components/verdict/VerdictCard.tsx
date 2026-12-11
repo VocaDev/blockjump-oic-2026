@@ -1,9 +1,22 @@
 "use client";
-// T1 (Tringa): the big coloured result, the facts under it, and the version history.
+// T1 (Tringa): the big coloured result, what was checked, the facts under it, and the version history.
+// Everything shown here comes from the real check result: nothing is invented when a value is missing.
+import type { ReactNode } from "react";
+import {
+  Blocks, Building2, CalendarDays, Clock, Database, Fingerprint, GraduationCap, Hash, RefreshCw,
+  ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX, Check, X, Minus,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { ICON, TONE, noteLine, statusText } from "./labels";
+import { TONE, noteLine, statusText, type Tone } from "./labels";
 import "./verdict.css";
+
+const VERDICT_ICON: Record<Tone, ReactNode> = {
+  green: <ShieldCheck size={30} strokeWidth={2.2} />,
+  amber: <ShieldAlert size={30} strokeWidth={2.2} />,
+  red: <ShieldX size={30} strokeWidth={2.2} />,
+  grey: <ShieldQuestion size={30} strokeWidth={2.2} />,
+};
 
 export function VerdictCard({ r }: { r: VerifyOutcome }) {
   const { t, time } = useI18n();
@@ -12,8 +25,9 @@ export function VerdictCard({ r }: { r: VerifyOutcome }) {
   const checked = r.notes.find((n) => n.key === "checked_record" || n.key === "checked_pdf");
   return (
     <section className={`vr-verdict vr-${tone}`} aria-live="polite" data-verdict={r.verdict}>
-      <span className="vr-icon" aria-hidden>{ICON[tone]}</span>
+      <span className="vr-icon" aria-hidden>{VERDICT_ICON[tone]}</span>
       <div style={{ minWidth: 0 }}>
+        <span className="vr-chip">{r.code}</span>
         <h1>{t(`verdict.${r.verdict}`)}</h1>
         <p>{t(`verdict.${r.verdict}.line`, { issuer: r.issuerName ?? "—" })}</p>
         {lines.length > 0 && (
@@ -23,9 +37,48 @@ export function VerdictCard({ r }: { r: VerifyOutcome }) {
             ))}
           </ul>
         )}
-        {checked && <p className="vr-checked" style={{ marginTop: 10 }}>{noteLine(checked, t, time)}</p>}
+        {checked && <p className="vr-checked" style={{ marginTop: 12 }}>{noteLine(checked, t, time)}</p>}
       </div>
     </section>
+  );
+}
+
+/** Three steps of the check, each state taken from the result (record found, hashes, chain match). */
+export function ProofStrip({ r }: { r: VerifyOutcome }) {
+  const { t } = useI18n();
+  const versions = r.advanced.certVersions;
+  const found = versions.length > 0;
+  const allOk = found && versions.every((v) => v.chainOk);
+  const latest = versions[versions.length - 1];
+  const mock = r.advanced.mockChain;
+  const chainState = !found ? "na" : allOk ? "ok" : "bad";
+  const icon = (s: string) => (s === "ok" ? <Check size={16} strokeWidth={3} /> : s === "bad" ? <X size={16} strokeWidth={3} /> : <Minus size={16} strokeWidth={3} />);
+  return (
+    <ul className="vr-proof" aria-label={t("adv.title")}>
+      <li className={found ? "ok" : "na"}>
+        <span className="ic" aria-hidden>{found ? <Database size={16} /> : icon("na")}</span>
+        <span style={{ minWidth: 0 }}>
+          <b>{found ? t("proof.record") : t("proof.record.none")}</b>
+          {found && <small>{t("proof.record.d", { n: versions.length })}</small>}
+        </span>
+      </li>
+      <li className={found ? "ok" : "na"}>
+        <span className="ic" aria-hidden>{found ? <Fingerprint size={16} /> : icon("na")}</span>
+        <span style={{ minWidth: 0 }}>
+          <b>{t("proof.hash")}</b>
+          <small>{t("proof.hash.d")}</small>
+        </span>
+      </li>
+      <li className={chainState}>
+        <span className="ic" aria-hidden>{chainState === "ok" ? <Blocks size={16} /> : icon(chainState)}</span>
+        <span style={{ minWidth: 0 }}>
+          <b>{chainState === "ok" ? t("proof.chain") : chainState === "bad" ? t("proof.chain.bad") : t("proof.chain.na")}</b>
+          {found && latest && (
+            <small>{mock ? t("proof.chain.mock") : t("proof.chain.d", { id: r.chain.chainId, block: latest.blockNumber })}</small>
+          )}
+        </span>
+      </li>
+    </ul>
   );
 }
 
@@ -33,17 +86,17 @@ export function ErrorCard({ e, onRetry }: { e: VerifyError; onRetry?: () => void
   const { t } = useI18n();
   return (
     <section className="vr-verdict vr-grey" role="alert" data-verdict="error">
-      <span className="vr-icon" aria-hidden>{ICON.grey}</span>
+      <span className="vr-icon" aria-hidden>{VERDICT_ICON.grey}</span>
       <div style={{ minWidth: 0 }}>
         <h1>{t(`err.${e.error}.title`)}</h1>
         <p>{t(`err.${e.error}.body`)}</p>
-        <details style={{ marginTop: 8, fontSize: 13 }}>
-          <summary>{t("err.details")}</summary>
+        <details style={{ marginTop: 10, fontSize: 13 }}>
+          <summary style={{ cursor: "pointer" }}>{t("err.details")}</summary>
           <span className="vr-mono">{e.message}</span>
         </details>
         {onRetry && (
-          <button className="vr-btn small" style={{ marginTop: 10 }} onClick={onRetry}>
-            {t("verify.again")}
+          <button className="vr-btn small" style={{ marginTop: 12 }} onClick={onRetry}>
+            <RefreshCw size={14} aria-hidden /> {t("verify.again")}
           </button>
         )}
       </div>
@@ -51,61 +104,64 @@ export function ErrorCard({ e, onRetry }: { e: VerifyError; onRetry?: () => void
   );
 }
 
+function Field({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{icon}{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 export function FactsCard({ r }: { r: VerifyOutcome }) {
   const { t, time, day } = useI18n();
   if (r.verdict === "forged" && !r.recordedAt) return null; // nothing trustworthy to show
   const todayDiffers = r.issuerStatusToday && r.issuerStatusToday !== r.issuerStatusOnDay;
+  const s = 14;
   return (
     <section className="vr-card">
-      <dl className="vr-dl">
-        <dt>{t("field.code")}</dt>
-        <dd className="vr-mono" style={{ fontSize: 14 }}>{r.code}</dd>
-        {r.programme && (
-          <>
-            <dt>{t("field.programme")}</dt>
-            <dd>{r.programme}</dd>
-          </>
-        )}
-        {r.issuedOn && (
-          <>
-            <dt>{t("field.issuedOn")}</dt>
-            <dd>{day(r.issuedOn)}</dd>
-          </>
-        )}
-        <dt>{t("field.recordedAt")}</dt>
-        <dd>{time(r.recordedAt)}</dd>
-        <dt>{t("field.issuer")}</dt>
-        <dd>{r.issuerName ?? "—"}</dd>
-        <dt>{t("field.issuerOnDay")}</dt>
-        <dd>{statusText(t, r.issuerStatusOnDay)}</dd>
+      <h2><GraduationCap size={18} aria-hidden /> {t("facts.title")}</h2>
+      <dl className="vr-dl cols">
+        <Field icon={<Hash size={s} aria-hidden />} label={t("field.code")}><span className="vr-code">{r.code}</span></Field>
+        {r.programme && <Field icon={<GraduationCap size={s} aria-hidden />} label={t("field.programme")}>{r.programme}</Field>}
+        {r.issuedOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.issuedOn")}>{day(r.issuedOn)}</Field>}
+        <Field icon={<Clock size={s} aria-hidden />} label={t("field.recordedAt")}>{time(r.recordedAt)}</Field>
+        <Field icon={<Building2 size={s} aria-hidden />} label={t("field.issuer")}>{r.issuerName ?? "—"}</Field>
+        <Field icon={<ShieldCheck size={s} aria-hidden />} label={t("field.issuerOnDay")}>{statusText(t, r.issuerStatusOnDay)}</Field>
         {todayDiffers && (
-          <>
-            <dt>{t("field.issuerToday")}</dt>
-            <dd>
-              {statusText(t, r.issuerStatusToday)}
-              {r.issuerTodaySince ? ` · ${time(r.issuerTodaySince)}` : ""}
-            </dd>
-          </>
+          <Field icon={<ShieldAlert size={s} aria-hidden />} label={t("field.issuerToday")}>
+            {statusText(t, r.issuerStatusToday)}
+            {r.issuerTodaySince ? ` · ${time(r.issuerTodaySince)}` : ""}
+          </Field>
         )}
       </dl>
     </section>
   );
 }
 
+const STATUS_TONE: Record<string, string> = { active: "#079455", revoked: "#d92d20" };
+
 export function VersionsCard({ r }: { r: VerifyOutcome }) {
   const { t, time } = useI18n();
   if (r.versions.length === 0) return null;
   return (
     <section className="vr-card">
-      <h2>{t("history.title")}</h2>
-      <ol className="vr-versions">
+      <h2><Clock size={18} aria-hidden /> {t("history.title")}</h2>
+      <ol className="vr-timeline">
         {[...r.versions].reverse().map((v) => (
-          <li key={v.n}>
-            <strong>{t("history.v", { n: v.n })}</strong> · {statusText(t, v.status)}
-            {v.reason ? ` · ${v.reason}` : ""}
+          <li key={v.n} style={{ ["--tone" as string]: STATUS_TONE[v.status] ?? "#dc6803" }}>
+            <span className="dot" aria-hidden />
+            <div className="head">
+              <strong>{t("history.v", { n: v.n })}</strong>
+              <span className={`vr-badge ${v.status === "revoked" ? "red" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
+              {v.reason ? <span>{v.reason}</span> : null}
+            </div>
             <div className="meta">
-              {t("history.recorded", { at: time(v.recordedAt) })} ·{" "}
-              <span className={v.chainOk ? "vr-ok" : "vr-bad"}>{v.chainOk ? `✓ ${t("history.chainOk")}` : `✕ ${t("history.chainBad")}`}</span>
+              <span>{t("history.recorded", { at: time(v.recordedAt) })}</span>
+              <span className={v.chainOk ? "vr-ok" : "vr-bad"}>
+                {v.chainOk ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}
+                {v.chainOk ? t("history.chainOk") : t("history.chainBad")}
+              </span>
             </div>
           </li>
         ))}

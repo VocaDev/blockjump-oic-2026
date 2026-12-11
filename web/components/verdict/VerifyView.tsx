@@ -3,6 +3,7 @@
 // Record from the API (or the static index / an evidence file), bytes re-hashed here, chain read here.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
@@ -14,7 +15,7 @@ import type { RecordSource, VerifyResponse } from "@/lib/verify/types";
 import { verifyCertificate } from "@/lib/verify/verify";
 import { AdvancedPanel } from "./Advanced";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
-import { ErrorCard, FactsCard, VerdictCard, VersionsCard } from "./VerdictCard";
+import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import "./verdict.css";
 
 /** NEXT_PUBLIC_API_MOCK=1: no chain is running, so a pretend chain is used and the page says so. */
@@ -68,24 +69,32 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
   return (
     <div>
       {sample && res?.ok && (
-        <div className="vr-banner" role="note">{t("verify.demoSample", { verdict: t(`verdict.${res.result.verdict}`) })}</div>
+        <div className="vr-banner" role="note"><TriangleAlert size={16} aria-hidden /><span>{t("verify.demoSample", { verdict: t(`verdict.${res.result.verdict}`) })}</span></div>
       )}
-      {!sample && res?.ok && res.result.advanced.mockChain && <div className="vr-banner" role="note">{t("verify.mockChain")}</div>}
-      {!sample && res?.ok && res.result.advanced.recordSource === "static" && <div className="vr-banner info">{t("verify.staticSource")}</div>}
-      {bundle && res?.ok && <div className="vr-banner info">{t("verify.bundleSource")}</div>}
+      {!sample && res?.ok && res.result.advanced.mockChain && <div className="vr-banner" role="note"><TriangleAlert size={16} aria-hidden /><span>{t("verify.mockChain")}</span></div>}
+      {!sample && res?.ok && res.result.advanced.recordSource === "static" && <div className="vr-banner info"><Info size={16} aria-hidden /><span>{t("verify.staticSource")}</span></div>}
+      {bundle && res?.ok && <div className="vr-banner info"><Info size={16} aria-hidden /><span>{t("verify.bundleSource")}</span></div>}
 
       {busy && !res && (
-        <section className="vr-card" aria-busy="true">
-          <p style={{ margin: 0, fontWeight: 600 }}>
-            <span className="vr-spin" aria-hidden />
-            {t("verify.checking")}
-          </p>
-          <ul className="vr-steps">
-            <li>{t("verify.step.record")}</li>
-            <li>{t("verify.step.hash")}</li>
-            <li>{t("verify.step.chain")}</li>
-          </ul>
-        </section>
+        <>
+          <section className="vr-card vr-loading" aria-busy="true">
+            <h2>
+              <span className="vr-spin" aria-hidden />
+              {t("verify.checking")}
+            </h2>
+            <ul className="vr-steps">
+              <li><span className="ic"><Database size={15} aria-hidden /></span>{t("verify.step.record")}</li>
+              <li><span className="ic"><Fingerprint size={15} aria-hidden /></span>{t("verify.step.hash")}</li>
+              <li><span className="ic"><Blocks size={15} aria-hidden /></span>{t("verify.step.chain")}</li>
+            </ul>
+          </section>
+          <section className="vr-card" aria-hidden>
+            <div className="vr-skel" style={{ width: "40%", marginBottom: 14 }} />
+            <div className="vr-skel" style={{ width: "85%", marginBottom: 10 }} />
+            <div className="vr-skel" style={{ width: "70%", marginBottom: 10 }} />
+            <div className="vr-skel" style={{ width: "55%" }} />
+          </section>
+        </>
       )}
 
       {res && !res.ok && <ErrorCard e={res} onRetry={() => void go(file)} />}
@@ -93,6 +102,7 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
       {res?.ok && (
         <>
           <VerdictCard r={res.result} />
+          <ProofStrip r={res.result} />
           <FactsCard r={res.result} />
           <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
           <VersionsCard r={res.result} />
@@ -103,7 +113,7 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
       {res && showAnother && (
         <div className="vr-row" style={{ marginTop: 6 }}>
           <Link className="vr-link" href="/v">
-            ← {t("verify.another")}
+            <ArrowLeft size={16} aria-hidden /> {t("verify.another")}
           </Link>
         </div>
       )}

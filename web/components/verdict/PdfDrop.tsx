@@ -1,6 +1,7 @@
 "use client";
 // T5 (Tringa): drop the certificate PDF. It is read and hashed in the browser; it is never uploaded.
 import { useRef, useState, type DragEvent } from "react";
+import { FileCheck2, FileUp, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
 
@@ -43,7 +44,7 @@ export function PdfDrop({
 
   return (
     <section className="vr-card">
-      <h2>{t("pdf.title")}</h2>
+      <h2><FileCheck2 size={18} aria-hidden /> {t("pdf.title")}</h2>
       <div
         className={`vr-drop${over ? " over" : ""}`}
         onDragOver={(e) => {
@@ -54,6 +55,7 @@ export function PdfDrop({
         onDrop={drop}
         data-testid="pdf-drop"
       >
+        <span className="ic" aria-hidden><FileUp size={20} /></span>
         <p>{over ? t("pdf.drop") : t("pdf.intro")}</p>
         <input
           ref={input}
@@ -67,7 +69,7 @@ export function PdfDrop({
           data-testid="pdf-input"
         />
         <button type="button" className="vr-btn ghost" onClick={() => input.current?.click()} disabled={busy}>
-          {t("pdf.button")}
+          <FileUp size={16} aria-hidden /> {t("pdf.button")}
         </button>
         {file && (
           <div className="vr-file">
@@ -86,7 +88,7 @@ export function PdfDrop({
               )
             )}
             <button type="button" className="vr-btn ghost small" onClick={() => onFile(null)} disabled={busy}>
-              {t("pdf.clear")}
+              <X size={14} aria-hidden /> {t("pdf.clear")}
             </button>
           </div>
         )}

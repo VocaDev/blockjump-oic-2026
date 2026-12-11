@@ -3,7 +3,6 @@
   "lang.label": "Sprache",
   "app.tagline": "Zertifikate, die jeder prüfen kann",
   "app.footer": "Ura prüft den Eintrag der ausstellenden Einrichtung im Compellio Registry erneut, in Ihrem Browser. Eine Datei, die Sie hier ablegen, verlässt Ihr Gerät nicht.",
-
   "check.title": "Zertifikat prüfen",
   "check.intro": "Scannen Sie den QR-Code auf dem Zertifikat oder geben Sie den darunter gedruckten Code ein. Kein Konto nötig.",
   "check.codeLabel": "Zertifikatscode",
@@ -18,7 +17,6 @@
   "check.bundleBad": "Diese Datei ist kein Ura-Nachweis.",
   "check.demoTitle": "Demo-Beispiele",
   "check.demoIntro": "Ein Beispiel pro möglichem Ergebnis (erfundene Daten):",
-
   "verify.title": "Zertifikatsprüfung",
   "verify.checking": "Eintrag wird mit der Chain abgeglichen…",
   "verify.step.record": "Eintrag wird gelesen",
@@ -30,7 +28,6 @@
   "verify.mockChain": "Demo-Modus: Die Chain wurde nicht gelesen, dieses Ergebnis beweist also nichts. Starten Sie das vollständige System für eine echte Prüfung.",
   "verify.staticSource": "Gehostete Prüfung: Der Eintrag stammt aus einer veröffentlichten Datei; jedes Byte wird gegen die öffentliche Chain geprüft.",
   "verify.bundleSource": "Geprüft anhand der Nachweisdatei, die Sie bereitgestellt haben.",
-
   "err.chain_unreachable.title": "Chain nicht erreichbar",
   "err.chain_unreachable.body": "Wir konnten den öffentlichen Eintrag nicht lesen und können daher nicht sagen, ob dieses Zertifikat gültig ist. Dies ist KEIN \"gültig\". Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "err.wrong_chain.title": "Falsche Chain",
@@ -38,7 +35,6 @@
   "err.record_unavailable.title": "Der Eintragsdienst hat nicht geantwortet",
   "err.record_unavailable.body": "Der Eintrag zu diesem Code konnte nicht geladen werden. Dies ist kein Ergebnis. Bitte in einer Minute erneut versuchen.",
   "err.details": "Technisches Detail",
-
   "verdict.valid": "Gültig",
   "verdict.changed": "Geändert",
   "verdict.revoked": "Widerrufen",
@@ -50,7 +46,6 @@
   "verdict.revoked.line": "Die Einrichtung hat dieses Zertifikat zurückgezogen. Nicht akzeptieren.",
   "verdict.forged.line": "Dieses Zertifikat nicht akzeptieren.",
   "verdict.not_accredited_on_day.line": "Der Eintrag stimmt, aber die Einrichtung war bei der Eintragung nicht akkreditiert.",
-
   "note.not_registered": "Nicht eingetragen: Zu diesem Code gibt es keinen Eintrag.",
   "note.chain_empty": "Nicht eingetragen: Die Chain enthält keine Version dieses Eintrags.",
   "note.record_mismatch": "Der Eintrag stimmt nicht mit der Chain überein ({what}, Version {n}).",
@@ -71,14 +66,12 @@
   "what.certificate": "Zertifikat",
   "what.issuer": "Einrichtung",
   "reason.none": "keiner angegeben",
-
   "status.accredited": "akkreditiert",
   "status.suspended": "suspendiert",
   "status.withdrawn": "Akkreditierung entzogen",
   "status.active": "aktiv",
   "status.revoked": "widerrufen",
   "status.unknown": "unbekannt",
-
   "field.code": "Code",
   "field.programme": "Programm",
   "field.issuedOn": "Ausgestellt am (laut Angabe)",
@@ -86,7 +79,6 @@
   "field.issuer": "Einrichtung",
   "field.issuerOnDay": "Einrichtung an dem Tag",
   "field.issuerToday": "Einrichtung heute",
-
   "pdf.title": "Auch das Dokument prüfen",
   "pdf.intro": "Legen Sie das Zertifikats-PDF hier ab oder wählen Sie es aus. Der Fingerabdruck wird auf diesem Gerät berechnet; die Datei wird nicht hochgeladen.",
   "pdf.button": "PDF wählen",
@@ -97,13 +89,11 @@
   "pdf.result.no_match": "Die Datei entspricht keiner Version.",
   "pdf.notPdf": "Das ist keine PDF-Datei.",
   "pdf.clear": "Datei entfernen",
-
   "history.title": "Versionen",
   "history.v": "Version {n}",
   "history.recorded": "eingetragen {at}",
   "history.chainOk": "stimmt mit der Chain überein",
   "history.chainBad": "stimmt NICHT mit der Chain überein",
-
   "adv.title": "Erweitert (für Prüfer)",
   "adv.intro": "Was wo geprüft wurde. Jeder Wert unten kann von jedem mit der öffentlichen Chain nachgeprüft werden.",
   "adv.certTar": "Zertifikatseintrag (TAR-ID)",
@@ -131,7 +121,6 @@
   "adv.explorer": "Im Block-Explorer öffnen",
   "adv.bundle": "Nachweis herunterladen (.json)",
   "adv.none": "—",
-
   "emp.title": "Prüfungen für Arbeitgeber",
   "emp.nav.check": "Sammelprüfung",
   "emp.nav.history": "Gespeicherte Prüfungen",
@@ -177,5 +166,34 @@
   "action.correct": "korrigiert",
   "action.status": "Status der Einrichtung geändert",
   "action.bulk_check": "Sammelprüfung",
-  "action.public_verify": "öffentliche Prüfung"
+  "action.public_verify": "öffentliche Prüfung",
+  "check.eyebrow": "Öffentliche Prüfung · ohne Konto",
+  "check.heroTitle": "Ist dieses Zertifikat echt? In Sekunden prüfen.",
+  "check.trust.device": "In Ihrem Browser berechnet",
+  "check.trust.chain": "Mit der öffentlichen Chain abgeglichen",
+  "check.trust.free": "Kostenlos, ohne Anmeldung",
+  "how.title": "So funktioniert die Prüfung",
+  "how.1.t": "Code scannen oder eingeben",
+  "how.1.d": "Der QR-Code auf dem Zertifikat öffnet diese Seite mit seinem Code.",
+  "how.2.t": "Der Fingerabdruck wird neu berechnet",
+  "how.2.d": "Ihr Browser berechnet SHA-256 des Eintrags. Nichts wird ungeprüft übernommen.",
+  "how.3.t": "Abgleich mit der Chain",
+  "how.3.d": "Der Fingerabdruck muss dem entsprechen, den das Compellio Registry auf die Chain geschrieben hat.",
+  "proof.record": "Eintrag gefunden",
+  "proof.record.none": "Kein Eintrag",
+  "proof.record.d": "Versionen vom Aussteller: {n}",
+  "proof.hash": "Fingerabdruck neu berechnet",
+  "proof.hash.d": "SHA-256, auf diesem Gerät",
+  "proof.chain": "Stimmt mit der Chain überein",
+  "proof.chain.bad": "Stimmt nicht mit der Chain überein",
+  "proof.chain.na": "Chain nicht abgeglichen",
+  "proof.chain.d": "Chain {id} · Block {block}",
+  "proof.chain.mock": "Demo-Modus: Chain nicht gelesen",
+  "facts.title": "Zertifikatsdaten",
+  "adv.copy": "Kopieren",
+  "adv.copied": "Kopiert",
+  "emp.stat.rows": "Zeilen",
+  "emp.stat.ok": "Gültig, Name stimmt",
+  "emp.stat.problems": "Prüfen",
+  "emp.result.title": "Ergebnis"
 }

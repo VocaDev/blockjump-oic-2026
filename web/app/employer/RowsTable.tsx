@@ -1,6 +1,7 @@
 "use client";
 // T6 (Tringa): per-row bulk results (also used for a saved check).
 import Link from "next/link";
+import { Check, ExternalLink, X } from "lucide-react";
 import type { BulkRow } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { TONE } from "@/components/verdict/labels";
@@ -42,13 +43,13 @@ export function RowsTable({ rows }: { rows: BulkRow[] }) {
                 {r.nameMatch === null ? (
                   t("emp.name.unknown")
                 ) : (
-                  <span className={r.nameMatch ? "vr-ok" : "vr-bad"}>{r.nameMatch ? `✓ ${t("emp.name.match")}` : `✕ ${t("emp.name.nomatch")}`}</span>
+                  <span className={r.nameMatch ? "vr-ok" : "vr-bad"}>{r.nameMatch ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}{r.nameMatch ? t("emp.name.match") : t("emp.name.nomatch")}</span>
                 )}
               </td>
               <td data-label={t("emp.col.reasons")}>{r.reasons.join("; ") || "—"}</td>
               <td data-label="">
                 {/^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(r.code) && (
-                  <Link className="vr-link" href={`/v/${r.code}`} target="_blank" rel="noopener">{t("emp.open")} ↗</Link>
+                  <Link className="vr-link" href={`/v/${r.code}`} target="_blank" rel="noopener">{t("emp.open")} <ExternalLink size={13} aria-hidden /></Link>
                 )}
               </td>
             </tr>

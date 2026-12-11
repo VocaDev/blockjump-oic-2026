@@ -3,7 +3,6 @@
   "lang.label": "Gjuha",
   "app.tagline": "Certifikata që kushdo i verifikon",
   "app.footer": "Ura e rikontrollon regjistrin e institucionit në Compellio Registry, në shfletuesin tuaj. Skedari që lëshoni këtu nuk largohet nga pajisja juaj.",
-
   "check.title": "Verifiko një certifikatë",
   "check.intro": "Skanoni kodin QR në certifikatë, ose shkruani kodin e shtypur poshtë tij. Nuk nevojitet llogari.",
   "check.codeLabel": "Kodi i certifikatës",
@@ -18,7 +17,6 @@
   "check.bundleBad": "Ky skedar nuk është dëshmi e Ura-s.",
   "check.demoTitle": "Shembuj demo",
   "check.demoIntro": "Një shembull për secilin rezultat të mundshëm (të dhëna të sajuara):",
-
   "verify.title": "Verifikimi i certifikatës",
   "verify.checking": "Duke e krahasuar regjistrin me zinxhirin…",
   "verify.step.record": "Duke lexuar regjistrin",
@@ -30,7 +28,6 @@
   "verify.mockChain": "Modaliteti demo: zinxhiri nuk u lexua, prandaj ky rezultat nuk dëshmon asgjë. Nisni sistemin e plotë për verifikim të vërtetë.",
   "verify.staticSource": "Verifikim i hostuar: regjistri vjen nga një skedar i publikuar; çdo bajt rikontrollohet kundrejt zinxhirit publik.",
   "verify.bundleSource": "U verifikua nga skedari i dëshmisë që dhatë.",
-
   "err.chain_unreachable.title": "Zinxhiri nuk arrihet",
   "err.chain_unreachable.body": "Nuk mundëm ta lexojmë regjistrin publik, prandaj nuk mund të themi nëse kjo certifikatë është e vlefshme. Ky NUK është rezultat \"e vlefshme\". Kontrolloni lidhjen dhe provoni përsëri.",
   "err.wrong_chain.title": "Zinxhir i gabuar",
@@ -38,7 +35,6 @@
   "err.record_unavailable.title": "Shërbimi i regjistrit nuk u përgjigj",
   "err.record_unavailable.body": "Nuk mundëm ta ngarkojmë regjistrin për këtë kod. Ky nuk është rezultat. Provoni përsëri pas një minute.",
   "err.details": "Detaje teknike",
-
   "verdict.valid": "E vlefshme",
   "verdict.changed": "E ndryshuar",
   "verdict.revoked": "E revokuar",
@@ -50,7 +46,6 @@
   "verdict.revoked.line": "Institucioni e ka tërhequr këtë certifikatë. Mos e pranoni.",
   "verdict.forged.line": "Mos e pranoni këtë certifikatë.",
   "verdict.not_accredited_on_day.line": "Regjistri përputhet, por institucioni nuk ishte i akredituar kur u regjistrua.",
-
   "note.not_registered": "E paregjistruar: nuk ka regjistër për këtë kod.",
   "note.chain_empty": "E paregjistruar: zinxhiri nuk ka asnjë version të këtij regjistri.",
   "note.record_mismatch": "Regjistri nuk përputhet me zinxhirin ({what}, versioni {n}).",
@@ -71,14 +66,12 @@
   "what.certificate": "certifikata",
   "what.issuer": "institucioni",
   "reason.none": "pa arsye të dhënë",
-
   "status.accredited": "i akredituar",
   "status.suspended": "i pezulluar",
   "status.withdrawn": "me akreditim të tërhequr",
   "status.active": "aktive",
   "status.revoked": "e revokuar",
   "status.unknown": "e panjohur",
-
   "field.code": "Kodi",
   "field.programme": "Programi",
   "field.issuedOn": "Lëshuar më (siç deklarohet)",
@@ -86,7 +79,6 @@
   "field.issuer": "Institucioni",
   "field.issuerOnDay": "Institucioni atë ditë",
   "field.issuerToday": "Institucioni sot",
-
   "pdf.title": "Kontrolloni edhe letrën",
   "pdf.intro": "Lëshoni PDF-në e certifikatës këtu, ose zgjidheni. Gjurma llogaritet në këtë pajisje; skedari nuk ngarkohet.",
   "pdf.button": "Zgjidh PDF-në",
@@ -97,13 +89,11 @@
   "pdf.result.no_match": "Skedari nuk përputhet me asnjë version.",
   "pdf.notPdf": "Ky nuk është skedar PDF.",
   "pdf.clear": "Hiq skedarin",
-
   "history.title": "Versionet",
   "history.v": "Versioni {n}",
   "history.recorded": "regjistruar {at}",
   "history.chainOk": "përputhet me zinxhirin",
   "history.chainBad": "NUK përputhet me zinxhirin",
-
   "adv.title": "Të avancuara (për auditorët)",
   "adv.intro": "Çfarë u kontrollua dhe ku. Çdo vlerë më poshtë mund ta rikontrollojë kushdo me zinxhirin publik.",
   "adv.certTar": "Regjistri i certifikatës (TAR id)",
@@ -131,7 +121,6 @@
   "adv.explorer": "Hape në eksploruesin e blloqeve",
   "adv.bundle": "Shkarko dëshminë (.json)",
   "adv.none": "—",
-
   "emp.title": "Verifikime për punëdhënësin",
   "emp.nav.check": "Verifikim në grup",
   "emp.nav.history": "Verifikimet e ruajtura",
@@ -177,5 +166,34 @@
   "action.correct": "korrigjoi",
   "action.status": "ndryshoi statusin e institucionit",
   "action.bulk_check": "verifikim në grup",
-  "action.public_verify": "verifikim publik"
+  "action.public_verify": "verifikim publik",
+  "check.eyebrow": "Kontroll publik · pa llogari",
+  "check.heroTitle": "A është e vërtetë kjo certifikatë? Kontrolloni për pak sekonda.",
+  "check.trust.device": "Llogaritet në shfletuesin tuaj",
+  "check.trust.chain": "Krahasohet me zinxhirin publik",
+  "check.trust.free": "Falas, pa hyrje",
+  "how.title": "Si funksionon kontrolli",
+  "how.1.t": "Skanoni ose shkruani kodin",
+  "how.1.d": "QR-ja në certifikatë e hap këtë faqe me kodin e saj.",
+  "how.2.t": "Rillogaritet gjurma",
+  "how.2.d": "Shfletuesi juaj e llogarit SHA-256 të regjistrit të institucionit. Asgjë nuk merret me besim.",
+  "how.3.t": "Krahasohet me zinxhirin",
+  "how.3.d": "Gjurma duhet të jetë e njëjtë me atë që Compellio Registry e ka shkruar në zinxhir.",
+  "proof.record": "Regjistri u gjet",
+  "proof.record.none": "Nuk ka regjistër",
+  "proof.record.d": "Versione nga institucioni: {n}",
+  "proof.hash": "Gjurma u rillogarit",
+  "proof.hash.d": "SHA-256, në këtë pajisje",
+  "proof.chain": "Përputhet me zinxhirin",
+  "proof.chain.bad": "Nuk përputhet me zinxhirin",
+  "proof.chain.na": "Zinxhiri nuk u krahasua",
+  "proof.chain.d": "zinxhiri {id} · blloku {block}",
+  "proof.chain.mock": "modalitet demo: zinxhiri s'u lexua",
+  "facts.title": "Të dhënat e certifikatës",
+  "adv.copy": "Kopjo",
+  "adv.copied": "U kopjua",
+  "emp.stat.rows": "Rreshta",
+  "emp.stat.ok": "Të vlefshme, emri përputhet",
+  "emp.stat.problems": "Duan vëmendje",
+  "emp.result.title": "Rezultati"
 }

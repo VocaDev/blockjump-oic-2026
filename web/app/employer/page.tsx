@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { BulkCheckResult } from "@/lib/api/types";
+import { Download, FileSpreadsheet, Play, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
 import { dataRows, download, EXAMPLE_CSV, requestCsv, toCsv } from "./csv";
@@ -59,8 +60,8 @@ export default function BulkCheckPage() {
               }
             }}
           />
-          <button className="vr-btn ghost" type="button" onClick={() => file.current?.click()}>{t("emp.check.file")}</button>
-          <button className="vr-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}>{t("emp.check.example")}</button>
+          <button className="vr-btn ghost" type="button" onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
+          <button className="vr-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>
         </div>
         <label htmlFor="csv" className="vr-hint" style={{ display: "block", marginBottom: 4 }}>{t("emp.check.paste")}</label>
         <textarea
@@ -74,19 +75,24 @@ export default function BulkCheckPage() {
         {err && <p className="vr-err" role="alert">{err}</p>}
         <div className="vr-row" style={{ marginTop: 10 }}>
           <button className="vr-btn" onClick={run} disabled={busy || rows.length === 0}>
-            {busy ? <><span className="vr-spin" aria-hidden />{t("emp.check.running")}</> : t("emp.check.run", { n: rows.length })}
+            {busy ? <><span className="vr-spin" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {t("emp.check.run", { n: rows.length })}</>}
           </button>
         </div>
       </section>
 
       {res && s && (
         <section className="vr-card" aria-live="polite">
+          <div className="vr-stats">
+            <div className="vr-stat"><div className="n">{s.n}</div><div className="l">{t("emp.stat.rows")}</div></div>
+            <div className="vr-stat green"><div className="n">{s.valid}</div><div className="l">{t("emp.stat.ok")}</div></div>
+            <div className={`vr-stat ${s.problems ? "red" : ""}`}><div className="n">{s.problems}</div><div className="l">{t("emp.stat.problems")}</div></div>
+          </div>
           <div className="vr-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
             <div>
               <strong>{t("emp.check.summary", s)}</strong>
               <div className="vr-hint" style={{ margin: 0 }}>{t("emp.check.saved", { id: res.checkId })}</div>
             </div>
-            <button className="vr-btn ghost small" onClick={() => download(`${res.checkId}.csv`, toCsv(res.rows))}>{t("emp.check.export")}</button>
+            <button className="vr-btn ghost small" onClick={() => download(`${res.checkId}.csv`, toCsv(res.rows))}><Download size={14} aria-hidden /> {t("emp.check.export")}</button>
           </div>
           <RowsTable rows={res.rows} />
         </section>

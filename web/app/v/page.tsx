@@ -2,6 +2,7 @@
 // T3 (Tringa): /v: type a code (any case, any spacing), or drop an evidence bundle.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ArrowLeft, Blocks, FileJson, Fingerprint, Lock, QrCode, ScanLine, Search, ShieldCheck, Sparkles, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
@@ -53,7 +54,7 @@ export default function CheckPage() {
     return (
       <>
         <button className="vr-btn ghost small" style={{ marginBottom: 12 }} onClick={() => setBundle(null)}>
-          ← {t("verify.another")}
+          <ArrowLeft size={15} aria-hidden /> {t("verify.another")}
         </button>
         <VerifyView code={bundle.code} bundle={bundle} showAnother={false} />
       </>
@@ -61,19 +62,17 @@ export default function CheckPage() {
 
   return (
     <>
-      <h1 className="vr-h1">{t("check.title")}</h1>
-      <p className="vr-sub">{t("check.intro")}</p>
-
-      <section className="vr-card">
+      <section className="vr-hero">
+        <span className="vr-eyebrow"><ShieldCheck size={14} aria-hidden /> {t("check.eyebrow")}</span>
+        <h1>{t("check.heroTitle")}</h1>
+        <p className="lead">{t("check.intro")}</p>
         <form onSubmit={submit} noValidate>
-          <label htmlFor="code" style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>
-            {t("check.codeLabel")}
-          </label>
-          <div className="vr-form">
-            <div>
+          <label htmlFor="code" className="vr-sr">{t("check.codeLabel")}</label>
+          <div className="vr-search">
+            <div className="vr-search-field">
+              <QrCode size={22} aria-hidden />
               <input
                 id="code"
-                className="vr-input"
                 value={value}
                 onChange={(e) => {
                   setValue(e.target.value);
@@ -87,35 +86,54 @@ export default function CheckPage() {
                 aria-describedby="code-hint"
                 aria-invalid={!!err}
               />
-              <p id="code-hint" className="vr-hint">
-                {preview ? t("check.willOpen", { code: preview }) : t("check.codeHint")}
-              </p>
-              {err && <p className="vr-err" role="alert">{err}</p>}
             </div>
-            <button className="vr-btn" type="submit">{t("check.button")}</button>
+            <button className="vr-btn big" type="submit">
+              <Search size={18} aria-hidden />
+              {t("check.button")}
+            </button>
           </div>
+          <p id="code-hint" className="vr-hint">
+            {preview ? t("check.willOpen", { code: preview }) : t("check.codeHint")}
+          </p>
+          {err && <p className="vr-err" role="alert">{err}</p>}
         </form>
+        <div className="vr-trust">
+          <span><Fingerprint size={14} aria-hidden /> {t("check.trust.device")}</span>
+          <span><Blocks size={14} aria-hidden /> {t("check.trust.chain")}</span>
+          <span><Lock size={14} aria-hidden /> {t("check.trust.free")}</span>
+        </div>
       </section>
 
-      <section className="vr-card">
-        <h2>{t("check.bundleTitle")}</h2>
-        <p className="vr-hint" style={{ marginTop: 0, marginBottom: 10 }}>{t("check.bundleIntro")}</p>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void takeBundle(e.target.files?.[0])} data-testid="bundle-input" />
-        <button className="vr-btn ghost" type="button" onClick={() => file.current?.click()}>{t("check.bundleButton")}</button>
-        {bundleErr && <p className="vr-err" role="alert">{bundleErr}</p>}
-      </section>
+      <h2 className="vr-sr">{t("how.title")}</h2>
+      <ol className="vr-how">
+        <li><span className="ic"><ScanLine size={18} aria-hidden /></span><b>{t("how.1.t")}</b><p>{t("how.1.d")}</p></li>
+        <li><span className="ic"><Fingerprint size={18} aria-hidden /></span><b>{t("how.2.t")}</b><p>{t("how.2.d")}</p></li>
+        <li><span className="ic"><Blocks size={18} aria-hidden /></span><b>{t("how.3.t")}</b><p>{t("how.3.d")}</p></li>
+      </ol>
 
-      {SHOW_SAMPLES && (
+      <div className={SHOW_SAMPLES ? "vr-grid2" : ""}>
         <section className="vr-card">
-          <h2>{t("check.demoTitle")}</h2>
-          <p className="vr-hint" style={{ marginTop: 0 }}>{t("check.demoIntro")}</p>
-          <div className="vr-demo">
-            {MOCK_CODES.map((c) => (
-              <Link key={c} className="vr-btn ghost small" href={`/v/${c}`}>{c}</Link>
-            ))}
-          </div>
+          <h2><FileJson size={18} aria-hidden /> {t("check.bundleTitle")}</h2>
+          <p className="vr-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t("check.bundleIntro")}</p>
+          <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void takeBundle(e.target.files?.[0])} data-testid="bundle-input" />
+          <button className="vr-btn ghost" type="button" onClick={() => file.current?.click()}>
+            <Upload size={16} aria-hidden /> {t("check.bundleButton")}
+          </button>
+          {bundleErr && <p className="vr-err" role="alert">{bundleErr}</p>}
         </section>
-      )}
+
+        {SHOW_SAMPLES && (
+          <section className="vr-card">
+            <h2><Sparkles size={18} aria-hidden /> {t("check.demoTitle")}</h2>
+            <p className="vr-hint" style={{ marginTop: 0 }}>{t("check.demoIntro")}</p>
+            <div className="vr-demo">
+              {MOCK_CODES.map((c) => (
+                <Link key={c} className="vr-btn ghost small" href={`/v/${c}`}>{c}</Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </>
   );
 }

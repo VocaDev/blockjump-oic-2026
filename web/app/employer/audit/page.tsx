@@ -1,4 +1,5 @@
 "use client";
+import { Inbox } from "lucide-react";
 // T6 (Tringa): the organisation's activity log (GET /api/audit), newest first.
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
@@ -22,7 +23,9 @@ export default function AuditPage() {
       <p className="vr-sub">{t("emp.audit.intro")}</p>
       {err && <p className="vr-err" role="alert">{err}</p>}
       {!list && !err && <p className="vr-hint"><span className="vr-spin" aria-hidden />{t("emp.loading")}</p>}
-      {list && list.length === 0 && <section className="vr-card vr-hint">{t("emp.audit.empty")}</section>}
+      {list && list.length === 0 && (
+        <section className="vr-card vr-empty"><span className="ic"><Inbox size={22} aria-hidden /></span>{t("emp.audit.empty")}</section>
+      )}
       {list && list.length > 0 && (
         <section className="vr-card">
           <div className="vr-table-wrap">
