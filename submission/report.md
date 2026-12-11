@@ -13,7 +13,7 @@
 | Field | Value |
 |---|---|
 | Challenge | 1 Certifications |
-| Team or applicant | _TBD (#41)_ |
+| Team or applicant | BlockChainers _(name on the UMIB BlockJump sign-up sheet; confirm before export)_ |
 | Members and roles | Gentian Voca (team admin, review), Flutura Hyseni (issuer and accreditor UI, certificate PDF, report), Tringa Hyseni (verify page, verdict engine, video), Arianit Xhafa (Registry and chain integration, API, deployment) _(roles from PLAN-MVP §4; confirm before export)_ |
 | Contact email | _one address the organisers can write to (TBD)_ |
 | Code repository | _URL of the `ura` repo; if private, add `oic2026-compellio` as a collaborator before the deadline (Z16 row 14)_ |
