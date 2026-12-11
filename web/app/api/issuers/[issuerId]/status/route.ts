@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { IssuerStatusBody, IssuerSummary } from "@/lib/api/types";
-import { apiError, isDate, isMock, isText, notImplemented, readJson, requireRole } from "@/lib/api/server";
-import { setIssuerStatus, store } from "@/lib/api/mock/store";
+import { apiError, isDate, isMock, isText, readJson, requireRole } from "@/lib/api/server";
+import { setIssuerStatus as mockSetStatus, store } from "@/lib/api/mock/store";
+import { guarded } from "@/lib/certs/deps";
+import { setIssuerStatus } from "@/lib/certs/service";
 
 const STATUSES = ["accredited", "suspended", "withdrawn"];
 
@@ -9,12 +11,12 @@ const STATUSES = ["accredited", "suspended", "withdrawn"];
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ issuerId: string }> }) {
   const user = await requireRole(req, ["accreditor"]);
   if (user instanceof NextResponse) return user;
-  if (!isMock()) return notImplemented(); // A7
   const { issuerId } = await params;
+  const b = await readJson<IssuerStatusBody & { reason?: string }>(req);
+  if (!b || !STATUSES.includes(b.status) || !isDate(b.effectiveFrom) || !isText(b.accreditationRef, 60) || (b.reason !== undefined && !isText(b.reason, 200)))
+    return apiError(400, "bad_request", "status, effectiveFrom (YYYY-MM-DD) and accreditationRef are required");
+  if (!isMock()) return guarded(async (d) => NextResponse.json<IssuerSummary>(await setIssuerStatus(d, user, issuerId, b)));
   const issuer = store().issuers.find((i) => i.issuerId === issuerId);
   if (!issuer) return apiError(404, "not_found", `No issuer ${issuerId}`);
-  const b = await readJson<IssuerStatusBody>(req);
-  if (!b || !STATUSES.includes(b.status) || !isDate(b.effectiveFrom) || !isText(b.accreditationRef, 60))
-    return apiError(400, "bad_request", "status, effectiveFrom (YYYY-MM-DD) and accreditationRef are required");
-  return NextResponse.json<IssuerSummary>(setIssuerStatus(user, issuer, b));
+  return NextResponse.json<IssuerSummary>(mockSetStatus(user, issuer, b));
 }
