@@ -44,6 +44,15 @@ DEMO_MODE=1 node scripts/check-auth.mjs    # 23 checks over HTTP: login, 401/403
 
 Demo accounts (password `demo1234`, synthetic): `accreditor@demo.ura`, `admin@college-a.demo`, `staff@college-a.demo`, `admin@college-b.demo`, `staff@college-b.demo`, `hr@employer.demo`. `POST /api/auth/demo` exists only with `DEMO_MODE=1`: never set it on a public deployment.
 
+## Certificates, issuers, public record (A7)
+
+Real mode (`NEXT_PUBLIC_API_MOCK` not `1`): `web/lib/certs/service.ts` writes the Registry first (with the chain read-back), our Postgres after. A failed read-back is a 502 and leaves no certificate row. Needs `CERT_PROFILE_TAR` and `ISSUER_PROFILE_TAR` (A5's seed prints them) and an ISSUER TAR in `orgs.issuer_tar_id` per issuer (the seed sets it; `npm run test:int` creates them for tests).
+
+```bash
+cd web && npm run test:int                                   # 8 A7 tests against the real stack
+node scripts/check-certs.mjs                                 # 25 HTTP checks (see the header of that file for the dev-server env)
+```
+
 ## Mock mode
 
 With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.

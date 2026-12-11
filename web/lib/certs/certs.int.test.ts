@@ -1,0 +1,167 @@
+// A7 integration test: certificates, issuers and the public record against the REAL stack
+// (docker compose up -d: chain, registry, db). Run: npm run test:int
+import { createHash } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Pool } from "pg";
+import type { Me } from "@/lib/api/types";
+import { DEMO_USERS, seedDemoUsers } from "@/lib/auth/demo-users";
+import { createChainClient, getChecksum, parseTarId, totalVersions } from "@/lib/chain/client";
+import { PgTarIndex } from "@/lib/db/tar-index";
+import { createRegistry } from "@/lib/registry/client";
+import { RegistryError } from "@/lib/registry/errors";
+import { certPdf, HttpError, issueCert, listCerts, listIssuers, publicRecord, setIssuerStatus, updateCert, type Deps } from "./service";
+import { buildIssuerTar } from "./tar";
+
+const REGISTRY_URL = process.env.REGISTRY_URL ?? "http://localhost:6060";
+const RPC_URL = process.env.RPC_URL ?? "http://localhost:8545";
+const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://ura:ura@localhost:5432/ura";
+const pool = new Pool({ connectionString: DATABASE_URL });
+
+async function reachable(url: string, init?: RequestInit) {
+  try { await fetch(url, { ...init, signal: AbortSignal.timeout(2000) }); return true; } catch { return false; }
+}
+const up =
+  (await reachable(`${REGISTRY_URL}/swagger/index.html`)) &&
+  (await reachable(RPC_URL, { method: "POST", headers: { "content-type": "application/json" }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' })) &&
+  (await pool.query("SELECT 1 FROM certificates LIMIT 1").then(() => true, () => false));
+if (process.env.REQUIRE_STACK === "1" && !up) throw new Error("REQUIRE_STACK=1 but the stack is not up: `docker compose up -d`");
+afterAll(() => pool.end());
+
+const me = (id: string): Me => {
+  const u = DEMO_USERS.find((x) => x.id === id)!;
+  return { id: u.id, email: u.email, role: u.role, orgId: u.orgId, orgName: id.includes("-a-") ? "Demo College A" : "Demo College B" };
+};
+const adminA = me("u-a-admin");
+const staffA = me("u-a-staff");
+const adminB = me("u-b-admin");
+const accreditor = me("u-acc");
+
+const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("hex");
+
+(up ? describe : describe.skip)("A7 certs, issuers and public record (real stack)", () => {
+  let d: Deps;
+  const chain = createChainClient(RPC_URL);
+
+  beforeAll(async () => {
+    await seedDemoUsers(pool);
+    const registry = createRegistry({ registryUrl: REGISTRY_URL, rpcUrl: RPC_URL, index: new PgTarIndex(pool) });
+    const issuerProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-issuer-profile", note: "a7 test" })).tarId;
+    const certProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-certificate-profile", note: "a7 test" })).tarId;
+    d = { pool, registry, certProfileTar: certProfile, issuerProfileTar: issuerProfile, verifyBase: "http://localhost:3000", rpcUrl: RPC_URL };
+    for (const [orgId, issuerId, name] of [["org-a", "ISS-A", "Demo College A"], ["org-b", "ISS-B", "Demo College B"]] as const) {
+      // A fresh ISSUER TAR per run: version numbers start at 1 and an earlier broken run cannot poison this one.
+      const w = await registry.post(buildIssuerTar({
+        profileTar: issuerProfile, issuerId, name, accreditationRef: "DEMO-ACC-2024-17", status: "accredited", effectiveFrom: "2024-09-01", issuedAt: "2026-12-12T00:00:00Z",
+      }));
+      await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [orgId, w.tarId]);
+    }
+  }, 120_000);
+
+  const body = { holderName: "Arben Krasniqë", holderDob: "1999-04-17", programme: "Nursing Assistant (Level 4)", grade: "9.1", issuedOn: "2026-12-12" };
+  let code = "";
+  let tarId = "";
+
+  it("issues a certificate: chain confirms, TAR has no personal data, PDF hash matches", async () => {
+    const c = await issueCert(d, adminA, body);
+    code = c.code; tarId = c.tarId;
+    expect(c).toMatchObject({ version: 1, status: "active", readBack: true, holderName: body.holderName, programme: body.programme });
+    expect(c.code).toMatch(/^URA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    expect(c.verifyUrl).toBe(`http://localhost:3000/v/${c.code}`);
+    expect(c.warning).toBeUndefined();
+
+    const { contract } = parseTarId(tarId);
+    expect(await totalVersions(chain, contract)).toBe(1);
+    const rec = await publicRecord(d, code, { audit: false });
+    const v1 = rec.cert.versions[0];
+    expect(await getChecksum(chain, contract, 0)).toBe(`0x${sha(v1.raw)}`);
+    for (const secret of ["Krasniq", "1999", "9.1", "Arben"]) expect(v1.raw).not.toContain(secret);
+    expect(v1.raw).toContain('"holderHash":"sha256:');
+    const tar = JSON.parse(v1.raw);
+    const pdf = await certPdf(d, adminA, code);
+    expect(sha(pdf)).toBe(tar.pdfSha256);
+    expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+  }, 90_000);
+
+  it("lists only the caller's organisation; another org cannot touch it", async () => {
+    expect((await listCerts(d, staffA)).map((x) => x.code)).toContain(code);
+    expect((await listCerts(d, adminB)).map((x) => x.code)).not.toContain(code);
+    await expect(updateCert(d, adminB, code, { action: "revoke", reason: "x" })).rejects.toMatchObject({ status: 404 });
+    await expect(certPdf(d, adminB, code)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("correct: new PDF hash in v2, status stays active, v1 stays readable", async () => {
+    const v1raw = (await publicRecord(d, code, { audit: false })).cert.versions[0].raw;
+    const before = JSON.parse(v1raw);
+    const c = await updateCert(d, staffA, code, { action: "correct", reason: "grade corrected", grade: "9.4" });
+    expect(c).toMatchObject({ version: 2, status: "active" });
+    const rec = await publicRecord(d, code, { audit: false });
+    expect(rec.cert.versions.map((v) => v.n)).toEqual([1, 2]);
+    const v2 = JSON.parse(rec.cert.versions[1].raw);
+    expect(v2).toMatchObject({ status: "active", supersedes: 1, reason: "grade corrected" });
+    expect(v2.pdfSha256).not.toBe(before.pdfSha256);
+    expect(sha(await certPdf(d, adminA, code))).toBe(v2.pdfSha256);
+    expect(rec.cert.versions[0].raw).toBe(v1raw); // v1 bytes never change
+    const { contract } = parseTarId(tarId);
+    expect(await totalVersions(chain, contract)).toBe(2);
+    expect(await getChecksum(chain, contract, 1)).toBe(`0x${sha(rec.cert.versions[1].raw)}`);
+  }, 90_000);
+
+  it("revoke: v3 on chain, again = 409", async () => {
+    const c = await updateCert(d, adminA, code, { action: "revoke", reason: "issued in error" });
+    expect(c).toMatchObject({ version: 3, status: "revoked" });
+    const rec = await publicRecord(d, code, { audit: false });
+    expect(JSON.parse(rec.cert.versions[2].raw)).toMatchObject({ status: "revoked", supersedes: 2, reason: "issued in error" });
+    await expect(updateCert(d, adminA, code, { action: "revoke", reason: "again" })).rejects.toMatchObject({ status: 409, code: "already_revoked" });
+  }, 90_000);
+
+  it("parallel PUTs on the same certificate do not corrupt versions", async () => {
+    const c = await issueCert(d, adminA, { ...body, holderName: "Parallel Test" });
+    const results = await Promise.allSettled([
+      updateCert(d, adminA, c.code, { action: "correct", reason: "one", grade: "8.0" }),
+      updateCert(d, adminA, c.code, { action: "correct", reason: "two", grade: "8.5" }),
+    ]);
+    expect(results.every((r) => r.status === "fulfilled")).toBe(true);
+    const rec = await publicRecord(d, c.code, { audit: false });
+    expect(rec.cert.versions.map((v) => v.n)).toEqual([1, 2, 3]);
+    expect(JSON.parse(rec.cert.versions[2].raw).supersedes).toBe(2);
+  }, 120_000);
+
+  it("issuer status: accreditor changes ISS-B, version +1, issuing while suspended warns", async () => {
+    const before = (await listIssuers(d)).find((i) => i.issuerId === "ISS-B")!;
+    const s = await setIssuerStatus(d, accreditor, "ISS-B", { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "DEMO-ACC-2024-17", reason: "accreditation lapsed" });
+    expect(s).toMatchObject({ issuerId: "ISS-B", status: "suspended", version: before.version + 1 });
+    expect((await listIssuers(d)).find((i) => i.issuerId === "ISS-B")).toMatchObject({ status: "suspended", version: before.version + 1 });
+    const c = await issueCert(d, adminB, body);
+    expect(c.warning).toMatch(/suspended/);
+    const { contract } = parseTarId(s.tarId);
+    expect(await totalVersions(chain, contract)).toBe(s.version);
+    await setIssuerStatus(d, accreditor, "ISS-B", { status: "accredited", effectiveFrom: "2026-12-13", accreditationRef: "DEMO-ACC-2024-17" });
+    await expect(setIssuerStatus(d, accreditor, "ISS-NOPE", { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "x" })).rejects.toMatchObject({ status: 404 });
+  }, 120_000);
+
+  it("public record: exact bytes, issuer included, audit row only when asked, unknown code = 404", async () => {
+    const n = async () => (await pool.query("SELECT count(*)::int AS n FROM audit_log WHERE action = 'public_verify' AND target = $1", [code])).rows[0].n;
+    const before = await n();
+    const rec = await publicRecord(d, code, { audit: true });
+    expect(await n()).toBe(before + 1);
+    await publicRecord(d, code, { audit: false });
+    expect(await n()).toBe(before + 1);
+    expect(rec).toMatchObject({ code, chainId: 31337, rpcUrl: RPC_URL });
+    expect(rec.issuer.name).toBe("Demo College A");
+    expect(rec.issuer.versions.length).toBeGreaterThanOrEqual(1);
+    for (const [tar, versions] of [[rec.cert.tarId, rec.cert.versions], [rec.issuer.tarId, rec.issuer.versions]] as const)
+      for (const v of versions) {
+        expect(v.blockNumber).toBeGreaterThan(0);
+        expect(await getChecksum(chain, parseTarId(tar).contract, v.n - 1)).toBe(`0x${sha(v.raw)}`);
+      }
+    await expect(publicRecord(d, "URA-ZZZZ-ZZZZ", { audit: true })).rejects.toBeInstanceOf(HttpError);
+  }, 60_000);
+
+  it("a Registry write whose chain read-back fails is a 502 and no certificate row is left", async () => {
+    const dead: Deps = { ...d, registry: createRegistry({ registryUrl: REGISTRY_URL, rpcUrl: "http://127.0.0.1:9", index: new PgTarIndex(pool) }) };
+    const count = async () => (await pool.query("SELECT count(*)::int AS n FROM certificates")).rows[0].n;
+    const before = await count();
+    await expect(issueCert(dead, adminA, { ...body, holderName: "Should Not Exist" })).rejects.toBeInstanceOf(RegistryError);
+    expect(await count()).toBe(before);
+  }, 90_000);
+});
