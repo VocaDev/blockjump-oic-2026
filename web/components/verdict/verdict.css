@@ -1,0 +1,114 @@
+/* Tringa's verify + employer styles (T1, T5, T6). Mobile first; checked at 375 px. Prefix: vr- */
+.vr-shell { min-height: 100vh; display: flex; flex-direction: column; background: #f6f7f9; }
+.vr-top { background: #fff; border-bottom: 1px solid #e3e6ea; }
+.vr-top-inner { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vr-logo { font-weight: 800; font-size: 20px; color: #0b6e4f; text-decoration: none; letter-spacing: .4px; }
+.vr-tag { color: #5b6470; font-size: 13px; }
+.vr-spacer { flex: 1; }
+.vr-main { max-width: 760px; width: 100%; margin: 0 auto; padding: 16px 16px 40px; flex: 1; }
+.vr-foot { max-width: 760px; margin: 0 auto; padding: 0 16px 24px; color: #6b7380; font-size: 12px; text-align: center; }
+
+.vr-lang { display: inline-flex; border: 1px solid #c9ced6; border-radius: 8px; overflow: hidden; }
+.vr-lang button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; border: 0; background: #fff; color: #444; cursor: pointer; min-height: 34px; }
+.vr-lang button + button { border-left: 1px solid #c9ced6; }
+.vr-lang button.on { background: #0b6e4f; color: #fff; }
+
+.vr-h1 { font-size: 22px; margin: 4px 0 6px; }
+.vr-sub { color: #5b6470; margin: 0 0 16px; font-size: 14px; }
+.vr-card { background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.vr-card h2 { font-size: 16px; margin: 0 0 8px; }
+.vr-banner { border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; border: 1px solid #fedf89; background: #fffaeb; color: #93370d; }
+.vr-banner.info { border-color: #b2ddff; background: #eff8ff; color: #175cd3; }
+
+/* the verdict */
+.vr-verdict { border-radius: 14px; padding: 18px 16px; margin-bottom: 14px; border: 2px solid; display: flex; gap: 14px; align-items: flex-start; }
+.vr-verdict .vr-icon { flex: 0 0 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 24px; font-weight: 800; line-height: 1; }
+.vr-verdict h1 { font-size: 24px; margin: 0 0 4px; line-height: 1.2; }
+.vr-verdict p { margin: 0; font-size: 15px; }
+.vr-verdict ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.vr-verdict li { margin: 2px 0; }
+.vr-green { background: #ecfdf3; border-color: #17b26a; color: #054f31; }
+.vr-green .vr-icon { background: #079455; }
+.vr-amber { background: #fffaeb; border-color: #f79009; color: #7a2e0e; }
+.vr-amber .vr-icon { background: #dc6803; }
+.vr-red { background: #fef3f2; border-color: #f04438; color: #7a271a; }
+.vr-red .vr-icon { background: #d92d20; }
+.vr-grey { background: #f2f4f7; border-color: #98a2b3; color: #344054; }
+.vr-grey .vr-icon { background: #667085; }
+
+.vr-dl { display: grid; grid-template-columns: 1fr; gap: 2px 16px; margin: 0; font-size: 14px; }
+.vr-dl dt { color: #5b6470; font-weight: 600; margin-top: 8px; }
+.vr-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (min-width: 560px) {
+  .vr-dl { grid-template-columns: minmax(160px, 34%) 1fr; }
+  .vr-dl dt { margin-top: 0; }
+}
+.vr-checked { font-size: 13px; color: #475467; margin: 0; }
+
+.vr-drop { border: 2px dashed #c9ced6; border-radius: 12px; padding: 16px; text-align: center; background: #fcfcfd; transition: background .15s, border-color .15s; }
+.vr-drop.over { border-color: #0b6e4f; background: #ecfdf3; }
+.vr-drop p { margin: 0 0 10px; font-size: 14px; color: #475467; }
+.vr-file { margin-top: 10px; font-size: 13px; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+
+.vr-btn { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; background: #0b6e4f; color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; }
+.vr-btn:disabled { opacity: .55; cursor: not-allowed; }
+.vr-btn.ghost { background: #fff; color: #222; border-color: #c9ced6; }
+.vr-btn.small { font-size: 13px; padding: 6px 10px; min-height: 32px; }
+.vr-link { color: #0b6e4f; font-weight: 600; text-decoration: none; }
+.vr-link:hover { text-decoration: underline; }
+.vr-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.vr-input { font: inherit; font-size: 18px; padding: 12px; border: 1px solid #c9ced6; border-radius: 8px; width: 100%; letter-spacing: .5px; text-transform: uppercase; }
+.vr-input::placeholder { text-transform: none; letter-spacing: 0; }
+.vr-input:focus { outline: 2px solid #0b6e4f; border-color: transparent; }
+.vr-hint { font-size: 13px; color: #6b7380; margin: 6px 0 0; }
+.vr-err { color: #b42318; font-size: 14px; margin: 8px 0 0; }
+.vr-form { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 560px) { .vr-form { grid-template-columns: 1fr auto; align-items: start; } }
+
+.vr-versions { list-style: none; margin: 0; padding: 0; }
+.vr-versions li { padding: 10px 0; border-bottom: 1px solid #f0f1f3; font-size: 14px; }
+.vr-versions li:last-child { border-bottom: 0; }
+.vr-versions .meta { color: #6b7380; font-size: 13px; }
+.vr-ok { color: #067647; font-weight: 600; }
+.vr-bad { color: #b42318; font-weight: 700; }
+
+.vr-adv summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 4px 0; }
+.vr-adv[open] summary { margin-bottom: 8px; }
+.vr-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
+.vr-table-wrap { overflow-x: auto; margin: 6px 0 12px; }
+.vr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vr-table th { text-align: left; color: #5b6470; font-weight: 600; padding: 6px; border-bottom: 1px solid #e3e6ea; white-space: nowrap; }
+.vr-table td { padding: 8px 6px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+@media (max-width: 559px) {
+  .vr-table.stack, .vr-table.stack tbody { display: block; }
+  .vr-table.stack thead { display: none; }
+  .vr-table.stack tr { display: block; border-bottom: 1px solid #e3e6ea; padding: 6px 0; }
+  .vr-table.stack td { display: flex; justify-content: space-between; gap: 10px; border: 0; padding: 3px 0; text-align: right; min-width: 0; }
+  .vr-table.stack td::before { content: attr(data-label); color: #6b7380; font-weight: 600; text-align: left; flex-shrink: 0; }
+  .vr-table.stack td.vr-mono { text-align: right; }
+}
+
+.vr-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.vr-badge.green { background: #dcfae6; color: #067647; }
+.vr-badge.amber { background: #fef0c7; color: #93370d; }
+.vr-badge.red { background: #fee4e2; color: #b42318; }
+.vr-badge.grey { background: #eef0f3; color: #4a5260; }
+
+.vr-steps { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; color: #475467; }
+.vr-steps li::before { content: "• "; color: #0b6e4f; }
+.vr-spin { width: 18px; height: 18px; border: 3px solid #d0d5dd; border-top-color: #0b6e4f; border-radius: 50%; display: inline-block; animation: vr-spin .8s linear infinite; vertical-align: -4px; margin-right: 8px; }
+@keyframes vr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vr-spin { animation: none; } }
+
+.vr-demo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* employer */
+.vr-textarea { font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; width: 100%; min-height: 130px; padding: 10px; border: 1px solid #c9ced6; border-radius: 8px; resize: vertical; }
+.vr-textarea:focus { outline: 2px solid #0b6e4f; border-color: transparent; }
+.vr-nav { background: #fff; border-bottom: 1px solid #e3e6ea; overflow-x: auto; }
+.vr-nav-inner { max-width: 1040px; margin: 0 auto; display: flex; gap: 4px; padding: 0 8px; }
+.vr-nav a { padding: 12px 10px; color: #444; text-decoration: none; font-size: 14px; white-space: nowrap; border-bottom: 3px solid transparent; }
+.vr-nav a.on { color: #0b6e4f; border-bottom-color: #0b6e4f; font-weight: 600; }
+.vr-wide .vr-top-inner, .vr-wide .vr-main { max-width: 1040px; }
+.vr-who { font-size: 12px; color: #5b6470; overflow-wrap: anywhere; }

@@ -1,0 +1,32 @@
+# Ura: 2-minute demo video script (T4, Tringa)
+
+**Length:** 1:55 target, 2:00 hard limit. **Filmed on:** Shadownet (chain 127823), not the local chain (local block times prove nothing).
+**Screens:** laptop (issuer, accreditor, employer) + a phone on mobile data (the QR scan). Record the screen at 1920×1080; phone via screen mirroring.
+**Voice:** English, calm, one sentence per action. Albanian subtitles optional.
+**Never say or show in a headline:** "token", "mint", "blockchain verified". Chain details only in the Advanced panel.
+**Must be said on camera (plan T8):** "The demo regulator is us; one wallet signs all writes."
+Follows the demo story in `docs/PLAN-MVP.md` §1, step by step. If A8/T6 are cut, drop beat 6 and give its 15 s to beat 4.
+
+| # | Time | Story step | What is on screen | What is said |
+|---|---|---|---|---|
+| 0 | 0:00–0:08 | Hook | Title card: "Ura: certificates anyone can check with one scan". Then a printed certificate. | "A course certificate in Kosovo is a PDF and a stamp. An employer abroad cannot check it. Ura fixes that." |
+| 1 | 0:08–0:30 | **Issue** | `/login` → demo button "Staf i kolegjit" (Demo College A) → `/issuer/issue`: holder **Arta K.**, programme *Nursing Assistant (Level 4)*, grade, date → **Issue**. Result: code `URA-…`, QR, "read back from the chain ✓". Download the PDF. | "Staff at Demo College A issue a certificate to Arta. Ura writes it to the Compellio Registry as a record and reads it back from the chain before it says 'issued'. The PDF carries a QR code." |
+| 2 | 0:30–0:40 | **QR** | Phone camera scans the QR on the printed PDF → `/v/URA-…` opens. No login. | "An employer scans the QR with any phone. No app, no account." |
+| 3 | 0:40–0:55 | **Valid** | Green card "Valid: Demo College A was accredited on the day this was recorded". Tap **Advanced**: TAR id, v1, SHA-256 = checksum on chain ✓, block time, explorer link → opens the Shadownet explorer for 2 s. | "Green. The browser itself re-computed the fingerprint and compared it with the chain. Here is the record, the version, and the block time on the public Shadownet chain." |
+| 4 | 0:55–1:20 | **Verdict changes** | (a) Open the PDF in an editor, change the grade, save, drop it on the verify page → red **Not valid**: "The file does not match the record." (b) Issuer opens another certificate → **Revoke**, reason "issued in error" → verify it: red **Revoked** with reason and time; Versions shows v1 still readable. (c) A corrected certificate: amber **Changed**. | "A forger edits the grade: red, the file does not match. The college revokes another certificate: red, with the reason and the time, and the first version stays readable. A corrected one shows amber." |
+| 5 | 1:20–1:40 | **Valid on the day** | `/accreditor` → suspend **Demo College B**. Verify **B1** (recorded before): green + "Issuer today: suspended since …". Verify **B2** (recorded after): red **Issuer not accredited on the day**, Advanced shows the hash still matches. | "The accreditor suspends Demo College B. A certificate recorded before stays valid and says the college is suspended today. One recorded after is red, even though its fingerprint matches. The demo regulator is us; one wallet signs all writes." |
+| 6 | 1:40–1:52 | **Bulk** | `/login` → "Punëdhënësi" → `/employer`: upload a 5-row CSV → per-row results + name match → **Export CSV** → "Saved checks" → "Activity log" shows the check. | "An employer checks a whole list at once: verdict and name match per row, saved, and logged." |
+| 7 | 1:52–1:58 | Close | Language switch SQ → EN → DE on the verify page, then the end card: repo URL, hosted verify URL (if T7 is done), team names. | "In Albanian, English and German. Ura: one scan, in Kosovo and abroad." |
+
+**If the hosted URL (T7) is not done:** in beat 2 scan a QR that points to the laptop's LAN address, and in beat 7 drop the words "and abroad". Say nothing about hosting.
+
+## Shot list / prep (night before)
+- [ ] Shadownet seed done (A9); note the codes of B1, B2, the revoked and the corrected certificate from the seed log.
+- [ ] One certificate PDF printed for the QR shot; one copy edited (grade changed) on the desktop for beat 4a.
+- [ ] 5-row CSV on the desktop: `code,holder_name` with one valid, one revoked, one changed, one wrong name, one unknown code.
+- [ ] Browser zoom 125 %, notifications off, demo accounts only, no real names anywhere.
+- [ ] Phone on mobile data (not Wi-Fi) for beat 2.
+- [ ] Rehearse once with a stopwatch; cut words before cutting beats.
+
+## Upload
+- `submission/video.mp4` (H.264, ≤ 2:00) + unlisted upload; check the link plays logged out (Z16 row 15).

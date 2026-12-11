@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { dataRows, parseCsv, toCsv } from "./csv";
+
+describe("employer CSV (T6)", () => {
+  it("parses header, quotes, CRLF, BOM and blank lines", () => {
+    const text = '﻿code,holder_name\r\nURA-7K2M-9QXD,"Këllezi, Arta"\r\n\r\nura 3f8p 2lwa,"Besnik ""B"" D."\n';
+    expect(parseCsv(text)).toEqual([["code", "holder_name"], ["URA-7K2M-9QXD", "Këllezi, Arta"], ["ura 3f8p 2lwa", 'Besnik "B" D.']]);
+    expect(dataRows(text)).toEqual([
+      { code: "URA-7K2M-9QXD", holderName: "Këllezi, Arta" },
+      { code: "ura 3f8p 2lwa", holderName: 'Besnik "B" D.' },
+    ]);
+  });
+  it("works without a header and with ; as separator", () => {
+    expect(dataRows("URA-AAAA-BBBB;Arta")).toEqual([{ code: "URA-AAAA-BBBB", holderName: "Arta" }]);
+  });
+  it("exports a quoted CSV with a BOM and no formula injection", () => {
+    const csv = toCsv([
+      { row: 1, code: "URA-7K2M-9QXD", holderName: "Këllezi, Arta", verdict: "valid", nameMatch: true, reasons: [] },
+      { row: 2, code: "X", holderName: "=HYPERLINK(1)", verdict: "error", nameMatch: null, reasons: ["missing code", 'bad "x"'] },
+    ]);
+    expect(csv.startsWith("﻿row,code,holder_name,verdict,name_match,reasons\r\n")).toBe(true);
+    expect(csv).toContain('1,URA-7K2M-9QXD,"Këllezi, Arta",valid,yes,\r\n');
+    expect(csv).toContain(`2,X,"'=HYPERLINK(1)",error,,"missing code; bad ""x"""`);
+  });
+});
