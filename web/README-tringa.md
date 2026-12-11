@@ -8,7 +8,7 @@
 | T3 i18n sq/en/de + code input | ✅ done, 5 + 4 tests | `web/lib/i18n/{sq,en,de}.json`, `web/app/v/page.tsx`, `web/lib/verify/code.ts` |
 | T4 Video script skeleton | ✅ done | `submission/video-script.md` |
 | T5 Verify page on the engine + PDF drop | ✅ code done; real-chain run waits for the stack | `web/components/verdict/VerifyView.tsx`, `PdfDrop.tsx`, `Advanced.tsx` |
-| T6 Employer bulk check, history, audit | ✅ done in mock mode; real mode waits for **A8** (Arianit: `/api/checks*`, `/api/audit` still answer 501) | `web/app/employer/` |
+| T6 Employer bulk check, history, audit | ✅ done; real mode via A8 (`web/lib/checks/`, done in the same branch) | `web/app/employer/` |
 | T1b / T7 Vercel + hosted verify | ⏳ needs Tringa's Vercel account (steps below); code side is ready (`NEXT_PUBLIC_RECORD_SOURCE=static`) | — |
 | T8 Video | ⏳ filmed by a person, after A9 (Shadownet) | `submission/video-script.md` |
 | D1 Dry run #1 | ✅ mock-mode run done (below); full run needs the stack | — |
@@ -55,9 +55,9 @@ Env read by these pages: `NEXT_PUBLIC_RPC_URL`, `NEXT_PUBLIC_API_MOCK`, `NEXT_PU
 | 2–3 QR + valid | works; real chain not tried here (the sandbox cannot pull the Registry image from ghcr) | re-run on the stack |
 | 4 forged / revoked / changed | works (mock + engine tests) | — |
 | 5 valid on the day | engine tests pass (B1 green + "issuer today", B2 red, same-block case strict) | re-run on the seeded stack |
-| 6 bulk | works in mock mode; **real mode: `/api/checks/bulk`, `/api/checks`, `/api/audit` answer 501** | Arianit (A8): use `verifyCertificate` from `web/lib/verify` with `rpcReader(process.env.NEXT_PUBLIC_RPC_URL)` on the server |
+| 6 bulk | works in mock mode; real mode done in A8 (`web/lib/checks/service.ts`), checked by `scripts/story.test.mjs` in CI | — |
 
-## Issues for Arianit (shared files I may not edit)
+## Issues for Arianit (#52–#55): all done in this branch after Genti's go-ahead (Arianit could not work on 13 Dec)
 1. **`.env.example`**: add `NEXT_PUBLIC_RECORD_SOURCE=` (empty = API; `static` on Vercel) and `NEXT_PUBLIC_VERIFY_SAMPLES=`; set `NEXT_PUBLIC_VERIFY_BASE` to the Vercel URL once T1b exists (before A9).
 2. **`web/middleware.ts`** (T7): when `HOSTED_VERIFY_ONLY=1`, redirect every path except `/v`, `/v/*`, `/_next/*`, `/public-index.json` to `/v`.
 3. **`/api/rpc`** (optional, plan §2): a JSON-RPC pass-through to `NEXT_PUBLIC_RPC_URL`, read-only methods only (`eth_chainId`, `eth_call`, `eth_getLogs`, `eth_getBlockByNumber`). The verify page already falls back to it.
