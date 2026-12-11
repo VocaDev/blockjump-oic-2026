@@ -1,10 +1,13 @@
-// PLACEHOLDER owned by Arianit (A1). Replace with the ura repo's layout.tsx.
+// Shared file (owner: Arianit). Ask for changes in an issue.
+import type { Metadata } from "next";
 import "./globals.css";
-import type { ReactNode } from "react";
 
-export const metadata = { title: "Ura", description: "Certifikata që kushdo i verifikon" };
+export const metadata: Metadata = {
+  title: "Ura",
+  description: "Certificates anyone can check by QR, recorded on the Compellio Registry.",
+};
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sq">
       <body>{children}</body>

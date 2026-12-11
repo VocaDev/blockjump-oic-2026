@@ -1,0 +1,58 @@
+[
+  {
+    "checkId": "chk-0001",
+    "orgId": "org-emp",
+    "createdAt": "2026-12-12T18:30:00Z",
+    "inputCsv": "code,holder_name\nURA-7K2M-9QXD,Arta K.\nura 3f8p 2lwa,Besnik D.\nURA-9TQR-5HNC,Drita Morina\nURA-6WDK-1RBY,Vjosa R.\nURA-ZZZZ-0000,Nobody",
+    "rows": [
+      {
+        "row": 1,
+        "code": "URA-7K2M-9QXD",
+        "holderName": "Arta K.",
+        "verdict": "valid",
+        "nameMatch": true,
+        "reasons": []
+      },
+      {
+        "row": 2,
+        "code": "URA-3F8P-2LWA",
+        "holderName": "Besnik D.",
+        "verdict": "revoked",
+        "nameMatch": true,
+        "reasons": [
+          "issued in error"
+        ]
+      },
+      {
+        "row": 3,
+        "code": "URA-9TQR-5HNC",
+        "holderName": "Drita Morina",
+        "verdict": "changed",
+        "nameMatch": false,
+        "reasons": [
+          "grade corrected"
+        ]
+      },
+      {
+        "row": 4,
+        "code": "URA-6WDK-1RBY",
+        "holderName": "Vjosa R.",
+        "verdict": "not_accredited_on_day",
+        "nameMatch": true,
+        "reasons": [
+          "Demo College B was suspended when this was recorded"
+        ]
+      },
+      {
+        "row": 5,
+        "code": "URA-ZZZZ-0000",
+        "holderName": "Nobody",
+        "verdict": "forged",
+        "nameMatch": null,
+        "reasons": [
+          "not registered"
+        ]
+      }
+    ]
+  }
+]

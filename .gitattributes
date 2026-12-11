@@ -1,0 +1,8 @@
+# Code: LF everywhere, so bytes (and hashes) match on Windows and Linux
+web/** text=auto eol=lf
+scripts/** text=auto eol=lf
+*.pdf binary
+*.png binary
+db/** text=auto eol=lf
+docker-compose*.yml text=auto eol=lf
+fixtures/** text=auto eol=lf

@@ -3,3 +3,13 @@ node_modules/
 .DS_Store
 *.log
 out/
+
+# web app (A1)
+web/.next/
+*.tsbuildinfo
+coverage/
+.env.*
+!.env.example
+*.pem
+*.key
+anvil-state*.json

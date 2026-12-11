@@ -1,0 +1,232 @@
+// A7: certificates, issuers and the public record, on Postgres + the Registry (real mode).
+// Order of every write: Registry (with chain read-back) FIRST, our DB after. A failed read-back
+// throws RegistryError (502) and leaves nothing behind that says "issued".
+import { createHash } from "node:crypto";
+import type { Pool } from "pg";
+import type { CertSummary, IssueCertBody, IssuerStatusBody, IssuerSummary, Me, PublicRecord, UpdateCertBody } from "@/lib/api/types";
+import { audit } from "@/lib/auth/service";
+import { parseTarId } from "@/lib/chain/client";
+import { renderCertificatePdf } from "@/lib/pdf/certificate";
+import type { Registry } from "@/lib/registry/client";
+import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
+
+export class HttpError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
+export type Deps = {
+  pool: Pool;
+  registry: Registry;
+  certProfileTar: string;
+  issuerProfileTar: string;
+  /** QR base, fixed before seeding because it is inside the hashed PDF */
+  verifyBase: string;
+  /** what the BROWSER uses to read the chain */
+  rpcUrl: string;
+  explorerBase?: string;
+};
+
+const sha256Bytes = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+
+// One write per TAR at a time (a PUT reads the latest version first).
+const locks = new Map<string, Promise<unknown>>();
+async function withLock<T>(key: string, job: () => Promise<T>): Promise<T> {
+  const prev = locks.get(key) ?? Promise.resolve();
+  const run = prev.then(job, job);
+  const tail = run.catch(() => undefined);
+  locks.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (locks.get(key) === tail) locks.delete(key);
+  }
+}
+
+type IssuerOrg = { id: string; name: string; issuerId: string; tarId: string; colour: string | null };
+
+async function issuerOrgBy(pool: Pool, col: "id" | "issuer_id", value: string): Promise<IssuerOrg | null> {
+  const { rows } = await pool.query(
+    `SELECT id, name, issuer_id, issuer_tar_id, colour FROM orgs WHERE ${col} = $1 AND kind = 'issuer'`,
+    [value],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  if (!r.issuer_tar_id) throw new HttpError(409, "issuer_not_registered", `${r.name} has no ISSUER TAR yet: run the seed`);
+  return { id: r.id, name: r.name, issuerId: r.issuer_id, tarId: r.issuer_tar_id, colour: r.colour };
+}
+
+type IssuerFacts = { status: IssuerStatus; version: number; data: Record<string, unknown> };
+
+/** Latest ISSUER version we wrote (read-back confirmed). */
+async function issuerFacts(d: Deps, tarId: string): Promise<IssuerFacts> {
+  const v = (await d.registry.index.versions(tarId)).filter((x) => x.readBackOk).at(-1);
+  if (!v) throw new HttpError(409, "issuer_not_registered", `No confirmed version of ${tarId} in our index: run the seed`);
+  const data = JSON.parse(v.raw) as Record<string, unknown>;
+  return { status: data.status as IssuerStatus, version: v.n, data };
+}
+
+type CertRow = {
+  code: string; org_id: string; tar_id: string; holder_name: string; holder_dob: string; salt: string;
+  programme: string; grade: string | null; issued_on: string; latest_version: number; status: "active" | "revoked";
+};
+const CERT_COLS = "code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, to_char(issued_on, 'YYYY-MM-DD') AS issued_on, latest_version, status";
+
+function summary(d: Deps, r: CertRow, warning?: string): CertSummary {
+  return {
+    code: r.code,
+    tarId: r.tar_id,
+    version: r.latest_version,
+    status: r.status,
+    holderName: r.holder_name,
+    programme: r.programme,
+    issuedOn: r.issued_on,
+    verifyUrl: `${d.verifyBase.replace(/\/+$/, "")}/v/${r.code}`,
+    pdfUrl: `/api/certs/${r.code}/pdf`,
+    readBack: true, // rows only exist after a confirmed read-back
+    ...(warning ? { warning } : {}),
+  };
+}
+
+export async function listCerts(d: Deps, user: Me): Promise<CertSummary[]> {
+  const { rows } = await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE org_id = $1 ORDER BY issued_on DESC, code`, [user.orgId]);
+  return rows.map((r) => summary(d, r));
+}
+
+export async function issueCert(d: Deps, user: Me, b: IssueCertBody): Promise<CertSummary> {
+  const org = await issuerOrgBy(d.pool, "id", user.orgId);
+  if (!org) throw new HttpError(403, "forbidden", "Your organisation is not an issuer");
+  const facts = await issuerFacts(d, org.tarId);
+
+  let code = newCode();
+  for (let i = 0; i < 5; i++) {
+    const hit = await d.pool.query("SELECT 1 FROM certificates WHERE code = $1", [code]);
+    if (hit.rowCount === 0) break;
+    code = newCode();
+  }
+  const salt = newSalt();
+  const verifyUrl = `${d.verifyBase.replace(/\/+$/, "")}/v/${code}`;
+  const pdf = await renderCertificatePdf({
+    code, holderName: b.holderName, programme: b.programme, grade: b.grade, issuedOn: b.issuedOn,
+    issuerName: org.name, verifyUrl, accreditationRef: String(facts.data.accreditationRef ?? ""), colour: org.colour ?? undefined,
+  });
+
+  const tar = buildCertTar({
+    profileTar: d.certProfileTar, code, issuerId: org.issuerId, issuerTar: org.tarId, programme: b.programme, issuedOn: b.issuedOn,
+    holderHash: holderHash(salt, b.holderName, b.holderDob), pdfSha256: sha256Bytes(pdf), status: "active", supersedes: 0, reason: "",
+  });
+  const w = await d.registry.post(tar); // throws RegistryError (502) unless the chain confirms
+
+  const { rows } = await d.pool.query(
+    `INSERT INTO certificates (code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, issued_on, latest_version, status, pdf)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1,'active',$10) RETURNING ${CERT_COLS}`,
+    [code, org.id, w.tarId, b.holderName, b.holderDob, salt, b.programme, b.grade, b.issuedOn, Buffer.from(pdf)],
+  );
+  await audit(d.pool, user.id, "issue", code);
+  const warning = facts.status !== "accredited" ? `${org.name} is ${facts.status}; verify will say not_accredited_on_day.` : undefined;
+  return summary(d, rows[0], warning);
+}
+
+export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCertBody): Promise<CertSummary> {
+  const code = rawCode;
+  const found = await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE code = $1 AND org_id = $2`, [code, user.orgId]);
+  if (!found.rows[0]) throw new HttpError(404, "not_found", `No certificate ${code} in your organisation`);
+  const org = (await issuerOrgBy(d.pool, "id", user.orgId))!;
+
+  return withLock(found.rows[0].tar_id, async () => {
+    const cur = (await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE code = $1`, [code])).rows[0] as CertRow;
+    if (cur.status === "revoked") throw new HttpError(409, "already_revoked", `${code} is already revoked`);
+    const last = (await d.registry.index.versions(cur.tar_id)).filter((x) => x.readBackOk).at(-1);
+    if (!last) throw new HttpError(409, "no_confirmed_version", `No confirmed version of ${cur.tar_id} in our index`);
+    const prev = JSON.parse(last.raw) as Record<string, unknown>;
+
+    let next: Record<string, unknown>;
+    let grade = cur.grade;
+    let pdf: Uint8Array | null = null;
+    if (b.action === "revoke") {
+      next = { ...prev, status: "revoked", supersedes: last.n, reason: b.reason };
+    } else {
+      grade = b.grade ?? cur.grade ?? "";
+      const facts = await issuerFacts(d, org.tarId);
+      pdf = await renderCertificatePdf({
+        code, holderName: cur.holder_name, programme: cur.programme, grade, issuedOn: cur.issued_on, issuerName: org.name,
+        verifyUrl: `${d.verifyBase.replace(/\/+$/, "")}/v/${code}`, accreditationRef: String(facts.data.accreditationRef ?? ""), colour: org.colour ?? undefined,
+      });
+      next = { ...prev, status: "active", supersedes: last.n, reason: b.reason, pdfSha256: sha256Bytes(pdf) };
+    }
+    const w = await d.registry.put(cur.tar_id, next);
+    const status = b.action === "revoke" ? "revoked" : "active";
+    const { rows } = await d.pool.query(
+      `UPDATE certificates SET latest_version = $2, status = $3, grade = $4, pdf = COALESCE($5, pdf) WHERE code = $1 RETURNING ${CERT_COLS}`,
+      [code, w.version, status, grade, pdf ? Buffer.from(pdf) : null],
+    );
+    await audit(d.pool, user.id, b.action, code);
+    return summary(d, rows[0]);
+  });
+}
+
+export async function certPdf(d: Deps, user: Me, code: string): Promise<Buffer> {
+  const { rows } = await d.pool.query("SELECT pdf FROM certificates WHERE code = $1 AND org_id = $2", [code, user.orgId]);
+  if (!rows[0]) throw new HttpError(404, "not_found", `No certificate ${code} in your organisation`);
+  if (!rows[0].pdf) throw new HttpError(404, "not_found", `No PDF stored for ${code}`);
+  return rows[0].pdf as Buffer;
+}
+
+export async function listIssuers(d: Deps): Promise<IssuerSummary[]> {
+  const { rows } = await d.pool.query("SELECT id FROM orgs WHERE kind = 'issuer' AND issuer_tar_id IS NOT NULL ORDER BY issuer_id");
+  const out: IssuerSummary[] = [];
+  for (const r of rows) {
+    const org = (await issuerOrgBy(d.pool, "id", r.id))!;
+    const f = await issuerFacts(d, org.tarId);
+    out.push({ issuerId: org.issuerId, tarId: org.tarId, name: org.name, status: f.status, version: f.version });
+  }
+  return out;
+}
+
+export async function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: IssuerStatusBody & { reason?: string }): Promise<IssuerSummary> {
+  const org = await issuerOrgBy(d.pool, "issuer_id", issuerId);
+  if (!org) throw new HttpError(404, "not_found", `No issuer ${issuerId}`);
+  return withLock(org.tarId, async () => {
+    const f = await issuerFacts(d, org.tarId);
+    const next = buildIssuerTar({
+      profileTar: String(f.data["@context"] ?? d.issuerProfileTar),
+      issuerId: org.issuerId,
+      name: org.name,
+      accreditationRef: b.accreditationRef,
+      status: b.status,
+      effectiveFrom: b.effectiveFrom,
+      issuedAt: String((f.data.organization_key as { issued?: string } | undefined)?.issued ?? "1970-01-01T00:00:00Z"),
+      reason: b.reason,
+    });
+    const w = await d.registry.put(org.tarId, next);
+    await audit(d.pool, user.id, "status", issuerId);
+    return { issuerId: org.issuerId, tarId: org.tarId, name: org.name, status: b.status, version: w.version };
+  });
+}
+
+/** No login. Exact bytes per version, straight from our index; the browser re-hashes them against the chain. */
+export async function publicRecord(d: Deps, code: string, opts: { audit: boolean }): Promise<PublicRecord> {
+  const { rows } = await d.pool.query(
+    `SELECT c.tar_id, o.name AS issuer_name, o.issuer_tar_id FROM certificates c JOIN orgs o ON o.id = c.org_id WHERE c.code = $1`,
+    [code],
+  );
+  const r = rows[0];
+  if (!r || !r.issuer_tar_id) throw new HttpError(404, "not_found", `No record for ${code}`);
+  const pick = async (tarId: string) =>
+    (await d.registry.index.versions(tarId))
+      .filter((v) => v.readBackOk && v.blockNumber !== null)
+      .map((v) => ({ n: v.n, raw: v.raw, blockNumber: v.blockNumber as number }));
+  const cert = await pick(r.tar_id);
+  if (cert.length === 0) throw new HttpError(404, "not_found", `No confirmed record for ${code}`);
+  if (opts.audit) await audit(d.pool, null, "public_verify", code);
+  return {
+    code,
+    chainId: parseTarId(r.tar_id).chainId,
+    rpcUrl: d.rpcUrl,
+    ...(d.explorerBase ? { explorerBase: d.explorerBase } : {}),
+    cert: { tarId: r.tar_id, versions: cert },
+    issuer: { tarId: r.issuer_tar_id, name: r.issuer_name, versions: await pick(r.issuer_tar_id) },
+  };
+}

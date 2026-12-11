@@ -1,0 +1,51 @@
+[
+  {
+    "orgId": "org-a",
+    "at": "2026-12-12T09:05:00Z",
+    "actor": "admin@college-a.demo",
+    "action": "login",
+    "target": ""
+  },
+  {
+    "orgId": "org-a",
+    "at": "2026-12-12T09:10:00Z",
+    "actor": "staff@college-a.demo",
+    "action": "issue",
+    "target": "URA-7K2M-9QXD"
+  },
+  {
+    "orgId": "org-a",
+    "at": "2026-12-12T09:40:00Z",
+    "actor": "admin@college-a.demo",
+    "action": "revoke",
+    "target": "URA-3F8P-2LWA"
+  },
+  {
+    "orgId": "org-a",
+    "at": "2026-12-12T09:45:00Z",
+    "actor": "admin@college-a.demo",
+    "action": "correct",
+    "target": "URA-9TQR-5HNC"
+  },
+  {
+    "orgId": "org-a",
+    "at": "2026-12-12T10:00:00Z",
+    "actor": "public",
+    "action": "public_verify",
+    "target": "URA-7K2M-9QXD"
+  },
+  {
+    "orgId": "org-emp",
+    "at": "2026-12-12T18:29:00Z",
+    "actor": "hr@employer.demo",
+    "action": "login",
+    "target": ""
+  },
+  {
+    "orgId": "org-emp",
+    "at": "2026-12-12T18:30:00Z",
+    "actor": "hr@employer.demo",
+    "action": "bulk_check",
+    "target": "chk-0001"
+  }
+]

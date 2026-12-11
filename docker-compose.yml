@@ -1,0 +1,51 @@
+# Ura local stack. `docker compose up -d` starts the local chain, the Compellio
+# Registry (DCAP.Web) and Postgres. Images are pinned by digest (pulled 11 Dec 2026).
+# The web app and the seed join in A10; Shadownet: docker-compose.shadownet.yml (A9).
+name: ura
+services:
+  chain:
+    # Anvil 1.5.1-stable, local chain id 31337. Block times here are ours: they prove nothing to outsiders.
+    image: ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--chain-id", "31337", "--state", "/state/anvil.json", "--preserve-historical-states"]
+    stop_grace_period: 30s
+    user: root
+    ports:
+      - "8545:8545"
+    volumes:
+      - anvil-state:/state
+
+  registry:
+    # Compellio Registry API, DCAP.Web v0.0.9. Swagger: http://localhost:6060/swagger
+    image: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+    depends_on: [chain]
+    ports:
+      - "6060:8080"
+    environment:
+      # Anvil's account 0: a publicly known test key from DCAP.Web's own compose file.
+      # Never send real funds to it. The Shadownet key lives only in .env (A9).
+      DCAP__PrivateKey: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+      DCAP__BlockchainUrl: "http://chain:8545/"
+      DCAP__BlockchainId: "31337"
+      DCAP__UriPrefix: "http://localhost:6060/api/v1/TAR/"
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - registry-data:/data
+
+  db:
+    # Postgres 16; db/init.sql runs once on an empty volume (A4).
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    environment:
+      POSTGRES_USER: ura
+      POSTGRES_PASSWORD: ura   # local only, same as DATABASE_URL in .env.example
+      POSTGRES_DB: ura
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  anvil-state:
+  registry-data:
+  db-data:

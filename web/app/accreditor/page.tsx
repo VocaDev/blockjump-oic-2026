@@ -77,6 +77,7 @@ function StatusDialog({ issuer, onClose, onDone }: { issuer: IssuerSummary; onCl
   async function go() {
     if (same) { setErr("Zgjidhni një status tjetër."); return; }
     if (!effectiveFrom) { setErr("Zgjidhni datën."); return; }
+    if (!ref.trim()) { setErr("Shkruani referencën e vendimit të akreditimit (p.sh. numrin e vendimit)."); return; }
     setBusy(true); setErr("");
     try { onDone(await api.setIssuerStatus(issuer.issuerId, { status, effectiveFrom, accreditationRef: ref.trim() })); }
     catch (e) { setErr(errorText(e)); setBusy(false); }
@@ -93,12 +94,12 @@ function StatusDialog({ issuer, onClose, onDone }: { issuer: IssuerSummary; onCl
           </select></label>
         <label className="u-field"><span>Në fuqi nga</span>
           <input className="u-input" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} /></label>
-        <label className="u-field"><span>Referenca e akreditimit <small>(opsionale)</small></span>
-          <input className="u-input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="p.sh. DEMO-ACC-2024-17" /></label>
+        <label className="u-field"><span>Referenca e vendimit <small>(e detyrueshme, shkon në Regjistër)</small></span>
+          <input className="u-input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="p.sh. DEMO-ACC-2026-SUSP-03" maxLength={60} /></label>
       </div>
       <div className="u-row" style={{ marginTop: 16, justifyContent: "flex-end" }}>
         <button className="u-btn ghost" onClick={onClose} disabled={busy}>Anulo</button>
-        <button className={`u-btn ${status === "accredited" ? "" : "danger"}`} onClick={go} disabled={busy || same}>{busy && <Spinner />}Ruaj</button>
+        <button className={`u-btn ${status === "accredited" ? "" : "danger"}`} onClick={go} disabled={busy || same || !ref.trim()}>{busy && <Spinner />}Ruaj</button>
       </div>
     </Dialog>
   );

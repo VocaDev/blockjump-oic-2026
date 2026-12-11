@@ -1,0 +1,79 @@
+-- Ura database (plan §3). Runs once on an empty Postgres volume (mounted into
+-- /docker-entrypoint-initdb.d by docker-compose.yml). Demo data only: no real people.
+
+CREATE TABLE orgs (
+  id            text PRIMARY KEY,
+  kind          text NOT NULL CHECK (kind IN ('issuer', 'employer', 'accreditor')),
+  name          text NOT NULL,
+  issuer_id     text UNIQUE,            -- 'ISS-A', only for issuers
+  issuer_tar_id text,                   -- the ISSUER TAR in the Registry
+  logo_url      text,
+  colour        text
+);
+
+CREATE TABLE users (
+  id         text PRIMARY KEY,
+  org_id     text NOT NULL REFERENCES orgs (id),
+  email      text NOT NULL UNIQUE,
+  pass_hash  text NOT NULL,             -- scrypt, see web/lib/auth (A6)
+  role       text NOT NULL CHECK (role IN ('accreditor', 'issuer_admin', 'issuer_staff', 'verifier')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE sessions (
+  token      text PRIMARY KEY,
+  user_id    text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE certificates (
+  code           text PRIMARY KEY,      -- URA-XXXX-XXXX
+  org_id         text NOT NULL REFERENCES orgs (id),
+  tar_id         text NOT NULL UNIQUE,
+  holder_name    text NOT NULL,         -- never on chain; kept for the bulk name match
+  holder_dob     text NOT NULL,
+  salt           text NOT NULL,         -- 16 random bytes, hex; holderHash = SHA-256(salt|name|dob)
+  programme      text NOT NULL,
+  grade          text,                  -- never on chain, not even hashed
+  issued_on      date NOT NULL,
+  latest_version integer NOT NULL DEFAULT 1,
+  status         text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'revoked')),
+  pdf            bytea
+);
+
+-- Our own index of every TAR version we wrote (the Registry's `find` is substring-only).
+CREATE TABLE tar_versions (
+  tar_id        text NOT NULL,
+  n             integer NOT NULL CHECK (n >= 1),   -- Registry numbering; chain index = n - 1
+  raw           text NOT NULL,                     -- the exact bytes we sent, as text
+  sha256        text NOT NULL,                     -- hex, no 0x
+  block_number  bigint,
+  read_back_ok  boolean NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tar_id, n)
+);
+
+CREATE TABLE saved_checks (
+  id         text PRIMARY KEY,
+  user_id    text NOT NULL REFERENCES users (id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  input_csv  text NOT NULL,
+  rows       jsonb NOT NULL
+);
+
+CREATE TABLE audit_log (
+  id      bigserial PRIMARY KEY,
+  at      timestamptz NOT NULL DEFAULT now(),
+  user_id text REFERENCES users (id),
+  action  text NOT NULL CHECK (action IN ('login', 'issue', 'revoke', 'correct', 'status', 'bulk_check', 'public_verify')),
+  target  text NOT NULL
+);
+
+-- Seed resume markers and the profile TAR ids (web/lib/seed).
+CREATE TABLE IF NOT EXISTS settings (
+  key   text PRIMARY KEY,
+  value text NOT NULL
+);
+
+CREATE INDEX certificates_org_idx ON certificates (org_id);
+CREATE INDEX audit_log_at_idx ON audit_log (at DESC);
