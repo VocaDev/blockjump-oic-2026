@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Ban, PencilLine } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, CopyButton, Dialog, PdfButton, QrImage, Skeleton, Spinner, useTitle } from "../../_ui/components";
@@ -36,7 +38,7 @@ export default function CertDetail() {
   const revoked = cert.status === "revoked";
   return (
     <>
-      <Link className="u-link" href="/issuer">← Certifikatat</Link>
+      <Link className="u-link" href="/issuer"><ArrowLeft size={15} aria-hidden style={{ verticalAlign: "-2px" }} /> Certifikatat</Link>
       <div className="u-row" style={{ margin: "10px 0 16px" }}>
         <h1 className="u-h1 u-mono" style={{ margin: 0 }}>{cert.code}</h1><CopyButton text={cert.code} />
         <CertStatusBadge c={cert} />
@@ -59,8 +61,8 @@ export default function CertDetail() {
           </dl>
           <div className="u-row" style={{ marginTop: 16 }}>
             <PdfButton cert={cert} />
-            {!revoked && <button className="u-btn amber" onClick={() => { setOk(""); setMode("correct"); }}>Korrigjo notën</button>}
-            {!revoked && <button className="u-btn danger" onClick={() => { setOk(""); setMode("revoke"); }}>Revoko</button>}
+            {!revoked && <button className="u-btn amber" onClick={() => { setOk(""); setMode("correct"); }}><PencilLine size={16} aria-hidden /> Korrigjo notën</button>}
+            {!revoked && <button className="u-btn danger" onClick={() => { setOk(""); setMode("revoke"); }}><Ban size={16} aria-hidden /> Revoko</button>}
           </div>
           {revoked && <p className="u-muted" style={{ marginTop: 12 }}>E revokuar. Versionet e mëparshme mbeten të lexueshme për verifikuesit.</p>}
         </div>
@@ -73,6 +75,7 @@ export default function CertDetail() {
           onClose={close}
           onDone={(c) => {
             setCert(c); setMode(null);
+            toast.success(mode === "revoke" ? `${c.code} u revokua` : `${c.code} u korrigjua`, { description: `Versioni i ri: v${c.version}` });
             setOk(mode === "revoke" ? `U revokua (v${c.version}). Verifikimi tani tregon "revokuar" me arsyen.` : `U korrigjua (v${c.version}). Verifikimi tregon "ndryshuar", v1 mbetet e lexueshme.`);
           }}
         />

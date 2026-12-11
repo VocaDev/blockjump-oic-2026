@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
+import { toast } from "sonner";
 import type { IssuerStatus, IssuerSummary } from "@/lib/api/types";
 import { Dialog, IssuerStatusBadge, ISSUER_STATUS_LABEL, Skeleton, Spinner, useTitle } from "../issuer/_ui/components";
 import { errorText } from "../issuer/_ui/hooks";
@@ -57,6 +58,7 @@ export default function AccreditorPanel() {
             setIssuers((all) => all?.map((x) => (x.issuerId === u.issuerId ? u : x)) ?? null);
             setEdit(null);
             setOk(`${u.name}: tani "${ISSUER_STATUS_LABEL[u.status]}" (v${u.version}).`);
+            toast.success(`${u.name}: ${ISSUER_STATUS_LABEL[u.status]}`, { description: `Regjistruar si versioni v${u.version}` });
           }}
         />
       )}
