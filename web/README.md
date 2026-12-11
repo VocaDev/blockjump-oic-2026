@@ -32,6 +32,18 @@ A4_STOP_CHAIN=1 npm run test:int      # also stops the real `chain` container fo
 
 `web/lib/registry/` writes TARs one at a time and reads every write back from the chain (`totalVersions()`, `getChecksum(n-1)`, and the bytes the Registry serves). Anything else is `RegistryError` (HTTP 502): a 201 alone is never success. Every version is also recorded in `tar_versions` (`web/lib/db/tar-index.ts`). If the DB volume was created before `db/init.sql` existed, run `docker compose down -v` once.
 
+## Real login (A6)
+
+With `NEXT_PUBLIC_API_MOCK` not `1`, `/api/auth/*` and `/api/me` use Postgres: scrypt passwords (`web/lib/auth/password.ts`), sessions in the `sessions` table (the cookie holds a random token, the table only its SHA-256, 12 h), roles checked on every route by `requireRole` (`web/lib/api/server.ts`: 401 logged out, 403 wrong role). `web/middleware.ts` only redirects the staff pages to `/login` when there is no cookie; it is not the security boundary.
+
+```bash
+cd web && npm run test:int            # also seeds the 6 demo users (orgs + users, idempotent)
+NEXT_PUBLIC_API_MOCK=0 DEMO_MODE=1 DATABASE_URL=postgres://ura:ura@localhost:5432/ura npm run dev
+DEMO_MODE=1 node scripts/check-auth.mjs    # 23 checks over HTTP: login, 401/403, forged cookie, logout, demo
+```
+
+Demo accounts (password `demo1234`, synthetic): `accreditor@demo.ura`, `admin@college-a.demo`, `staff@college-a.demo`, `admin@college-b.demo`, `staff@college-b.demo`, `hr@employer.demo`. `POST /api/auth/demo` exists only with `DEMO_MODE=1`: never set it on a public deployment.
+
 ## Mock mode
 
 With `NEXT_PUBLIC_API_MOCK=1`, every route under `web/app/api` answers from `web/lib/api/mock/*.json` (synthetic demo data, made-up TAR ids and block numbers, nothing on a chain). Writes (issue, revoke, correct, status, bulk check) change an in-memory copy until the dev server restarts. Without the flag, routes not built yet answer `501 not_implemented`.

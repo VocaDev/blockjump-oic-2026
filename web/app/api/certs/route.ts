@@ -6,17 +6,17 @@ import { issueCert, store } from "@/lib/api/mock/store";
 const ISSUERS = ["issuer_admin", "issuer_staff"] as const;
 
 export async function GET(req: NextRequest) {
-  if (!isMock()) return notImplemented(); // A7
-  const user = requireRole(req, [...ISSUERS]);
+  const user = await requireRole(req, [...ISSUERS]);
   if (user instanceof NextResponse) return user;
+  if (!isMock()) return notImplemented(); // A7
   const list = store().certs.filter((c) => c.orgId === user.orgId).map((c) => c.summary);
   return NextResponse.json<CertSummary[]>(list);
 }
 
 export async function POST(req: NextRequest) {
-  if (!isMock()) return notImplemented(); // A7
-  const user = requireRole(req, [...ISSUERS]);
+  const user = await requireRole(req, [...ISSUERS]);
   if (user instanceof NextResponse) return user;
+  if (!isMock()) return notImplemented(); // A7
   const b = await readJson<IssueCertBody>(req);
   if (!b || !isText(b.holderName) || !isText(b.programme) || !isText(b.grade, 20) || !isDate(b.holderDob) || !isDate(b.issuedOn))
     return apiError(400, "bad_request", "holderName, holderDob (YYYY-MM-DD), programme, grade and issuedOn (YYYY-MM-DD) are required");

@@ -5,9 +5,9 @@ import { normCode, store, updateCert } from "@/lib/api/mock/store";
 
 /** Revoke or correct = Registry PUT with a reason; v1 stays readable. */
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
-  if (!isMock()) return notImplemented(); // A7
-  const user = requireRole(req, ["issuer_admin", "issuer_staff"]);
+  const user = await requireRole(req, ["issuer_admin", "issuer_staff"]);
   if (user instanceof NextResponse) return user;
+  if (!isMock()) return notImplemented(); // A7
   const code = normCode((await params).code);
   const cert = store().certs.find((c) => c.summary.code === code && c.orgId === user.orgId);
   if (!cert) return apiError(404, "not_found", `No certificate ${code} in your organisation`);
