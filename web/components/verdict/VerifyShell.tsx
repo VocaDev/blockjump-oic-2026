@@ -3,13 +3,12 @@
 import type { ReactNode } from "react";
 import { I18nProvider, LangSwitch, useI18n } from "@/lib/i18n";
 import { Footer, Logo } from "./Brand";
-import { fontVars } from "./fonts";
 import "./verdict.css";
 
 function Frame({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className={`vr-shell ${fontVars}`}>
+    <div className="vr-shell">
       <header className="vr-top">
         <div className="vr-top-inner">
           <Logo href="/v" />

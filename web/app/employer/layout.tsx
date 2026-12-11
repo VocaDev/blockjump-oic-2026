@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { History, ListChecks, LogOut, ScrollText } from "lucide-react";
 import { Footer, Logo } from "@/components/verdict/Brand";
-import { fontVars } from "@/components/verdict/fonts";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { api } from "@/lib/api/client";
@@ -23,7 +22,7 @@ function Frame({ children }: { children: ReactNode }) {
   ];
   const on = (href: string) => (href === "/employer" ? path === href : path.startsWith(href));
   return (
-    <div className={`vr-shell vr-wide ${fontVars}`}>
+    <div className="vr-shell vr-wide">
       <header className="vr-top">
         <div className="vr-top-inner">
           <Logo href="/employer" />
