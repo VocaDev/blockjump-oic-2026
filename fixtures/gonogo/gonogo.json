@@ -1,0 +1,85 @@
+{
+  "at": "2026-12-11T15:01:34.447Z",
+  "registry": "http://localhost:6060",
+  "id": "urn:tar:eip155.31337:0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+  "contract": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+  "chainId": 31337,
+  "versions": [
+    {
+      "n": 1,
+      "sent": "{\"@type\":\"ura:Certificate\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"run\":\"1797001290315\",\"status\":\"valid\",\"v\":1}",
+      "raw": "{\"@type\":\"ura:Certificate\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"run\":\"1797001290315\",\"status\":\"valid\",\"v\":1}",
+      "chainChecksum": "f91c691670af0858166f5f1f4a7dbcfea142a28c8eae12f7033d31f82085c1c6",
+      "blockNumber": 4,
+      "blockTime": 1797001290
+    },
+    {
+      "n": 2,
+      "sent": "{\"@type\":\"ura:Certificate\",\"grade\":\"9\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"run\":\"1797001290315\",\"status\":\"corrected\",\"v\":2}",
+      "raw": "{\"@type\":\"ura:Certificate\",\"grade\":\"9\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"run\":\"1797001290315\",\"status\":\"corrected\",\"v\":2}",
+      "chainChecksum": "87aaa3280d5e831bc6af062bfe4b428b1e86a00dca0004e3dd6fdb67cf3df6de",
+      "blockNumber": 5,
+      "blockTime": 1797001294
+    },
+    {
+      "n": 3,
+      "sent": "{\"@type\":\"ura:Certificate\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"revokedOn\":\"2026-12-12\",\"run\":\"1797001290315\",\"status\":\"revoked\",\"v\":3}",
+      "raw": "{\"@type\":\"ura:Certificate\",\"holder\":\"Arta K\\u00ebllezi (demo)\",\"issuer\":\"Demo College A\",\"programme\":\"Nursing Assistant (Level 4)\",\"revokedOn\":\"2026-12-12\",\"run\":\"1797001290315\",\"status\":\"revoked\",\"v\":3}",
+      "chainChecksum": "f32aa3f5d6e66e028f381f517c2c5b8fff31d6727bdfae28b16ae6969cfba208",
+      "blockNumber": 6,
+      "blockTime": 1797001294
+    }
+  ],
+  "results": [
+    {
+      "ok": true,
+      "label": "POST /api/v1/TAR -> 201",
+      "detail": "status 201"
+    },
+    {
+      "ok": true,
+      "label": "PUT version 2 -> 201",
+      "detail": "status 201"
+    },
+    {
+      "ok": true,
+      "label": "PUT version 3 -> 201",
+      "detail": "status 201"
+    },
+    {
+      "ok": true,
+      "label": "totalVersions() = 3",
+      "detail": "got 3"
+    },
+    {
+      "ok": true,
+      "label": "v1: SHA-256(/version/raw) = getChecksum(0)",
+      "detail": "0xf91c691670af… vs 0xf91c691670af…"
+    },
+    {
+      "ok": true,
+      "label": "v1: Updated event block time",
+      "detail": "block 4 @ 2026-12-11T15:01:30.000Z"
+    },
+    {
+      "ok": true,
+      "label": "v2: SHA-256(/version/raw) = getChecksum(1)",
+      "detail": "0x87aaa3280d5e… vs 0x87aaa3280d5e…"
+    },
+    {
+      "ok": true,
+      "label": "v2: Updated event block time",
+      "detail": "block 5 @ 2026-12-11T15:01:34.000Z"
+    },
+    {
+      "ok": true,
+      "label": "v3: SHA-256(/version/raw) = getChecksum(2)",
+      "detail": "0xf32aa3f5d6e6… vs 0xf32aa3f5d6e6…"
+    },
+    {
+      "ok": true,
+      "label": "v3: Updated event block time",
+      "detail": "block 6 @ 2026-12-11T15:01:34.000Z"
+    }
+  ]
+}

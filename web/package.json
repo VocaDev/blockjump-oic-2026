@@ -19,7 +19,8 @@
     "pdf-lib": "1.17.1",
     "qrcode": "1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "2.58.13"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
