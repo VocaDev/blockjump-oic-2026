@@ -7,6 +7,22 @@
 **Stack:** Next.js 15 (TS, App Router, route handlers = API) · Postgres 16 · DCAP.Web `v0.0.9` · Anvil · viem · pdf-lib · qrcode · vitest. That is the whole dependency list. **Approved by Genti, 11 Dec** (the team knows React + TypeScript).
 **Spec:** `docs/research/Z9`, `Z14`, `Z15 §6`, `Z16`, `docs/REGISTRY.md`, `docs/research/Z11 §4c`.
 
+## How strict is this plan? (read this first)
+**This plan is a guide, not a contract.** Times are targets, not deadlines; how you build inside your own folder is your call.
+
+**Free to change, no need to ask:** the order of your own tasks, the time blocks, UI design and copy, component and file names inside your folder, small libraries for your part, swapping a task with a teammate (say so in the issue), cutting a NICE item, adding a better idea if your MUSTs are done.
+
+**Fixed (these protect the submission):**
+1. Tonight's go/no-go (#10): the Registry works and 3 versions read back from the chain.
+2. Real Registry integration in the demo, no mocks at the end.
+3. API contract (§2.1): change it only with a note in the issue so the other side knows.
+4. Shared files (`package.json`, `layout.tsx`, `globals.css`, `middleware.ts`, `.env.example`) go through Arianit.
+5. QR base URL fixed before the Shadownet seed (#16 before #28).
+6. Report, video and repo exist; the report claims only what the build shows.
+7. Sun 20:00 freeze, Genti's review 17:00-19:00, submit by 23:00.
+
+Behind schedule? Say it in the issue early; cut from the NICE list (§5) before touching a MUST.
+
 ## Global constraints
 - Registry image `ghcr.io/compellio/dcap-web:v0.0.9` (tag exists on ghcr, checked 11 Dec); API on host port **6060**; record the image digest in `docker-compose.yml` on Fri. Pin Anvil and Postgres the same way.
 - One Registry write at a time (in-process queue). After **every** POST/PUT: read `totalVersions()` and `getChecksum(n-1)` from the chain (chain versions start at 0, API at 1) and compare. A 201 alone is never success.
