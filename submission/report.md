@@ -10,7 +10,7 @@
 | Field | Value |
 |---|---|
 | Challenge | C1: Certifications anyone can verify |
-| Team name | BlockChainers (as registered at UMIB's BlockJump sign-up sheet; product name TBD in #41) |
+| Team name | _TBD (#41)_ |
 | Members | Gentian Voca (admin), Flutura Hyseni, Tringa Hyseni, Arianit Xhafa |
 | Contact email | _one address the organisers can write to (TBD)_ |
 | Repository | _link to the `ura` repo; if private, Compellio access granted (Z16 row 14)_ |
