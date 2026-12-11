@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
 import { toast } from "sonner";
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { CircleCheck, CircleX, ClipboardPaste, Download, FileSpreadsheet, ListChecks, RotateCcw, Sparkles } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
+import { DropZone, PageHeader, Progress, Stepper } from "../_ui/kit";
 import { CSV_EXAMPLE, CSV_HEADER, parseCsv, type CsvRow } from "./csv";
 
 const MAX_ROWS = 50;
@@ -63,48 +64,73 @@ export default function BulkIssuePage() {
   const nDone = vals.filter((r) => r.state === "done").length;
   const nFail = vals.filter((r) => r.state === "error").length;
 
+  const processed = vals.filter((r) => r.state === "done" || r.state === "error").length;
+  const at = finished ? 4 : running ? 2 : rows ? 1 : 0;
+
   return (
     <>
-      <h1 className="u-h1">Lëshim me CSV</h1>
-      <p className="u-sub">Ngarkoni një listë; e shihni paraprakisht, pastaj çdo rresht lëshohet një nga një, me gabimet për secilin rresht.</p>
+      <Stepper steps={["Ngarko", "Kontrollo", "Lësho", "Gati"]} at={at} />
+      <PageHeader
+        title="Lëshim me CSV"
+        sub="Ngarkoni një listë, e shihni paraprakisht, pastaj çdo rresht lëshohet një nga një me rezultatin e vet."
+        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={16} aria-hidden /> Shablloni</a>}
+      />
       <NotAccreditedBanner issuer={issuer} />
 
-      <div className="u-card">
-        <div className="u-row" style={{ marginBottom: 10 }}>
-          <label className="u-btn ghost" style={{ cursor: "pointer" }}>
-            <Upload size={16} aria-hidden /> Zgjidh skedarin CSV
-            <input type="file" accept=".csv,text/csv" hidden onChange={(e) => onFile(e.target.files?.[0])} disabled={running} />
-          </label>
-          <button className="u-btn ghost small" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}>Përdor shembullin</button>
-          <a className="u-btn ghost small" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={14} aria-hidden /> Shkarko shabllonin</a>
+      {!rows && (
+        <div className="u-split">
+          <div className="u-card" style={{ marginBottom: 0 }}>
+            <DropZone accept=".csv,text/csv" disabled={running} onFile={onFile} title="Tërhiqni skedarin CSV këtu ose klikoni për ta zgjedhur" hint={`Deri në ${MAX_ROWS} rreshta. Kolonat: ${CSV_HEADER.join(", ")}`} />
+            <div className="u-sep">ose ngjiteni</div>
+            <label className="u-field"><span className="u-sr">Teksti CSV</span>
+              <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={6} placeholder={CSV_EXAMPLE} aria-label="Teksti CSV" />
+            </label>
+            <div className="u-actions">
+              <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}><ListChecks size={16} aria-hidden /> Shiko paraprakisht</button>
+              <button className="u-btn ghost" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}><Sparkles size={15} aria-hidden /> Provo me shembullin</button>
+            </div>
+          </div>
+          <aside>
+            <div className="u-note">
+              <h3><FileSpreadsheet size={15} aria-hidden /> Si funksionon</h3>
+              <ul>
+                <li><ClipboardPaste size={15} className="on" aria-hidden />Rreshtat me gabime shënohen dhe kapërcehen; të tjerët lëshohen.</li>
+                <li><CircleCheck size={15} className="on" aria-hidden />Çdo rresht regjistrohet veç e veç dhe lexohet përsëri nga zinxhiri.</li>
+                <li><CircleX size={15} className="on" aria-hidden />Nëse një rresht dështon, të tjerët vazhdojnë; arsyeja del te rreshti.</li>
+              </ul>
+            </div>
+          </aside>
         </div>
-        <label className="u-field"><span>ose ngjite këtu <small>kolonat: {CSV_HEADER.join(", ")}</small></span>
-          <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={5} placeholder={CSV_EXAMPLE} />
-        </label>
-        <div className="u-row" style={{ marginTop: 12 }}>
-          <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}>Shiko paraprakisht</button>
-          {rows && !running && <button className="u-btn ghost" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}><RotateCcw size={15} aria-hidden /> Fillo nga e para</button>}
-        </div>
-      </div>
+      )}
 
-      {parseErr && <div className="u-alert err" role="alert">{parseErr}</div>}
+      {parseErr && <div className="u-alert err" role="alert" style={{ marginTop: 16 }}>{parseErr}</div>}
 
       {rows && (
-        <div className="u-card">
-          <div className="u-row" style={{ marginBottom: 12 }}>
-            <strong style={{ flex: 1 }}>{rows.length} rreshta · {valid} gati{rows.length - valid ? ` · ${rows.length - valid} me gabime (do të kapërcehen)` : ""}</strong>
-            {!finished && (
-              <button className="u-btn" onClick={issueAll} disabled={running || valid === 0}>
-                {running && <Spinner />}{running ? "Duke lëshuar…" : `Lësho ${valid}`}
-              </button>
+        <div className="u-card flush">
+          <div className="u-toolbar" style={{ flexDirection: "column", alignItems: "stretch", gap: 12 }}>
+            <div className="u-row">
+              <div className="u-mini-stats" style={{ flex: 1 }}>
+                <span className="u-badge grey">{rows.length} rreshta</span>
+                <span className="u-badge green">{valid} gati</span>
+                {rows.length - valid > 0 && <span className="u-badge red">{rows.length - valid} me gabime</span>}
+                {finished && <span className="u-badge green">{nDone} u lëshuan</span>}
+                {finished && nFail > 0 && <span className="u-badge red">{nFail} dështuan</span>}
+              </div>
+              {!running && <button className="u-btn ghost small" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}><RotateCcw size={14} aria-hidden /> Fillo nga e para</button>}
+              {!finished && (
+                <button className="u-btn" onClick={issueAll} disabled={running || valid === 0}>
+                  {running && <Spinner />}{running ? `Duke lëshuar ${processed}/${valid}…` : `Lësho ${valid}`}
+                </button>
+              )}
+            </div>
+            {(running || finished) && <Progress value={processed} max={valid} label="Përparimi i lëshimit" />}
+            {finished && (
+              <div className={`u-alert ${nFail ? "warn" : "ok"}`} role="status" style={{ margin: 0 }}>
+                U lëshuan {nDone} nga {valid}.{nFail ? ` ${nFail} dështuan: shihni arsyen te rreshti dhe provoni vetëm ata përsëri.` : ""}{" "}
+                <Link className="u-link" href="/issuer">Shko te lista</Link>
+              </div>
             )}
           </div>
-          {finished && (
-            <div className={`u-alert ${nFail ? "warn" : "ok"}`} role="status">
-              U lëshuan {nDone} nga {valid}.{nFail ? ` ${nFail} dështuan: shihni arsyen te rreshti dhe provoni vetëm ata përsëri.` : ""}{" "}
-              <Link className="u-link" href="/issuer">Shko te lista</Link>
-            </div>
-          )}
           <table className="u-table stack">
             <thead><tr><th>#</th><th>Mbajtësi</th><th>Programi</th><th>Nota</th><th>Lëshuar</th><th>Rezultati</th></tr></thead>
             <tbody>
@@ -112,12 +138,12 @@ export default function BulkIssuePage() {
                 const res = results[r.row];
                 return (
                   <tr key={r.row}>
-                    <td data-label="#">{r.row}</td>
-                    <td data-label="Mbajtësi">{r.body.holderName || "—"}</td>
+                    <td data-label="#" className="u-mono">{r.row}</td>
+                    <td data-label="Mbajtësi"><span className="u-cell-main">{r.body.holderName || "—"}</span></td>
                     <td data-label="Programi">{r.body.programme || "—"}</td>
                     <td data-label="Nota">{r.body.grade || "—"}</td>
-                    <td data-label="Lëshuar">{r.body.issuedOn || "—"}</td>
-                    <td data-label="Rezultati">
+                    <td data-label="Lëshuar" className="u-mono">{r.body.issuedOn || "—"}</td>
+                    <td data-label="Rezultati" aria-live="polite">
                       {!res && (r.errors.length ? <span className="u-badge red">{r.errors.join(", ")}</span> : <span className="u-badge grey">Gati</span>)}
                       {res?.state === "waiting" && <span className="u-badge grey">Në pritje</span>}
                       {res?.state === "running" && <span className="u-badge amber">Duke lëshuar…</span>}

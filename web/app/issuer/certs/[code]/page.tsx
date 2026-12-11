@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Ban, PencilLine } from "lucide-react";
+import { Ban, FileBadge, PencilLine, SearchX, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, CopyButton, Dialog, PdfButton, QrImage, Skeleton, Spinner, useTitle } from "../../_ui/components";
 import { errorText } from "../../_ui/hooks";
+import { PageHeader } from "../../_ui/kit";
+import { ProofPanel } from "../../_ui/ProofPanel";
 
 type Mode = "revoke" | "correct" | null;
 
@@ -18,6 +20,7 @@ export default function CertDetail() {
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [mode, setMode] = useState<Mode>(null);
+  const [rev, setRev] = useState(0); // bumps the proof panel after a new version
   useTitle(decoded);
 
   useEffect(() => {
@@ -26,10 +29,11 @@ export default function CertDetail() {
 
   const close = useCallback(() => setMode(null), []);
 
-  if (cert === undefined) return err ? <div className="u-alert err">{err}</div> : <div className="u-card"><Skeleton rows={6} /></div>;
+  if (cert === undefined) return err ? <div className="u-alert err" role="alert">{err}</div> : <><div className="u-skel" style={{ width: 260, height: 28 }} /><div className="u-split" style={{ marginTop: 20 }}><div className="u-card"><Skeleton rows={7} /></div><div className="u-card"><Skeleton rows={7} /></div></div></>;
   if (cert === null)
     return (
       <div className="u-card u-empty">
+        <div className="u-empty-ico"><SearchX size={26} aria-hidden /></div>
         <b>Certifikata {decoded} nuk u gjet</b>Mund të jetë e një institucioni tjetër ose kodi është shkruar gabim.
         <div style={{ marginTop: 14 }}><Link className="u-btn ghost" href="/issuer">Kthehu te lista</Link></div>
       </div>
@@ -38,34 +42,47 @@ export default function CertDetail() {
   const revoked = cert.status === "revoked";
   return (
     <>
-      <Link className="u-link" href="/issuer"><ArrowLeft size={15} aria-hidden style={{ verticalAlign: "-2px" }} /> Certifikatat</Link>
-      <div className="u-row" style={{ margin: "10px 0 16px" }}>
-        <h1 className="u-h1 u-mono" style={{ margin: 0 }}>{cert.code}</h1><CopyButton text={cert.code} />
-        <CertStatusBadge c={cert} />
-      </div>
+      <PageHeader
+        back={{ href: "/issuer", label: "Certifikatat" }}
+        eyebrow="Certifikata"
+        title={<span className="u-mono" style={{ fontSize: "inherit", letterSpacing: 0 }}>{cert.code}</span>}
+        actions={<PdfButton cert={cert} />}
+      >
+        <div className="u-row" style={{ gap: 8, marginTop: 8 }}><CertStatusBadge c={cert} /><span className="u-badge grey plain">v{cert.version}</span><CopyButton text={cert.code} label="Kopjo kodin" /></div>
+      </PageHeader>
       {ok && <div className="u-alert ok" role="status">{ok}</div>}
       {cert.warning && <div className="u-alert warn">{cert.warning}</div>}
       {!cert.readBack && <div className="u-alert err">Versioni i fundit nuk është konfirmuar nga zinxhiri.</div>}
 
-      <div className="u-card u-row" style={{ alignItems: "flex-start" }}>
-        <QrImage text={cert.verifyUrl} />
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", fontSize: 14 }}>
-            <dt className="u-muted">Mbajtësi</dt><dd style={{ margin: 0 }}>{cert.holderName}</dd>
-            <dt className="u-muted">Programi</dt><dd style={{ margin: 0 }}>{cert.programme}</dd>
-            <dt className="u-muted">Lëshuar më</dt><dd style={{ margin: 0 }}>{cert.issuedOn}</dd>
-            <dt className="u-muted">Versioni</dt><dd style={{ margin: 0 }}>v{cert.version}</dd>
-            <dt className="u-muted">TAR</dt><dd style={{ margin: 0 }} className="u-mono">{cert.tarId}</dd>
-            <dt className="u-muted">Verifikimi</dt>
-            <dd style={{ margin: 0 }}><a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a><CopyButton text={cert.verifyUrl} label="Kopjo lidhjen" /></dd>
-          </dl>
-          <div className="u-row" style={{ marginTop: 16 }}>
-            <PdfButton cert={cert} />
-            {!revoked && <button className="u-btn amber" onClick={() => { setOk(""); setMode("correct"); }}><PencilLine size={16} aria-hidden /> Korrigjo notën</button>}
-            {!revoked && <button className="u-btn danger" onClick={() => { setOk(""); setMode("revoke"); }}><Ban size={16} aria-hidden /> Revoko</button>}
+      <div className="u-split">
+        <div>
+          <div className="u-card">
+            <div className="u-section-title"><span className="u-si"><FileBadge size={16} aria-hidden /></span><b>Të dhënat</b></div>
+            <div className="u-ticket">
+              <QrImage text={cert.verifyUrl} size={168} />
+              <dl className="u-dl">
+                <dt>Mbajtësi</dt><dd>{cert.holderName}</dd>
+                <dt>Programi</dt><dd>{cert.programme}</dd>
+                <dt>Lëshuar më</dt><dd className="u-mono">{cert.issuedOn}</dd>
+                <dt>Versioni</dt><dd>v{cert.version}</dd>
+                <dt>Verifikimi</dt>
+                <dd><a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a><CopyButton text={cert.verifyUrl} label="Kopjo lidhjen" /></dd>
+              </dl>
+            </div>
           </div>
-          {revoked && <p className="u-muted" style={{ marginTop: 12 }}>E revokuar. Versionet e mëparshme mbeten të lexueshme për verifikuesit.</p>}
+          {revoked ? (
+            <div className="u-alert info">E revokuar. Versionet e mëparshme mbeten të lexueshme për verifikuesit.</div>
+          ) : (
+            <div className="u-card u-danger">
+              <div className="u-section-title"><span className="u-si"><TriangleAlert size={16} aria-hidden /></span><div><b>Ndryshime publike</b><small>Secila shton një version të ri në Registry. Asnjëra nuk fshin historinë.</small></div></div>
+              <div className="u-row" style={{ gap: 8 }}>
+                <button className="u-btn amber" onClick={() => { setOk(""); setMode("correct"); }}><PencilLine size={16} aria-hidden /> Korrigjo notën</button>
+                <button className="u-btn danger" onClick={() => { setOk(""); setMode("revoke"); }}><Ban size={16} aria-hidden /> Revoko</button>
+              </div>
+            </div>
+          )}
         </div>
+        <aside><ProofPanel key={rev} code={cert.code} /></aside>
       </div>
 
       {mode && (
@@ -74,7 +91,7 @@ export default function CertDetail() {
           cert={cert}
           onClose={close}
           onDone={(c) => {
-            setCert(c); setMode(null);
+            setCert(c); setMode(null); setRev((n) => n + 1);
             toast.success(mode === "revoke" ? `${c.code} u revokua` : `${c.code} u korrigjua`, { description: `Versioni i ri: v${c.version}` });
             setOk(mode === "revoke" ? `U revokua (v${c.version}). Verifikimi tani tregon "revokuar" me arsyen.` : `U korrigjua (v${c.version}). Verifikimi tregon "ndryshuar", v1 mbetet e lexueshme.`);
           }}
