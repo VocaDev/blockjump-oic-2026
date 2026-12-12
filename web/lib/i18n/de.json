@@ -144,6 +144,8 @@
   "f4.sig.invalid": "Signatur ungültig",
   "f4.sig.unsigned": "Nicht signiert (älterer Eintrag)",
   "f4.sig.unsigned.d": "Erfasst, bevor die Schule einen Signaturschlüssel veröffentlicht hat.",
+  "custody.school": "Schlüssel bei der Schule",
+  "custody.platform": "Schlüssel bei der Plattform (Pilot)",
   "adv.sig": "Signaturschlüssel der Schule",
   "adv.sig.v": "v{v} · Fingerabdruck {fp} · veröffentlicht in Version {iv} des Ausstellers",
   "adv.sig.none": "keiner (Eintrag aus der Zeit vor Schulschlüsseln)",

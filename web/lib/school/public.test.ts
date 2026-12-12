@@ -83,3 +83,15 @@ describe("public school page props", () => {
     expect(cleanLogo("data:image/png;base64,AA")).toBeNull();
   });
 });
+
+describe("public school page: who holds the signing key", () => {
+  const props = (organization_key: Record<string, unknown>) =>
+    toSchoolPublic({ name: "X", issuerId: "ISS-X" }, [{ n: 1, raw: issuerRaw("verified", { organization_key }), blockNumber: 5 }], new Map(), { total: 0, active: 0 })!;
+  const key = { alg: "ES256", public_key: "MFkw", keyVersion: 2, keyCreatedAt: "2026-12-12T00:00:00Z", issued: "2026-12-12T00:00:00Z" };
+  it("school, platform (older versions have no custody field) or nothing when no key is published", () => {
+    expect(props({ ...key, custody: "school" }).keyCustody).toBe("school");
+    expect(props(key).keyCustody).toBe("platform");
+    expect(props({ ...key, custody: "anything" }).keyCustody).toBe("platform");
+    expect(props({ public_key: "not-used-in-poc" })).not.toHaveProperty("keyCustody");
+  });
+});

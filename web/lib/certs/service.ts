@@ -1,17 +1,20 @@
 // A7: certificates, issuers and the public record, on Postgres + the Registry (real mode).
 // Order of every write: Registry (with chain read-back) FIRST, our DB after. A failed read-back
 // throws RegistryError (502) and leaves nothing behind that says "issued".
-import { createHash } from "node:crypto";
+// Signing: a platform-held key signs here. A school-held key never reaches us: issue/correct then returns a
+// SignRequest (the exact payload), the school's browser signs it, and finishSigned() checks the signature
+// against the key published in the ISSUER TAR BEFORE anything is written.
+import { createHash, randomBytes } from "node:crypto";
 import type { Pool } from "pg";
-import type { CertSummary, IssueCertBody, IssuerStatusBody, IssuerSummary, Me, PublicRecord, UpdateCertBody } from "@/lib/api/types";
+import type { CertSummary, IssueCertBody, IssuerStatusBody, IssuerSummary, Me, PublicRecord, SignRequest, UpdateCertBody } from "@/lib/api/types";
 import { HttpError } from "@/lib/api/errors";
 import { audit } from "@/lib/auth/service";
 import { parseTarId } from "@/lib/chain/client";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import { findTemplate } from "@/lib/templates/store";
 import type { Registry } from "@/lib/registry/client";
-import { getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
-import { orgKeyOf, signTar } from "@/lib/tar/sig";
+import { addSchoolKey, currentKey, getOrCreateKey, orgKeyField, signingKey, type IssuerKey } from "@/lib/keys";
+import { orgKeyOf, signTar, verifyTarSig } from "@/lib/tar/sig";
 import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
 import { isNui, isVerified, readAccreditation, type Accreditation } from "@/lib/issuers/details";
 import { ensureNuiColumns } from "@/lib/issuers/schema";
@@ -84,15 +87,16 @@ function currentStatus(org: IssuerOrg, facts: IssuerFacts): IssuerStatus {
   return org.needsVerification && isVerified(facts.status) ? "pending" : facts.status;
 }
 
-function issuerSummary(org: IssuerOrg, facts: IssuerFacts): IssuerSummary {
+function issuerSummary(org: IssuerOrg, facts: IssuerFacts, key?: IssuerKey | null): IssuerSummary {
   const accreditation = readAccreditation(facts.data.accreditation);
   return { issuerId: org.issuerId, tarId: org.tarId ?? "", name: org.name, orgId: org.id, nui: org.nui,
     status: currentStatus(org, facts), version: facts.version, ...(accreditation ? { accreditation } : {}),
-    website: org.website, emailVerified: org.emailVerified, emailDomain: org.emailVerified && org.contactEmail ? emailDomainOf(org.contactEmail) : null };
+    website: org.website, emailVerified: org.emailVerified, emailDomain: org.emailVerified && org.contactEmail ? emailDomainOf(org.contactEmail) : null,
+    ...(key ? { signingKey: { keyVersion: key.keyVersion, custody: key.custody, publicKey: key.publicSpki } } : {}) };
 }
 
 /** The school's own view: the same plus the address itself (never public). */
-const ownSummary = (org: IssuerOrg, facts: IssuerFacts): IssuerSummary => ({ ...issuerSummary(org, facts), contactEmail: org.contactEmail });
+const ownSummary = (org: IssuerOrg, facts: IssuerFacts, key?: IssuerKey | null): IssuerSummary => ({ ...issuerSummary(org, facts, key), contactEmail: org.contactEmail });
 
 async function ownIssuer(d: Deps, user: Me): Promise<IssuerOrg> {
   const org = await issuerOrgBy(d.pool, "id", user.orgId);
@@ -101,12 +105,11 @@ async function ownIssuer(d: Deps, user: Me): Promise<IssuerOrg> {
 }
 
 /**
- * The school's signing key, published in its ISSUER TAR before first use: if the latest confirmed ISSUER
- * version does not carry the current public key, a new ISSUER version (same status) is written first.
- * So the verify page always finds the key in the ISSUER version in force at the certificate's block.
+ * Publishes key `k` in the ISSUER TAR before first use: if the latest confirmed ISSUER version does not carry it,
+ * a new ISSUER version (same status) is written first. So the verify page always finds the key in the ISSUER
+ * version in force at the certificate's block.
  */
-async function issuerSigner(d: Deps, org: IssuerOrg & { tarId: string }): Promise<{ key: CryptoKey; keyVersion: number }> {
-  const k = await getOrCreateKey(d.pool, org.id);
+async function ensureKeyPublished(d: Deps, org: IssuerOrg & { tarId: string }, k: IssuerKey): Promise<void> {
   await withLock(org.tarId, async () => {
     const f = await issuerFacts(d, org.tarId);
     const published = orgKeyOf(f.data);
@@ -116,10 +119,102 @@ async function issuerSigner(d: Deps, org: IssuerOrg & { tarId: string }): Promis
       ...f.data,
       organization_key: orgKeyField(k, issued),
       keyVersion: k.keyVersion,
-      reason: `signing key v${k.keyVersion} published`,
+      reason: `signing key v${k.keyVersion} published${k.custody === "school" ? " (held by the school)" : ""}`,
     });
   });
-  return { key: await signingKey(d.pool, org.id, k.keyVersion), keyVersion: k.keyVersion };
+}
+
+type Signer =
+  | { custody: "platform"; key: CryptoKey; keyVersion: number }
+  | { custody: "school"; keyVersion: number; publicSpki: string };
+
+/** The school's current key, published first. Only a platform-held key comes with a private key to sign here. */
+async function issuerSigner(d: Deps, org: IssuerOrg & { tarId: string }): Promise<Signer> {
+  const k = await getOrCreateKey(d.pool, org.id);
+  await ensureKeyPublished(d, org, k);
+  return k.custody === "school"
+    ? { custody: "school", keyVersion: k.keyVersion, publicSpki: k.publicSpki }
+    : { custody: "platform", key: await signingKey(d.pool, org.id, k.keyVersion), keyVersion: k.keyVersion };
+}
+
+// ---- school-held keys: the payload goes to the browser and comes back signed ----
+
+type Draft = {
+  userId: string;
+  orgId: string;
+  payload: Record<string, unknown>;
+  expires: number;
+  /** takes the locks again, re-checks, verifies the signature, writes */
+  finish: (signed: Record<string, unknown>) => Promise<CertSummary>;
+};
+const DRAFT_TTL_MS = 10 * 60_000;
+const MAX_DRAFTS = 5;
+const drafts = ((globalThis as typeof globalThis & { uraSignDrafts?: Map<string, Draft> }).uraSignDrafts ??= new Map());
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/** Platform key: sign and write now. School key: keep the write for later and hand the exact payload to the browser. */
+async function signOrAsk(user: Me, org: IssuerOrg, signer: Signer, payload: Record<string, unknown>,
+  write: (signed: Record<string, unknown>) => Promise<CertSummary>,
+  finish: (signed: Record<string, unknown>) => Promise<CertSummary>): Promise<CertSummary | SignRequest> {
+  if (signer.custody === "platform") return write(await signTar(payload, signer.key, signer.keyVersion));
+  const { issuerSig: _old, ...rest } = payload;
+  void _old;
+  const unsigned = { ...rest, keyVersion: signer.keyVersion };
+  const now = Date.now();
+  // expired drafts go; a user keeps at most MAX_DRAFTS open (each may hold a 10 MB PDF): the oldest is dropped
+  const mine: string[] = [];
+  for (const [id, x] of drafts) if (x.expires < now) drafts.delete(id); else if (x.userId === user.id) mine.push(id);
+  for (const id of mine.slice(0, Math.max(0, mine.length - MAX_DRAFTS + 1))) drafts.delete(id);
+  const draftId = randomBytes(18).toString("base64url");
+  drafts.set(draftId, { userId: user.id, orgId: org.id, payload: unsigned, expires: now + DRAFT_TTL_MS, finish });
+  return {
+    needsSignature: true, draftId, issuerId: org.issuerId, keyVersion: signer.keyVersion, publicKey: signer.publicSpki,
+    payload: unsigned, expiresAt: new Date(now + DRAFT_TTL_MS).toISOString(),
+  };
+}
+
+/**
+ * Before a school-signed write: the key is still the school's current key, it is the one in the latest confirmed
+ * ISSUER version, and the signature verifies against it. Otherwise nothing is written.
+ */
+async function checkSchoolSignature(d: Deps, org: IssuerOrg & { tarId: string }, signed: Record<string, unknown>): Promise<void> {
+  const k = await currentKey(d.pool, org.id);
+  const published = orgKeyOf((await issuerFacts(d, org.tarId)).data);
+  if (!k || k.custody !== "school" || published?.public_key !== k.publicSpki || published.keyVersion !== k.keyVersion || signed.keyVersion !== k.keyVersion)
+    throw new HttpError(409, "key_changed", "The school's signing key changed in the meantime. Nothing was written; start again.");
+  if (!(await verifyTarSig(signed, k.publicSpki)))
+    throw new HttpError(400, "bad_signature", "The signature does not match the school's published key. Nothing was written.");
+}
+
+/** Second step for a school-held key: the browser's signature over the draft payload. Single use, 10 minutes. */
+export async function finishSigned(user: Me, draftId: unknown, issuerSig: unknown): Promise<CertSummary> {
+  const draft = typeof draftId === "string" ? drafts.get(draftId) : undefined;
+  if (!draft || draft.userId !== user.id || draft.orgId !== user.orgId || draft.expires < Date.now())
+    throw new HttpError(404, "draft_not_found", "This signing request has expired or does not exist. Start again.");
+  drafts.delete(draftId as string);
+  if (typeof issuerSig !== "string" || issuerSig.length > 200 || !B64.test(issuerSig))
+    throw new HttpError(400, "bad_signature", "The signature does not match the school's published key. Nothing was written.");
+  return draft.finish({ ...draft.payload, issuerSig });
+}
+
+const done = (r: CertSummary | SignRequest): CertSummary => {
+  if ("needsSignature" in r) throw new HttpError(409, "school_key_required", "This school holds its own key: sign in the school's browser.");
+  return r;
+};
+
+/** A new key held by the school: only its public key (already checked by the route) is stored and published. */
+export async function publishSchoolKey(d: Deps, user: Me, publicSpki: string): Promise<IssuerSummary> {
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    if (!org.tarId) throw new HttpError(409, "issuer_not_registered", "Your school has no issuer record yet.");
+    const used = await d.pool.query("SELECT 1 FROM issuer_keys WHERE org_id = $1 AND public_spki = $2", [org.id, publicSpki]);
+    if (used.rowCount) throw new HttpError(409, "key_in_use", "This key was already published for your school.");
+    // DB row first, then the ISSUER version. If that write fails, the next issue publishes the key (ensureKeyPublished).
+    const k = await addSchoolKey(d.pool, org.id, publicSpki);
+    await ensureKeyPublished(d, { ...org, tarId: org.tarId }, k);
+    await audit(d.pool, user.id, "status", `${org.issuerId}:key-v${k.keyVersion}`);
+    return ownSummary(org, await issuerFacts(d, org.tarId), k);
+  });
 }
 
 type CertRow = {
@@ -161,6 +256,11 @@ export async function listCerts(d: Deps, user: Me): Promise<CertSummary[]> {
 }
 
 export async function issueCert(d: Deps, user: Me, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary> {
+  return done(await issueCertOrSign(d, user, b, originalPdf));
+}
+
+/** Issues now (platform key), or returns the payload for the school's browser to sign (school key). */
+export async function issueCertOrSign(d: Deps, user: Me, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary | SignRequest> {
   if (originalPdf && b.templateId !== undefined)
     throw new HttpError(400, "unexpected_template", "Choose a design only when generating a new PDF.");
   return withLock(`issuer:${user.orgId}`, async () => {
@@ -182,16 +282,16 @@ export async function issueCert(d: Deps, user: Me, b: IssueCertBody, originalPdf
 
 /** Used by the seed to create the historical suspended-school example. */
 export async function issueSeedSuspendedCertificate(d: Deps, user: Me, b: IssueCertBody): Promise<CertSummary> {
-  return withLock(`issuer:${user.orgId}`, async () => {
+  return done(await withLock(`issuer:${user.orgId}`, async () => {
     const org = await ownIssuer(d, user);
     const facts = await issuerFacts(d, org.tarId);
     if (org.id !== "org-b" || !org.tarId || facts.status !== "suspended")
       throw new Error("The suspended seed example requires Demo College B to be suspended.");
     return registerCertificate(d, user, { ...org, tarId: org.tarId }, facts, b);
-  });
+  }));
 }
 
-async function registerCertificate(d: Deps, user: Me, org: IssuerOrg & { tarId: string }, facts: IssuerFacts, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary> {
+async function registerCertificate(d: Deps, user: Me, org: IssuerOrg & { tarId: string }, facts: IssuerFacts, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary | SignRequest> {
   const template = b.templateId === undefined ? null : await findTemplate(d.pool, user.orgId, b.templateId);
   if (b.templateId !== undefined && !template) throw new HttpError(404, "template_missing", "This design is unavailable.");
   let code = newCode();
@@ -214,18 +314,35 @@ async function registerCertificate(d: Deps, user: Me, org: IssuerOrg & { tarId: 
     holderHash: holderHash(salt, b.holderName, b.holderDob), pdfSha256: sha256Bytes(pdf), status: "active", supersedes: 0, reason: "",
   });
   const signer = await issuerSigner(d, org);
-  const w = await d.registry.post(await signTar(originalPdf ? { ...tar, documentSource: "issuer_upload" } : tar, signer.key, signer.keyVersion));
-
-  const { rows } = await d.pool.query(
-    `INSERT INTO certificates (code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, issued_on, latest_version, status, pdf, template_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1,'active',$10,$11) RETURNING ${CERT_COLS}`,
-    [code, org.id, w.tarId, b.holderName, b.holderDob, salt, b.programme, b.grade, b.issuedOn, Buffer.from(pdf), b.templateId ?? null],
-  );
-  await audit(d.pool, user.id, "issue", code);
-  return summary(d, { ...rows[0], expires_on: b.expiresOn });
+  const write = async (signed: Record<string, unknown>) => {
+    const w = await d.registry.post(signed);
+    const { rows } = await d.pool.query(
+      `INSERT INTO certificates (code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, issued_on, latest_version, status, pdf, template_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1,'active',$10,$11) RETURNING ${CERT_COLS}`,
+      [code, org.id, w.tarId, b.holderName, b.holderDob, salt, b.programme, b.grade, b.issuedOn, Buffer.from(pdf), b.templateId ?? null],
+    );
+    await audit(d.pool, user.id, "issue", code);
+    return summary(d, { ...rows[0], expires_on: b.expiresOn });
+  };
+  // school key, second step: same checks as the first, under the same lock, then the signature, then the write
+  const finish = (signed: Record<string, unknown>) => withLock(`issuer:${user.orgId}`, async () => {
+    const now = await ownIssuer(d, user);
+    requireVerifiedSchool(currentStatus(now, await issuerFacts(d, now.tarId)));
+    if (now.tarId !== org.tarId) throw new HttpError(409, "key_changed", "The school's record changed in the meantime. Nothing was written; start again.");
+    if ((await d.pool.query("SELECT 1 FROM certificates WHERE code = $1", [code])).rowCount)
+      throw new HttpError(409, "code_taken", "Start again: this certificate code was taken in the meantime.");
+    await checkSchoolSignature(d, org, signed);
+    return write(signed);
+  });
+  return signOrAsk(user, org, signer, originalPdf ? { ...tar, documentSource: "issuer_upload" } : tar, write, finish);
 }
 
 export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCertBody, replacement?: Uint8Array): Promise<CertSummary> {
+  return done(await updateCertOrSign(d, user, rawCode, b, replacement));
+}
+
+/** Corrects or revokes now (platform key), or returns the next version's payload for the school's browser to sign. */
+export async function updateCertOrSign(d: Deps, user: Me, rawCode: string, b: UpdateCertBody, replacement?: Uint8Array): Promise<CertSummary | SignRequest> {
   const code = rawCode;
   const found = await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE code = $1 AND org_id = $2`, [code, user.orgId]);
   if (!found.rows[0]) throw new HttpError(404, "not_found", `No certificate ${code} in your organisation`);
@@ -261,15 +378,28 @@ export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCe
       }, template);
       next = { ...prev, status: "active", supersedes: last.n, reason: b.reason, pdfSha256: sha256Bytes(pdf) };
     }
-    const signer = await issuerSigner(d, { ...org, tarId: org.tarId });
-    const w = await d.registry.put(cur.tar_id, await signTar(next, signer.key, signer.keyVersion));
-    const status = b.action === "revoke" ? "revoked" : "active";
-    const { rows } = await d.pool.query(
-      `UPDATE certificates SET latest_version = $2, status = $3, grade = $4, pdf = COALESCE($5, pdf) WHERE code = $1 RETURNING ${CERT_COLS}`,
-      [code, w.version, status, grade, pdf ? Buffer.from(pdf) : null],
-    );
-    await audit(d.pool, user.id, b.action, code);
-    return summary(d, { ...rows[0], expires_on: expiresOn });
+    const issuerOrg = { ...org, tarId: org.tarId };
+    const signer = await issuerSigner(d, issuerOrg);
+    const write = async (signed: Record<string, unknown>) => {
+      const w = await d.registry.put(cur.tar_id, signed);
+      const status = b.action === "revoke" ? "revoked" : "active";
+      const { rows } = await d.pool.query(
+        `UPDATE certificates SET latest_version = $2, status = $3, grade = $4, pdf = COALESCE($5, pdf) WHERE code = $1 RETURNING ${CERT_COLS}`,
+        [code, w.version, status, grade, pdf ? Buffer.from(pdf) : null],
+      );
+      await audit(d.pool, user.id, b.action, code);
+      return summary(d, { ...rows[0], expires_on: expiresOn });
+    };
+    // school key, second step: nothing changed since the first (same latest version, still allowed), then the signature
+    const finish = (signed: Record<string, unknown>) => withLock(`issuer:${user.orgId}`, () => withLock(cur.tar_id, async () => {
+      const now = await ownIssuer(d, user);
+      if (b.action === "correct") requireVerifiedSchool(currentStatus(now, await issuerFacts(d, now.tarId)));
+      const latest = (await d.registry.index.versions(cur.tar_id)).filter((x) => x.readBackOk).at(-1);
+      if (latest?.n !== last.n) throw new HttpError(409, "changed_meanwhile", `${code} changed in the meantime. Nothing was written; start again.`);
+      await checkSchoolSignature(d, issuerOrg, signed);
+      return write(signed);
+    }));
+    return signOrAsk(user, org, signer, next, write, finish);
   }));
 }
 
@@ -297,7 +427,7 @@ export async function listIssuers(d: Deps, user?: Me): Promise<IssuerSummary[]> 
 
 export async function getIssuerProfile(d: Deps, user: Me): Promise<IssuerSummary> {
   const org = await ownIssuer(d, user);
-  return ownSummary(org, await issuerFacts(d, org.tarId));
+  return ownSummary(org, await issuerFacts(d, org.tarId), await currentKey(d.pool, org.id));
 }
 
 type CodeRow = { state: CodeState } | undefined;

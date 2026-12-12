@@ -144,6 +144,8 @@
   "f4.sig.invalid": "Nënshkrim i pavlefshëm",
   "f4.sig.unsigned": "Pa nënshkrim (regjistrim i vjetër)",
   "f4.sig.unsigned.d": "U regjistrua para se shkolla të publikonte një çelës nënshkrimi.",
+  "custody.school": "Çelësi mbahet nga shkolla",
+  "custody.platform": "Çelësi mbahet nga platforma (pilot)",
   "adv.sig": "Çelësi i nënshkrimit të shkollës",
   "adv.sig.v": "v{v} · gjurma {fp} · publikuar në versionin {iv} të institucionit",
   "adv.sig.none": "asnjë (regjistrim para çelësave të shkollave)",

@@ -7,7 +7,7 @@ import { checkSignatures, verifyCertificate } from "./verify";
 import { mockChainFromRecord } from "./chain";
 import { MOCK_CODES, mockOutcome } from "./mock";
 import type { ChainReader, VerifyResponse, VerifySuccess } from "./types";
-import { generateKeyPair, importPrivateKey, signTar } from "@/lib/tar/sig";
+import { generateKeyPair, importPrivateKey, signTar, toB64 } from "@/lib/tar/sig";
 
 const sha = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 const OWNER = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266";
@@ -430,10 +430,10 @@ describe("mock mode", () => {
 describe("signed by the school (ES256 key published in the ISSUER TAR)", async () => {
   const schoolB = await generateKeyPair();
   const schoolA = await generateKeyPair();
-  const keyedIssuer = (spki: string, keyVersion: number, status = "accredited") =>
+  const keyedIssuer = (spki: string, keyVersion: number, status = "accredited", custody?: "school") =>
     JSON.stringify({
       "@context": "urn:tar:eip155.31337:0xP1", accreditationRef: "DEMO-ACC-2024-17", effectiveFrom: "2024-09-01", issuerId: "ISS-B", keyVersion,
-      name: "Demo College B", organization_key: { alg: "ES256", issued: "2026-12-12T00:00:00Z", keyCreatedAt: "2026-12-12T09:00:00Z", keyVersion, public_key: spki },
+      name: "Demo College B", organization_key: { alg: "ES256", issued: "2026-12-12T00:00:00Z", keyCreatedAt: "2026-12-12T09:00:00Z", keyVersion, public_key: spki, ...(custody ? { custody } : {}) },
       status, type: "UraIssuer",
     });
   const sign = async (raw: string, pkcs8: string, keyVersion = 1) =>
@@ -513,6 +513,29 @@ describe("signed by the school (ES256 key published in the ISSUER TAR)", async (
     const placeholder = { raw: issuerRaw("accredited"), block: 40 };
     const { chain, record } = world([{ raw: certRaw(), block: 50 }], [issuerV1, placeholder]);
     expect(ok(await run(record, chain))).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
+  });
+
+  it("switch to a school-held key: older platform-signed certs stay valid; the platform key cannot sign after the switch", async () => {
+    // ISSUER v1 (block 10): platform-held key 1 · ISSUER v2 (block 30): school-held key 2, made in the school's browser
+    const device = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"])) as CryptoKeyPair;
+    const deviceSpki = toB64(await crypto.subtle.exportKey("spki", device.publicKey));
+    const issuerV2 = { raw: keyedIssuer(deviceSpki, 2, "accredited", "school"), block: 30 };
+    const issuers = [issuerV1, issuerV2];
+    const at = async (raw: string, block: number) => { const w = world([{ raw, block }], issuers); return ok(await run(w.record, w.chain)); };
+
+    const before = await at(await sign(certRaw(), schoolB.privatePkcs8, 1), 20);
+    expect(before).toMatchObject({ verdict: "valid", signature: { state: "valid", keyVersion: 1, custody: "platform" } });
+
+    const bySchool = JSON.stringify(await signTar(JSON.parse(certRaw()), device.privateKey, 2));
+    expect(await at(bySchool, 40)).toMatchObject({ verdict: "valid", signature: { state: "valid", keyVersion: 2, custody: "school" } });
+
+    // after the switch, the platform's old key is refused whether the cert claims key 1 (older) or key 2
+    expect(await at(await sign(certRaw(), schoolB.privatePkcs8, 1), 40)).toMatchObject({ verdict: "forged", signature: { state: "invalid", keyVersion: 2, custody: "school" } });
+    expect(await at(await sign(certRaw(), schoolB.privatePkcs8, 2), 40)).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
+    // and an unsigned one is a downgrade, not a legacy record
+    expect((await at(certRaw(), 40)).notes[0]).toMatchObject({ key: "sig_missing" });
+    // a school-signed cert backdated before the switch is checked against the key in force then: refused
+    expect(await at(bySchool, 20)).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
   });
 
   it("an earlier signed version makes a later unsigned one 'missing', even with no key in force", async () => {

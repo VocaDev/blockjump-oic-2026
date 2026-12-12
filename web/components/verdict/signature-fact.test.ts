@@ -11,6 +11,11 @@ describe("fifth fact: signed by the school", () => {
     expect(signatureFact(r({ signature: { state: "valid", keyVersion: 1, fingerprint: "ab12 cd34 ef56 7890", issuerVersion: 1 } }), t))
       .toEqual({ tone: "green", state: "f4.sig.valid", detail: 'f4.sig.valid.d{"v":1,"fp":"ab12 cd34 ef56 7890"}' });
   });
+  it("custody is a neutral line in the detail, the same for both holders", () => {
+    const s = (custody: "school" | "platform") => signatureFact(r({ signature: { state: "valid", keyVersion: 2, fingerprint: "ab12", custody } }), t);
+    expect(s("school")).toMatchObject({ tone: "green", detail: 'f4.sig.valid.d{"v":2,"fp":"ab12"} · custody.school' });
+    expect(s("platform")?.detail).toMatch(/· custody\.platform$/);
+  });
   it("invalid → red with the reason", () => {
     const f = signatureFact(r({ verdict: "forged", signature: { state: "invalid", keyVersion: 1 }, notes: [{ key: "sig_invalid", params: { n: 1 } }] }), t);
     expect(f).toMatchObject({ tone: "red", state: "f4.sig.invalid", detail: 'note.sig_invalid{"n":1}' });

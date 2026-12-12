@@ -18,9 +18,11 @@ import type {
   Role,
   SavedCheck,
   SavedCheckSummary,
+  SignRequest,
   UpdateCertBody,
 } from "./types";
 import { ApiError } from "./errors";
+import { signOnDevice } from "@/lib/keys/device";
 
 export { ApiError };
 
@@ -34,6 +36,8 @@ export type ClientOptions = {
   /** Extra headers, e.g. a Cookie header when calling from Node. */
   headers?: Record<string, string>;
   fetch?: typeof fetch;
+  /** Signs a SignRequest when the school holds its own key. Default: the key in this browser (lib/keys/device). */
+  signer?: (req: SignRequest) => Promise<string>;
 };
 
 function certificateSubmission(body: IssueCertBody | UpdateCertBody, file?: File) {
@@ -78,6 +82,15 @@ export function createApiClient(opts: ClientOptions = {}) {
 
   const seg = encodeURIComponent;
 
+  /** 201/200 = done. 202 = the school holds its own key: sign the exact payload here, then send only the signature. */
+  async function signedWrite(method: string, path: string, body: unknown): Promise<CertSummary> {
+    const res = await send(method, path, body);
+    if (res.status !== 202) return res.json() as Promise<CertSummary>;
+    const req = (await res.json()) as SignRequest;
+    const issuerSig = await (opts.signer ?? signOnDevice)(req);
+    return json<CertSummary>("POST", "/api/certs/sign", { draftId: req.draftId, issuerSig });
+  }
+
   return {
     // auth
     login: (email: string, password: string) => json<Me>("POST", "/api/auth/login", { email, password }),
@@ -87,9 +100,9 @@ export function createApiClient(opts: ClientOptions = {}) {
 
     // certificates (issuer_admin, issuer_staff)
     listCerts: () => json<CertSummary[]>("GET", "/api/certs"),
-    issueCert: (body: IssueCertBody, file?: File) => json<CertSummary>("POST", "/api/certs", certificateSubmission(body, file)),
+    issueCert: (body: IssueCertBody, file?: File) => signedWrite("POST", "/api/certs", certificateSubmission(body, file)),
     updateCert: (code: string, body: UpdateCertBody, file?: File) =>
-      json<CertSummary>("PUT", `/api/certs/${seg(code)}`, certificateSubmission(body, file)),
+      signedWrite("PUT", `/api/certs/${seg(code)}`, certificateSubmission(body, file)),
     certPdf: async (code: string) =>
       new Uint8Array(await (await send("GET", `/api/certs/${seg(code)}/pdf`)).arrayBuffer()),
     /** For <a href> and <iframe src>: the PDF URL, no fetch. */
@@ -103,6 +116,8 @@ export function createApiClient(opts: ClientOptions = {}) {
     updateIssuerNui: (nui: string) => json<IssuerSummary>("PUT", "/api/issuers/profile", { nui }),
     sendSchoolEmailCode: (website: string, email: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email", { website, email }),
     confirmSchoolEmail: (code: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email/verify", { code }),
+    /** Publishes a key held by this school (public part only) as a new key version in its ISSUER TAR. */
+    publishSchoolKey: (publicKey: string) => json<IssuerSummary>("POST", "/api/issuers/key", { publicKey }),
     setIssuerStatus: (issuerId: string, body: IssuerStatusBody) =>
       json<IssuerSummary>("PUT", `/api/issuers/${seg(issuerId)}/status`, body),
     setIssuerAccreditation: (issuerId: string, body: Accreditation) =>

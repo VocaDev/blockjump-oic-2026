@@ -6,6 +6,9 @@ import { canonicalJson } from "./canonical";
 
 export const SIG_ALG = "ES256" as const;
 
+/** Who holds the private key: the school (non-extractable, in its browser) or the platform (pilot). */
+export type KeyCustody = "school" | "platform";
+
 /** `organization_key` of an ISSUER TAR version that publishes a signing key. */
 export type OrgKey = {
   alg: typeof SIG_ALG;
@@ -15,7 +18,12 @@ export type OrgKey = {
   /** ISO time, seconds precision */
   keyCreatedAt: string;
   issued: string;
+  /** "school" = the school holds the private key; absent (older versions) or "platform" = the platform holds it */
+  custody?: KeyCustody;
 };
+
+/** Custody of a published key, read from the hashed ISSUER bytes. Anything but "school" counts as platform-held. */
+export const custodyOf = (k: Pick<OrgKey, "custody">): KeyCustody => (k.custody === "school" ? "school" : "platform");
 
 const EC = { name: "ECDSA", namedCurve: "P-256" } as const;
 const SIGN = { name: "ECDSA", hash: "SHA-256" } as const;
