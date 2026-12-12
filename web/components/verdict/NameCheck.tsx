@@ -38,7 +38,7 @@ export function NameCheck({ code, name, onName, state, onState }: {
     <section className="vr-card" data-testid="name-check">
       <h2><UserCheck size={18} aria-hidden /> {t("name.title")}</h2>
       <p className="vr-hint" style={{ marginTop: 0 }}>{t("name.intro")}</p>
-      <form className="vr-row" onSubmit={submit} style={{ marginTop: 12 }}>
+      <form className="vr-row vr-name-form" onSubmit={submit} style={{ marginTop: 12 }}>
         <label className="vr-sr" htmlFor="name-check-input">{t("name.label")}</label>
         <input
           id="name-check-input"

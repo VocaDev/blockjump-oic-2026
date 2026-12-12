@@ -6,6 +6,7 @@ import { useRef, type ReactNode } from "react";
 import { BadgeCheck, Clock3, Lock, ShieldAlert, ShieldX } from "lucide-react";
 import { QrImage } from "./components";
 import { useLang } from "./lang";
+import { formatDay } from "@/lib/i18n/dict";
 
 export type DiplomaTone = "ok" | "warn" | "bad" | "pending" | "neutral";
 
@@ -48,7 +49,7 @@ export function Diploma({ issuerName, holderName, programme, issuedOn, code, ver
   interactive?: boolean;
   footer?: ReactNode;
 }) {
-  const { L } = useLang();
+  const { L, lang } = useLang();
   const el = useRef<HTMLDivElement>(null);
   const move = (e: React.PointerEvent) => {
     if (!interactive || e.pointerType !== "mouse" || !el.current) return;
@@ -78,7 +79,7 @@ export function Diploma({ issuerName, holderName, programme, issuedOn, code, ver
         <div className="u-dip-rule" aria-hidden />
         {programme && <div className="u-dip-prog">{programme}</div>}
         <div className="u-dip-meta">
-          <div><small>{L("Lëshuar më", "Issued on")}</small><b>{issuedOn || "—"}</b></div>
+          <div><small>{L("Lëshuar më", "Issued on")}</small><b>{issuedOn ? formatDay(lang, issuedOn) : "—"}</b>{/* "2026-12-12" → "12 Dec 2026"; an already formatted date passes through */}</div>
           <div><small>{L("Kodi", "Credential ID")}</small><b className="u-mono">{code}</b></div>
           <div><small>{L("Versioni", "Version")}</small><b>{version ? `v${version}` : "—"}</b></div>
         </div>
