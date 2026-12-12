@@ -21,7 +21,8 @@ async function main() {
     if (!isRecord(rec) || rec.code !== code) throw new Error(`Invalid or missing record for ${code}`);
     const result = await verifyCertificate(code, { fetchRecord: async () => rec, chainFor: async () => chain, recordSource: "bundle" });
     if (!result.ok) throw new Error(`${code}: ${result.error} (${result.message})`);
-    console.log(`${code}: ${result.result.verdict} (${result.result.reasons.join(", ")})`);
+    const sig = result.result.signature;
+    console.log(`${code}: ${result.result.verdict} (${result.result.reasons.join(", ")})${sig ? `; signed by the school: ${sig.state}${sig.keyVersion ? ` (key v${sig.keyVersion})` : ""}` : ""}`);
     if (result.result.verdict === "forged") process.exitCode = 1;
   }
 }

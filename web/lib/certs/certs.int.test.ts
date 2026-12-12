@@ -15,7 +15,11 @@ import { PgTarIndex } from "@/lib/db/tar-index";
 import { createRegistry } from "@/lib/registry/client";
 import { RegistryError } from "@/lib/registry/errors";
 import { certPdf, HttpError, issueCert, listCerts, listIssuers, publicRecord, setIssuerStatus, updateCert, type Deps } from "./service";
-import { buildIssuerTar } from "./tar";
+import { buildCertTar, buildIssuerTar } from "./tar";
+import { currentKey, decryptPrivate, getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
+import { orgKeyOf, signTar } from "@/lib/tar/sig";
+import { rpcReader } from "@/lib/verify/chain";
+import { verifyCertificate } from "@/lib/verify/verify";
 
 const REGISTRY_URL = process.env.REGISTRY_URL ?? "http://localhost:6060";
 const RPC_URL = process.env.RPC_URL ?? "http://localhost:8545";
@@ -62,8 +66,10 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     d = { pool, registry, certProfileTar: certProfile, issuerProfileTar: issuerProfile, verifyBase: "http://localhost:3000", rpcUrl: RPC_URL };
     for (const [orgId, issuerId, name] of [["org-a", "ISS-A", "Demo College A"], ["org-b", "ISS-B", "Demo College B"]] as const) {
       // A fresh ISSUER TAR per run: version numbers start at 1 and an earlier broken run cannot poison this one.
+      // A publishes its signing key in v1 (as the seed does); B has none yet, so its first issue publishes it.
+      const orgKey = orgId === "org-a" ? orgKeyField(await getOrCreateKey(pool, orgId), "2026-12-12T00:00:00Z") : undefined;
       const w = await registry.post(buildIssuerTar({
-        profileTar: issuerProfile, issuerId, name, accreditationRef: "DEMO-ACC-2024-17", status: "accredited", effectiveFrom: "2024-09-01", issuedAt: "2026-12-12T00:00:00Z",
+        profileTar: issuerProfile, issuerId, name, accreditationRef: "DEMO-ACC-2024-17", status: "accredited", effectiveFrom: "2024-09-01", issuedAt: "2026-12-12T00:00:00Z", orgKey,
       }));
       await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [orgId, w.tarId]);
     }
@@ -174,7 +180,11 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     const c = await issueCert(d, adminB, body);
     expect(c.warning).toMatch(/suspended/);
     const { contract } = parseTarId(s.tarId);
-    expect(await totalVersions(chain, contract)).toBe(s.version);
+    // B had no published key: its first issue wrote one more ISSUER version (same status) carrying the key
+    expect(await totalVersions(chain, contract)).toBe(s.version + 1);
+    const keyed = JSON.parse((await d.registry.index.versions(s.tarId)).at(-1)!.raw);
+    expect(keyed.status).toBe("suspended");
+    expect(orgKeyOf(keyed)?.public_key).toBe((await currentKey(pool, "org-b"))!.publicSpki);
     await setIssuerStatus(d, accreditor, "ISS-B", { status: "accredited", effectiveFrom: "2026-12-13", accreditationRef: "DEMO-ACC-2024-17" });
     await expect(setIssuerStatus(d, accreditor, "ISS-NOPE", { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "x" })).rejects.toMatchObject({ status: 404 });
   }, 120_000);
@@ -196,6 +206,56 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
       }
     await expect(publicRecord(d, "URA-ZZZZ-ZZZZ", { audit: true })).rejects.toBeInstanceOf(HttpError);
   }, 60_000);
+
+  it("school signatures: issued cert verifies 'signed'; a cert signed with ANOTHER school's key verifies red", async () => {
+    const reader = rpcReader(RPC_URL);
+    const check = (c: string, rec: Awaited<ReturnType<typeof publicRecord>>) =>
+      verifyCertificate(c, { fetchRecord: async () => rec, chainFor: async () => reader });
+    const good = await check(code, await publicRecord(d, code, { audit: false }));
+    expect(good.ok && good.result.signature?.state).toBe("valid");
+    expect(good.ok && good.result.verdict).not.toBe("forged");
+
+    // the platform wallet writes a cert in Demo College A's name, signed with Demo College B's key
+    const keyB = (await currentKey(pool, "org-b"))!;
+    const tarA = (await pool.query("SELECT issuer_tar_id FROM orgs WHERE id = 'org-a'")).rows[0].issuer_tar_id as string;
+    const fake = "URA-FAKE-SIGN";
+    const tar = buildCertTar({
+      profileTar: d.certProfileTar, code: fake, issuerId: "ISS-A", issuerTar: tarA, programme: "Nursing Assistant (Level 4)", issuedOn: "2026-12-12",
+      holderHash: "sha256:" + "0".repeat(64), pdfSha256: "0".repeat(64), status: "active", supersedes: 0, reason: "",
+    });
+    const w = await d.registry.post(await signTar(tar, await signingKey(pool, "org-b", keyB.keyVersion), 1));
+    const versions = async (t: string) =>
+      (await d.registry.index.versions(t)).filter((v) => v.readBackOk).map((v) => ({ n: v.n, raw: v.raw, blockNumber: v.blockNumber as number }));
+    const rec = {
+      code: fake, chainId: 31337, rpcUrl: RPC_URL,
+      cert: { tarId: w.tarId, versions: await versions(w.tarId) },
+      issuer: { tarId: tarA, name: "Demo College A", versions: await versions(tarA) },
+    };
+    const bad = await check(fake, rec);
+    expect(bad.ok && bad.result.verdict).toBe("forged");
+    expect(bad.ok && bad.result.signature?.state).toBe("invalid");
+    expect(bad.ok && bad.result.reasons[0]).toMatch(/signature does not match the school's key/);
+  }, 90_000);
+
+  it("an Albanian programme issues, revokes and verifies as signed (non-ASCII is escaped, not refused)", async () => {
+    const c = await issueCert(d, adminA, { ...body, programme: "Ndihmës Infermier (Niveli 4)" });
+    await updateCert(d, adminA, c.code, { action: "revoke", reason: "lëshuar gabimisht" });
+    const r = await verifyCertificate(c.code, { fetchRecord: async () => publicRecord(d, c.code, { audit: false }), chainFor: async () => rpcReader(RPC_URL) });
+    expect(r.ok && r.result).toMatchObject({ verdict: "revoked", programme: "Ndihmës Infermier (Niveli 4)", signature: { state: "valid" } });
+  }, 90_000);
+
+  it("the private keys appear in no TAR version and no public record", async () => {
+    const { rows } = await pool.query("SELECT org_id, private_enc FROM issuer_keys");
+    expect(rows.length).toBeGreaterThan(0);
+    const rec = JSON.stringify(await publicRecord(d, code, { audit: false }));
+    for (const r of rows) {
+      const pkcs8 = decryptPrivate(r.private_enc);
+      const hits = await pool.query("SELECT count(*)::int AS n FROM tar_versions WHERE strpos(raw, $1) > 0 OR strpos(raw, $2) > 0", [pkcs8, r.private_enc]);
+      expect(hits.rows[0].n).toBe(0);
+      expect(rec).not.toContain(pkcs8);
+      expect(rec).not.toContain(r.private_enc);
+    }
+  });
 
   it("a Registry write whose chain read-back fails is a 502 and no certificate row is left", async () => {
     const dead: Deps = { ...d, registry: createRegistry({ registryUrl: REGISTRY_URL, rpcUrl: "http://127.0.0.1:9", index: new PgTarIndex(pool) }) };

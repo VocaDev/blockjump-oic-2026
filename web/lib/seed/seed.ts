@@ -6,6 +6,7 @@ import { DEMO_ORGS, DEMO_USERS, seedDemoUsers } from "@/lib/auth/demo-users";
 import type { Registry } from "@/lib/registry/client";
 import { issueCert, setIssuerStatus, updateCert, type Deps } from "@/lib/certs/service";
 import { buildIssuerTar } from "@/lib/certs/tar";
+import { getOrCreateKey, orgKeyField } from "@/lib/keys";
 import { ensureSettings, getSetting, PROFILE_CERT_KEY, PROFILE_ISSUER_KEY, setSetting } from "./settings";
 
 export type SeedConfig = { pool: Pool; registry: Registry; verifyBase: string; rpcUrl: string; explorerBase?: string; log?: (s: string) => void };
@@ -74,10 +75,11 @@ export async function runSeed(cfg: SeedConfig): Promise<SeedResult> {
   await setSetting(pool, PROFILE_ISSUER_KEY, issuerProfileTar);
   await setSetting(pool, PROFILE_CERT_KEY, certProfileTar);
 
-  // 2. Issuers (version 1, accredited)
+  // 2. Issuers (version 1, accredited, with the school's signing key published)
   for (const [orgId, issuerId, name, since] of [["org-a", "ISS-A", "Demo College A", "2024-09-01"], ["org-b", "ISS-B", "Demo College B", "2024-09-01"]] as const) {
     await step(`issuer-${issuerId}`, `ISSUER TAR ${issuerId} (accredited)`, async () => {
-      const w = await registry.post(buildIssuerTar({ profileTar: issuerProfileTar, issuerId, name, accreditationRef: ACC_REF, status: "accredited", effectiveFrom: since, issuedAt: ISSUED_AT }));
+      const orgKey = orgKeyField(await getOrCreateKey(pool, orgId), ISSUED_AT);
+      const w = await registry.post(buildIssuerTar({ profileTar: issuerProfileTar, issuerId, name, accreditationRef: ACC_REF, status: "accredited", effectiveFrom: since, issuedAt: ISSUED_AT, orgKey }));
       await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [orgId, w.tarId]);
       return w.tarId;
     });

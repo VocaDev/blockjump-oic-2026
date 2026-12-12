@@ -39,6 +39,8 @@ services:
         sync: false
       - key: URA_STAFF_PASSWORD
         sync: false
+      - key: URA_KEY_ENCRYPTION_KEY   # encrypts the schools' signing keys; Render makes a random 256-bit value once
+        generateValue: true
       - key: REGISTRY_HOSTPORT
         fromService:
           name: ura-registry

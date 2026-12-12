@@ -71,6 +71,8 @@ services:
       NEXT_PUBLIC_VERIFY_BASE: "${NEXT_PUBLIC_VERIFY_BASE:-http://localhost:3000}"
       NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:8545}"
       NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
+      # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
+      URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 
   seed:
     # One-shot: profiles, issuers A/B, six demo certificates. Rerun = no-op (markers in the `settings` table).
