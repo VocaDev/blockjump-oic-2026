@@ -3,7 +3,7 @@
 // Record from the API (or the static index / an evidence file), bytes re-hashed here, chain read here.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Blocks, Database, Fingerprint, Info, ScanLine, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord } from "@/lib/api/types";
@@ -17,7 +17,7 @@ import { verifyCertificate } from "@/lib/verify/verify";
 import { AdvancedPanel } from "./Advanced";
 import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
-import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
+import { ErrorCard, FactsCard, ProofStrip, SchoolNotice, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
 import { TONE, isTrusted, isUnknown, verdictKey, type Tone } from "./labels";
 import { FourFacts } from "./FourFacts";
@@ -123,6 +123,9 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
     } catch { return null; }
   })();
 
+  // a code nobody registered: one clear message and a way forward, no certificate card, QR or proof panel for a thing that does not exist
+  const unknownRes = res?.ok && isUnknown(res.result);
+
   if (res && !res.ok && res.error === "absent") return <>{absent ?? t("lookup.unknown")}</>;
 
   return (
@@ -161,12 +164,19 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       {res?.ok && (
         <>
           <VerdictCard r={res.result} fileOther={fileOther} />
+          {unknownRes && (
+            <section className="vr-card" aria-label={t("unknown.again.title")}>
+              <h2><ScanLine size={18} aria-hidden /> {t("unknown.again.title")}</h2>
+              <p className="vr-hint" style={{ marginTop: 0 }}>{t("unknown.again.body")}</p>
+              <div className="vr-row" style={{ marginTop: 14 }}><Link className="vr-btn" href="/v"><ScanLine size={16} aria-hidden /> {t("unknown.again.btn")}</Link></div>
+            </section>
+          )}
           {!sample && res.result.verdict === "valid" && (
             <div className="vr-row" style={{ marginBottom: 16 }}><AddToLinkedIn r={res.result} /></div>
           )}
           {!sample && res.result.verdict !== "valid" && <NextStep code={res.result.code} issuerId={issuerIdOf(rec)} unknown={isUnknown(res.result)} />}
           {fakeSource && <TryToFake key={`${res.result.code}-${fakeSource.mode}`} source={fakeSource} />}
-          <div className="vr-layout">
+          {!unknownRes && <div className="vr-layout">
             <div className="vr-col">
               <Diploma
                 issuerName={res.result.issuerName ?? "—"}
@@ -185,16 +195,17 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />
+              <SchoolNotice r={res.result} />
               {res.result.versions.length > 0 && <FourFacts r={res.result} name={nameState} nameInput={nameInput} fileOther={fileOther} />}
               <FactsCard r={res.result} issuerId={issuerIdOf(rec)} />
               <VersionsCard r={res.result} />
             </div>
-          </div>
-          <AdvancedPanel r={res.result} bundleUrl={bundleUrl} />
+          </div>}
+          {!unknownRes && <AdvancedPanel r={res.result} bundleUrl={bundleUrl} />}
         </>
       )}
 
-      {res && showAnother && (
+      {res && showAnother && !unknownRes && (
         <div className="vr-row" style={{ marginTop: 6 }}>
           <Link className="vr-link" href="/v">
             <ArrowLeft size={16} aria-hidden /> {t("verify.another")}
