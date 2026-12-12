@@ -112,7 +112,9 @@ describe("decideVerdict via verifyCertificate", () => {
       expect(ok(await run(record, chain))).toMatchObject({ verdict: "valid", expiresOn: "2028-02-29" });
       vi.setSystemTime(new Date("2028-03-01T00:00:00Z"));
       expect(ok(await run(record, chain, PDF_V1))).toMatchObject({ verdict: "expired", pdf: "match_latest" });
-      expect(ok(await run(record, chain, PDF_V2)).verdict).toBe("forged");
+      const fileOnly = ok(await run(record, chain, PDF_V2));
+      expect(fileOnly.verdict).toBe("forged");
+      expect(fileOnly.expiresOn).toBe("2028-02-29"); // record intact: expiry still shown
       record.cert.versions[0].raw = certRaw({ expiresOn: "2030-03-01" });
       const altered = ok(await run(record, chain));
       expect(altered.verdict).toBe("forged");
