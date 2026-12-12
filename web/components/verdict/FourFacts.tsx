@@ -10,7 +10,7 @@ import "./verdict.css";
 
 type Tone = "green" | "amber" | "red" | "grey";
 
-export function FourFacts({ r, name, nameInput }: { r: VerifyOutcome; name: NameState; nameInput: boolean }) {
+export function FourFacts({ r, name, nameInput, fileOther = false }: { r: VerifyOutcome; name: NameState; nameInput: boolean; fileOther?: boolean }) {
   const { t, time, day } = useI18n();
   // when the record itself failed the check (anything but "only the file differs"), its facts are not shown
   const trusted = r.verdict !== "forged" || isFileOnly(r);
@@ -42,9 +42,9 @@ export function FourFacts({ r, name, nameInput }: { r: VerifyOutcome; name: Name
     else award = { tone: "green", state: t("f4.award.active"), detail: "" };
   }
 
-  const fileKey = { match_latest: "latest", match_older: "older", no_match: "none", not_given: "unchecked" }[r.pdf];
+  const fileKey = r.pdf === "no_match" && fileOther ? "other" : { match_latest: "latest", match_older: "older", no_match: "none", not_given: "unchecked" }[r.pdf];
   const file = {
-    tone: ({ latest: "green", older: "amber", none: "red", unchecked: "grey" } as const)[fileKey as "latest"],
+    tone: ({ latest: "green", older: "amber", none: "red", other: "red", unchecked: "grey" } as const)[fileKey as "latest"],
     state: t(`f4.file.${fileKey}`),
     detail: r.pdf === "not_given" ? t("f4.file.hint") : "",
   };

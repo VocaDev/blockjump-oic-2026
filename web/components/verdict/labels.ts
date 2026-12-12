@@ -35,5 +35,11 @@ export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${s}`)
 export function isFileOnly(r: { verdict: Verdict; notes: Note[] }): boolean {
   return r.verdict === "forged" && r.notes.some((n) => n.key === "pdf_no_match");
 }
-/** i18n key suffix for the headline: "forged_file" when only the file differs, else the verdict. */
-export const verdictKey = (r: { verdict: Verdict; notes: Note[] }): string => (isFileOnly(r) ? "forged_file" : r.verdict);
+/** Unknown code: nothing was registered under it (forged only because there is no record). */
+export const isUnknown = (r: { verdict: Verdict; notes: Note[] }) => r.verdict === "forged" && r.notes.some((n) => n.key === "not_registered");
+/** i18n key suffix for the headline: its own text for "file differs", "file belongs to another certificate" and "no such code". */
+export function verdictKey(r: { verdict: Verdict; notes: Note[] }, fileOther = false): string {
+  if (isUnknown(r)) return "not_found";
+  if (isFileOnly(r)) return fileOther ? "forged_other" : "forged_file";
+  return r.verdict;
+}

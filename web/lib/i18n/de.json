@@ -269,5 +269,13 @@
   "f4.name.hint": "Geben Sie den auf dem Dokument gedruckten Namen ein, um ihn zu prüfen.",
   "f4.na": "Nicht verfügbar: der Eintrag selbst hat die Prüfung nicht bestanden",
   "verdict.forged_file": "Datei stimmt nicht überein",
-  "verdict.forged_file.line": "Der Eintrag selbst ist in Ordnung, aber diese Datei weicht von der registrierten Datei ab (bearbeitet oder als neues PDF gespeichert). Bitten Sie die Einrichtung um das Original-PDF."
+  "verdict.forged_file.line": "Der Eintrag selbst ist in Ordnung, aber diese Datei weicht von der registrierten Datei ab (bearbeitet oder als neues PDF gespeichert). Bitten Sie die Einrichtung um das Original-PDF.",
+  "verdict.not_found": "Kein Zertifikat mit diesem Code",
+  "verdict.not_found.line": "Ura hat keinen Eintrag zu diesem Code. Prüfen Sie den Code auf Tippfehler oder fragen Sie die Einrichtung.",
+  "verdict.forged_other": "Diese Datei gehört zu einem anderen Zertifikat",
+  "verdict.forged_other.line": "Der Eintrag zu diesem Code ist in Ordnung, aber die abgelegte Datei ist für ein anderes Zertifikat registriert. Bitten Sie die Einrichtung um das PDF, das zu diesem Code gehört.",
+  "note.pdf_other": "Die Datei ist für ein anderes Zertifikat registriert.",
+  "pdf.result.other": "Diese Datei gehört zu einem anderen Zertifikat.",
+  "f4.file.other": "Gehört zu einem anderen Zertifikat",
+  "proof.hash.na": "Nichts neu zu berechnen"
 }

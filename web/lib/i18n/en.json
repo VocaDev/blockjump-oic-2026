@@ -269,5 +269,13 @@
   "f4.name.hint": "Type the name printed on the document to check it.",
   "f4.na": "Not available: the record itself did not pass the check",
   "verdict.forged_file": "File does not match",
-  "verdict.forged_file.line": "The record itself checks out, but this file differs from the registered file (edited, or saved again as a new PDF). Ask the issuer for the original PDF."
+  "verdict.forged_file.line": "The record itself checks out, but this file differs from the registered file (edited, or saved again as a new PDF). Ask the issuer for the original PDF.",
+  "verdict.not_found": "No certificate with this code",
+  "verdict.not_found.line": "Ura has no record for this code. Check the code for typing mistakes, or ask the issuer.",
+  "verdict.forged_other": "This file belongs to another certificate",
+  "verdict.forged_other.line": "The record of this code is genuine, but the file you dropped is registered to a different certificate. Ask the issuer for the PDF that belongs to this code.",
+  "note.pdf_other": "The file is registered to a different certificate.",
+  "pdf.result.other": "This file belongs to another certificate.",
+  "f4.file.other": "Belongs to another certificate",
+  "proof.hash.na": "Nothing to re-compute"
 }

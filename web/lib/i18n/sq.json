@@ -269,5 +269,13 @@
   "f4.name.hint": "Shkruani emrin e shtypur në dokument për ta kontrolluar.",
   "f4.na": "Nuk vlen: vetë regjistrimi nuk e kaloi kontrollin",
   "verdict.forged_file": "Skedari nuk përputhet",
-  "verdict.forged_file.line": "Vetë regjistrimi është në rregull, por ky skedar ndryshon nga skedari i regjistruar (i redaktuar ose i ruajtur përsëri si PDF e re). Kërkoni PDF-në origjinale nga institucioni."
+  "verdict.forged_file.line": "Vetë regjistrimi është në rregull, por ky skedar ndryshon nga skedari i regjistruar (i redaktuar ose i ruajtur përsëri si PDF e re). Kërkoni PDF-në origjinale nga institucioni.",
+  "verdict.not_found": "Asnjë certifikatë me këtë kod",
+  "verdict.not_found.line": "Ura nuk ka regjistrim për këtë kod. Kontrolloni kodin për gabime shkrimi ose pyesni institucionin.",
+  "verdict.forged_other": "Ky skedar i përket një certifikate tjetër",
+  "verdict.forged_other.line": "Regjistrimi i këtij kodi është në rregull, por skedari që lëshuat është i regjistruar për një certifikatë tjetër. Kërkoni nga institucioni PDF-në që i përket këtij kodi.",
+  "note.pdf_other": "Skedari është i regjistruar për një certifikatë tjetër.",
+  "pdf.result.other": "Ky skedar i përket një certifikate tjetër.",
+  "f4.file.other": "I përket një certifikate tjetër",
+  "proof.hash.na": "Asgjë për t'u rillogaritur"
 }
