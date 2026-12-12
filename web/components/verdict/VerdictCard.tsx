@@ -2,6 +2,7 @@
 // T1 (Tringa): the big coloured result, what was checked, the facts under it, and the version history.
 // Everything shown here comes from the real check result: nothing is invented when a value is missing.
 import type { ReactNode } from "react";
+import Link from "next/link";
 import {
   Blocks, Building2, CalendarDays, Clock, Database, Fingerprint, GraduationCap, Hash, RefreshCw,
   ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX, Check, X, Minus,
@@ -115,7 +116,7 @@ function Field({ icon, label, children }: { icon: ReactNode; label: string; chil
   );
 }
 
-export function FactsCard({ r }: { r: VerifyOutcome }) {
+export function FactsCard({ r, issuerId }: { r: VerifyOutcome; issuerId?: string | null }) {
   const { t, time, day } = useI18n();
   if (r.verdict === "forged" && !r.recordedAt) return null; // nothing trustworthy to show
   const todayDiffers = r.issuerStatusToday && r.issuerStatusToday !== r.issuerStatusOnDay;
@@ -129,7 +130,7 @@ export function FactsCard({ r }: { r: VerifyOutcome }) {
         {r.issuedOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.issuedOn")}>{day(r.issuedOn)}</Field>}
         {r.expiresOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.expiresOn")}>{day(r.expiresOn)}</Field>}
         <Field icon={<Clock size={s} aria-hidden />} label={t("field.recordedAt")}>{time(r.recordedAt)}</Field>
-        <Field icon={<Building2 size={s} aria-hidden />} label={t("field.issuer")}>{r.issuerName ?? "—"}</Field>
+        <Field icon={<Building2 size={s} aria-hidden />} label={t("field.issuer")}>{issuerId && r.issuerName ? <Link className="vr-link" href={`/s/${encodeURIComponent(issuerId)}`}>{r.issuerName}</Link> : (r.issuerName ?? "—")}</Field>
         <Field icon={<ShieldCheck size={s} aria-hidden />} label={t("field.issuerOnDay")}>{statusText(t, r.issuerStatusOnDay)}</Field>
         {todayDiffers && (
           <Field icon={<ShieldAlert size={s} aria-hidden />} label={t("field.issuerToday")}>

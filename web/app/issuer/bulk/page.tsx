@@ -15,6 +15,7 @@ import { CSV_EXAMPLE, CSV_HEADER, parseCsv, type CsvRow } from "./csv";
 import { DesignPicker } from "../_ui/DesignPicker";
 import { Roster } from "./Roster";
 import { BatchDownloads } from "./BatchDownloads";
+import { ExistingPdfs } from "./ExistingPdfs";
 
 const MAX_ROWS = 50;
 type Result = { state: "waiting" | "running" | "done" | "error" | "skipped"; cert?: CertSummary; message?: string };
@@ -29,7 +30,7 @@ export default function BulkIssuePage() {
   const [running, setRunning] = useState(false);
   const [templateId, setTemplateId] = useState("");
   const [editingDesign, setEditingDesign] = useState(false);
-  const [mode, setMode] = useState<"roster" | "csv">("roster");
+  const [mode, setMode] = useState<"roster" | "csv" | "pdfs">("roster");
   const [batch, setBatch] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
   useTitle(L("Certifikatat e klasës", "Class certificates"));
@@ -90,16 +91,19 @@ export default function BulkIssuePage() {
         actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={16} aria-hidden /> {L("Shembull CSV", "CSV example")}</a>}
       />
       <NotAccreditedBanner issuer={issuer} />
-      <fieldset disabled={!!rows} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+      <fieldset hidden={mode === "pdfs"} disabled={!!rows} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         <DesignPicker selected={templateId} onSelect={setTemplateId} onEditChange={setEditingDesign} />
       </fieldset>
       {!rows && !editingDesign && <div className="u-actions" style={{ marginBottom: 14 }}>
         <button className={mode === "roster" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "roster"} onClick={() => { setMode("roster"); setParseErr(""); }}>{L("Lista e klasës", "Class roster")}</button>
         <button className={mode === "csv" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "csv"} onClick={() => { setMode("csv"); setParseErr(""); }}>{L("Importo CSV", "Import CSV")}</button>
+        <button className={mode === "pdfs" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "pdfs"} onClick={() => { setMode("pdfs"); setParseErr(""); }}>{L("Regjistro PDF ekzistuese", "Register existing PDFs")}</button>
       </div>}
       <div hidden={!!rows || editingDesign || mode !== "roster"}>
         <Roster key={batch} onReview={review => { setRows(review); setParseErr(""); setResults({}); }} />
       </div>
+
+      {!rows && !editingDesign && mode === "pdfs" && <ExistingPdfs />}
 
       {!rows && !editingDesign && mode === "csv" && (
         <div className="u-split">
