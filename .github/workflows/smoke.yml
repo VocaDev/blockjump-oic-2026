@@ -46,15 +46,15 @@ jobs:
         run: node scripts/smoke.mjs
       - name: story (6 steps of PLAN-MVP §1)
         run: node scripts/story.test.mjs
+      - name: export the demo and verify the evidence using only the chain
+        run: |
+          node scripts/export-public.mjs "/tmp/ura demo.json"
+          node scripts/verify-bundle.mjs "/tmp/ura demo.json" --rpc http://localhost:8545
+        env:
+          DATABASE_URL: postgres://ura:ura@localhost:5432/ura
       - name: integration tests (A4, A6, A7, A8)
         run: npm run test:int
         working-directory: web
-        env:
-          DATABASE_URL: postgres://ura:ura@localhost:5432/ura
-          REGISTRY_URL: http://localhost:6060
-          RPC_URL: http://localhost:8545
-      - name: public index export (A11) has no names
-        run: node scripts/export-public.mjs /tmp/public-index.json && grep -c '"code"' /tmp/public-index.json
         env:
           DATABASE_URL: postgres://ura:ura@localhost:5432/ura
           REGISTRY_URL: http://localhost:6060

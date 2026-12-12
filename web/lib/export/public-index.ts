@@ -11,14 +11,11 @@ export async function buildPublicIndex(d: Deps): Promise<PublicIndex> {
   const { rows } = await d.pool.query("SELECT code FROM certificates ORDER BY code");
   const records: Record<string, PublicRecord> = {};
   for (const r of rows) {
-    try {
-      records[r.code] = await publicRecord(d, r.code, { audit: false });
-    } catch {
-      /* not confirmed on chain yet: leave it out */
-    }
+    records[r.code] = await publicRecord(d, r.code, { audit: false });
   }
   const first = Object.values(records)[0];
-  const index = { generatedAt: new Date().toISOString(), chainId: first?.chainId ?? null, records };
+  if (!first) throw new Error("No certificates to export. Run the seed first.");
+  const index = { generatedAt: new Date().toISOString(), chainId: first.chainId, records };
   await assertNothingPersonal(d.pool, JSON.stringify(index));
   return index;
 }

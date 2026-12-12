@@ -52,5 +52,9 @@ export function withSession(res: NextResponse, user: Me, token?: string) {
   return res;
 }
 
-export const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+export function isDate(s: unknown) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s.startsWith("0000")) return false;
+  const date = new Date(`${s}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === s;
+}
 export const isText = (s: unknown, max = 200) => typeof s === "string" && s.trim().length > 0 && s.length <= max;

@@ -1,0 +1,62 @@
+services:
+  - type: pserv
+    name: ura-registry
+    runtime: image
+    image:
+      url: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+    region: frankfurt
+    plan: 0.5c-512mb
+    disk:
+      name: registry-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Development
+      - key: DCAP__PrivateKey
+        sync: false
+      - key: DCAP__BlockchainUrl
+        value: https://node.shadownet.etherlink.com/
+      - key: DCAP__BlockchainId
+        value: "127823"
+
+  - type: web
+    name: ura-certificates
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: off
+    buildCommand: cd web && npm ci --include=dev && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+    startCommand: HOSTNAME=0.0.0.0 node web/.next/standalone/server.js
+    healthCheckPath: /v
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: URA_STAFF_PASSWORD
+        sync: false
+      - key: REGISTRY_HOSTPORT
+        fromService:
+          name: ura-registry
+          type: pserv
+          property: hostport
+      - key: REQUIRE_PUBLIC_VERIFY_BASE
+        value: "1"
+      - key: NEXT_PUBLIC_API_MOCK
+        value: "0"
+      - key: DEMO_MODE
+        value: "0"
+      - key: NEXT_PUBLIC_DEMO_MODE
+        value: "0"
+      - key: NEXT_PUBLIC_VERIFY_SAMPLES
+        value: "0"
+      - key: NEXT_PUBLIC_RPC_URL
+        value: https://node.shadownet.etherlink.com
+      - key: NEXT_PUBLIC_CHAIN_ID
+        value: "127823"
+      - key: NEXT_PUBLIC_EXPLORER_BASE
+        value: https://shadownet.explorer.etherlink.com

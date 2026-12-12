@@ -1,10 +1,10 @@
 // Entry point of `node scripts/seed.mjs` (run with tsx so the "@/" imports resolve).
 import { Pool } from "pg";
 import { PgTarIndex } from "@/lib/db/tar-index";
-import { registryFromEnv } from "@/lib/registry/client";
+import { registryFromEnv, registryUrlFromEnv } from "@/lib/registry/client";
 import { runSeed } from "./seed";
 
-const REGISTRY_URL = process.env.REGISTRY_URL ?? "http://localhost:6060";
+const REGISTRY_URL = registryUrlFromEnv();
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://ura:ura@localhost:5432/ura";
 
 async function waitFor(what: string, probe: () => Promise<boolean>, seconds = 120) {
@@ -17,6 +17,12 @@ async function waitFor(what: string, probe: () => Promise<boolean>, seconds = 12
 }
 
 async function main() {
+  const verifyBase = process.env.NEXT_PUBLIC_VERIFY_BASE || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
+  if (process.env.REQUIRE_PUBLIC_VERIFY_BASE === "1") {
+    const url = new URL(verifyBase);
+    if (url.protocol !== "https:" || /^(localhost$|127\.|\[::1\]$)/.test(url.hostname))
+      throw new Error("Set NEXT_PUBLIC_VERIFY_BASE to the permanent public HTTPS verifier before seeding Shadownet");
+  }
   const pool = new Pool({ connectionString: DATABASE_URL });
   try {
     console.log("Seeding (waits for the Registry and the database)...");
@@ -25,7 +31,7 @@ async function main() {
     const r = await runSeed({
       pool,
       registry: registryFromEnv(new PgTarIndex(pool)),
-      verifyBase: process.env.NEXT_PUBLIC_VERIFY_BASE ?? "http://localhost:3000",
+      verifyBase,
       rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? "http://localhost:8545",
       explorerBase: process.env.NEXT_PUBLIC_EXPLORER_BASE || undefined,
       log: console.log,
@@ -34,6 +40,9 @@ async function main() {
     console.log(`\nProfile TARs (also stored in the database):\n  ISSUER_PROFILE_TAR=${r.issuerProfileTar}\n  CERT_PROFILE_TAR=${r.certProfileTar}`);
     console.log("\nDemo certificates and the verdict each must show:");
     for (const c of r.certs) console.log(`  ${c.code}  ${c.expected.padEnd(22)} ${c.holder.padEnd(18)} ${c.note}`);
+    console.log("\nEmployer demo CSV:\ncode,holder_name");
+    for (const c of r.certs.slice(0, 4)) console.log(`${c.code},${c.holder}`);
+    console.log("URA-ZZZZ-2222,Unknown");
   } finally {
     await pool.end();
   }

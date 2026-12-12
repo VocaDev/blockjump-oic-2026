@@ -16,7 +16,7 @@ function viemReader(client: PublicClient, label: string, viaProxy: boolean): Cha
     totalVersions: async (c) => Number(await client.readContract({ address: addr(c), abi: tarAbi, functionName: "totalVersions" })),
     getChecksum: (c, i) => client.readContract({ address: addr(c), abi: tarAbi, functionName: "getChecksum", args: [BigInt(i)] }),
     owner: (c) => client.readContract({ address: addr(c), abi: tarAbi, functionName: "owner" }),
-    updatedAt: async (c, i, blockNumber) => {
+    updatedAt: async (c, i, blockNumber, owner) => {
       const b = BigInt(blockNumber);
       const logs = await client.getContractEvents({
         address: addr(c),
@@ -27,6 +27,10 @@ function viemReader(client: PublicClient, label: string, viaProxy: boolean): Cha
         toBlock: b,
       });
       if (logs.length === 0) return null;
+      if (i === 0) {
+        const receipt = await client.getTransactionReceipt({ hash: logs[0].transactionHash });
+        if (receipt.contractAddress?.toLowerCase() !== c.toLowerCase() || receipt.from.toLowerCase() !== owner.toLowerCase()) return null;
+      }
       const block = await client.getBlock({ blockNumber: b });
       return { blockTime: Number(block.timestamp) };
     },
@@ -39,13 +43,11 @@ export function rpcReader(rpcUrl: string, viaProxy = false): ChainReader {
 }
 
 /**
- * The RPC the browser uses: NEXT_PUBLIC_RPC_URL (fixed at build time) wins over the record's rpcUrl,
- * because the record comes from a server we do not trust. Tries it directly; if that fails
+ * The RPC comes from the deployment. Tries it directly; if that fails
  * (CORS or network), tries `proxyUrl` (default /api/rpc). Throws if neither answers.
  */
-export async function browserChain(record: PublicRecord | null, opts: { rpcUrl?: string; proxyUrl?: string | null } = {}): Promise<ChainReader> {
-  const url = opts.rpcUrl || process.env.NEXT_PUBLIC_RPC_URL || record?.rpcUrl;
-  if (!url) throw new Error("No chain RPC configured");
+export async function browserChain(_record: PublicRecord | null, opts: { rpcUrl?: string; proxyUrl?: string | null } = {}): Promise<ChainReader> {
+  const url = opts.rpcUrl || process.env.NEXT_PUBLIC_RPC_URL || "http://localhost:8545";
   const direct = rpcReader(url);
   try {
     await direct.chainId();

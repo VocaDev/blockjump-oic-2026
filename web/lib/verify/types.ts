@@ -37,7 +37,7 @@ export interface ChainReader {
   getChecksum(contract: string, index: number): Promise<string>;
   owner(contract: string): Promise<string>;
   /** Looks for the `Updated(version=index)` event in exactly `blockNumber`. null = not there. */
-  updatedAt(contract: string, index: number, blockNumber: number): Promise<{ blockTime: number } | null>;
+  updatedAt(contract: string, index: number, blockNumber: number, owner: string): Promise<{ blockTime: number } | null>;
 }
 
 /** One TAR version after the chain checks. */

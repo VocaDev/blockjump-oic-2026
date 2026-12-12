@@ -209,17 +209,19 @@ export async function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: Is
 /** No login. Exact bytes per version, straight from our index; the browser re-hashes them against the chain. */
 export async function publicRecord(d: Deps, code: string, opts: { audit: boolean }): Promise<PublicRecord> {
   const { rows } = await d.pool.query(
-    `SELECT c.tar_id, o.name AS issuer_name, o.issuer_tar_id FROM certificates c JOIN orgs o ON o.id = c.org_id WHERE c.code = $1`,
+    `SELECT c.tar_id, o.name AS issuer_name FROM certificates c JOIN orgs o ON o.id = c.org_id WHERE c.code = $1`,
     [code],
   );
   const r = rows[0];
-  if (!r || !r.issuer_tar_id) throw new HttpError(404, "not_found", `No record for ${code}`);
+  if (!r) throw new HttpError(404, "not_found", `No record for ${code}`);
   const pick = async (tarId: string) =>
     (await d.registry.index.versions(tarId))
       .filter((v) => v.readBackOk && v.blockNumber !== null)
       .map((v) => ({ n: v.n, raw: v.raw, blockNumber: v.blockNumber as number }));
   const cert = await pick(r.tar_id);
   if (cert.length === 0) throw new HttpError(404, "not_found", `No confirmed record for ${code}`);
+  const issuerTar = JSON.parse(cert[0].raw).issuerTar;
+  if (typeof issuerTar !== "string") throw new HttpError(502, "read_back_failed", "Certificate has no recorded issuer TAR");
   if (opts.audit) await audit(d.pool, null, "public_verify", code);
   return {
     code,
@@ -227,6 +229,6 @@ export async function publicRecord(d: Deps, code: string, opts: { audit: boolean
     rpcUrl: d.rpcUrl,
     ...(d.explorerBase ? { explorerBase: d.explorerBase } : {}),
     cert: { tarId: r.tar_id, versions: cert },
-    issuer: { tarId: r.issuer_tar_id, name: r.issuer_name, versions: await pick(r.issuer_tar_id) },
+    issuer: { tarId: issuerTar, name: r.issuer_name, versions: await pick(issuerTar) },
   };
 }

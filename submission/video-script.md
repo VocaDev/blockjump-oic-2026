@@ -18,7 +18,7 @@ Follows the demo story in `docs/PLAN-MVP.md` §1, step by step. If A8/T6 are cut
 | 6 | 1:40–1:52 | **Bulk** | `/login` → "Punëdhënësi" → `/employer`: upload a 5-row CSV → per-row results + name match → **Export CSV** → "Saved checks" → "Activity log" shows the check. | "An employer checks a whole list at once: verdict and name match per row, saved, and logged." |
 | 7 | 1:52–1:58 | Close | Language switch SQ → EN → DE on the verify page, then the end card: repo URL, hosted verify URL (if T7 is done), team names. | "In Albanian, English and German. Ura: one scan, in Kosovo and abroad." |
 
-**If the hosted URL (T7) is not done:** in beat 2 scan a QR that points to the laptop's LAN address, and in beat 7 drop the words "and abroad". Say nothing about hosting.
+Film on the live Render app after completing [the hosted setup](../docs/HOSTED-DEMO.md). Use the same permanent URL for issuing and scanning. If the team uses a static Vercel verifier, export and redeploy after each filmed write before recording its verification shot. Claim mobile verification abroad only after a successful mobile-data scan.
 
 ## Shot list / prep (night before)
 - [ ] Shadownet seed done (A9); note the codes of B1, B2, the revoked and the corrected certificate from the seed log.

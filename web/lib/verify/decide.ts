@@ -60,6 +60,12 @@ function issuerAt(issuer: TarFacts, b: number): VersionFacts | undefined {
   return issuer.versions.filter((v) => v.blockNumber <= b).at(-1);
 }
 
+// Public accounts of the local Registry and the team's funded Shadownet demo wallet.
+const registrySigners: Record<number, string> = {
+  31337: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+  127823: "0xde9b246e61f417510bb05a3f2d5c9013645fd4c8",
+};
+
 export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolean; recordSource: RecordSource } = { rpc: "", mockChain: false, recordSource: "api" }): VerifyOutcome {
   const notes: Note[] = [];
   const cert = f.cert;
@@ -91,15 +97,15 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     if (p) return p;
     for (const v of cert.versions) {
       const d = v.data!;
-      if (d.type === "UraCertificate" || d.code !== undefined) {
-        if (d.code !== f.code) return { key: "wrong_code", params: { other: String(d.code ?? "?") } };
-      }
-      if (d.issuerTar !== undefined && issuer && d.issuerTar !== issuer.tarId) return { key: "wrong_issuer" };
+      if (d.type !== "UraCertificate" || d.code !== f.code) return { key: "wrong_code", params: { other: String(d.code ?? "?") } };
+      if (!issuer || d.issuerTar !== issuer.tarId) return { key: "wrong_issuer" };
     }
     if (issuer) {
       const ip = tarProblem(issuer, "issuer");
       if (ip) return ip;
-      if (issuer.owner && cert.owner && issuer.owner.toLowerCase() !== cert.owner.toLowerCase()) return { key: "wrong_owner" };
+      const signer = registrySigners[f.chainId];
+      if (cert.owner.toLowerCase() !== signer || issuer.owner.toLowerCase() !== signer) return { key: "wrong_owner" };
+      if (issuer.versions.some(v => v.data?.type !== "UraIssuer" || v.data.issuerId !== firstData.issuerId)) return { key: "wrong_issuer" };
     }
     if (pdf === "no_match") return { key: "pdf_no_match" };
     return null;

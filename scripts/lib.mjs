@@ -1,5 +1,5 @@
 // Small helpers shared by scripts/smoke.mjs and scripts/story.test.mjs (A10).
-import { spawnSync } from "node:child_process";
+import { runTsx } from "./web-tool.mjs";
 import { createHash } from "node:crypto";
 
 export const BASE = process.env.BASE_URL ?? "http://localhost:3000";
@@ -45,8 +45,8 @@ export async function rpc(method, params = []) {
 
 /** The browser's check, run by the real engine (web/lib/verify) through tsx. */
 export function verify(code, pdfPath) {
-  const r = spawnSync("npx", ["tsx", "lib/story/verify-cli.ts", code, ...(pdfPath ? [pdfPath] : [])], {
-    cwd: new URL("../web/", import.meta.url), encoding: "utf8", shell: true, env: { ...process.env, BASE_URL: BASE, RPC_URL: RPC },
+  const r = runTsx(["lib/story/verify-cli.ts", code, ...(pdfPath ? [pdfPath] : [])], {
+    stdio: "pipe", encoding: "utf8", env: { ...process.env, BASE_URL: BASE, RPC_URL: RPC },
   });
   const line = (r.stdout || "").trim().split("\n").pop();
   try { return JSON.parse(line); } catch { return { ok: false, error: "cli", message: (r.stderr || line || "").slice(0, 300) }; }

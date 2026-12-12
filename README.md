@@ -6,6 +6,8 @@ and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
 ## Run it (judges)
 
+For the hosted demo on Tringa’s Render and Supabase accounts, follow [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render. Every QR points to the live verification page.
+
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash

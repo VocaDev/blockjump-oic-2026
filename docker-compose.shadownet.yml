@@ -27,4 +27,6 @@ services:
       NEXT_PUBLIC_EXPLORER_BASE: "https://shadownet.explorer.etherlink.com"
 
   seed:
-    environment: *shadow-env
+    environment:
+      <<: *shadow-env
+      REQUIRE_PUBLIC_VERIFY_BASE: "1"

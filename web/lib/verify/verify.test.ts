@@ -111,7 +111,7 @@ describe("decideVerdict via verifyCertificate: the 5 verdicts", () => {
     expect(r.issuerStatusOnDay).toBe("accredited");
     expect(r.recordedAt).toBe(new Date(t(20) * 1000).toISOString());
     expect(r.versions).toEqual([{ n: 1, status: "active", recordedAt: new Date(t(20) * 1000).toISOString(), chainOk: true }]);
-    expect(r.chain).toEqual({ chainId: 31337, certContract: CERT, explorerUrl: `https://explorer.example/address/${CERT}`, viaProxy: false });
+    expect(r.chain).toEqual({ chainId: 31337, certContract: CERT, explorerUrl: undefined, viaProxy: false });
     expect(r.reasons).toEqual(["checked: the record (QR or code)"]);
   });
 
@@ -262,6 +262,12 @@ describe("a lying server never gets a green", () => {
     expect(ok(await run(record, chain)).notes[0].key).toBe("wrong_owner");
   });
 
+  it("requires the deployment's signer even when both TARs have the same owner", async () => {
+    const { chain, record } = world([{ raw: certRaw(), block: 20 }], [accredited]);
+    for (const address of [CERT, ISSUER]) chain.contracts.get(address)!.owner = addr(123);
+    expect(ok(await run(record, chain)).notes[0].key).toBe("wrong_owner");
+  });
+
   it("versions out of order or duplicated → forged", async () => {
     const { chain, record } = world(
       [{ raw: certRaw(), block: 20 }, { raw: certRaw({ pdf: PDF_V2, supersedes: 1, reason: "c" }), block: 26 }],
@@ -333,7 +339,7 @@ describe("A2 go/no-go fixture (real chain checksums from 11 Dec)", () => {
     for (const v of fx.versions) expect(sha(v.raw)).toBe(v.chainChecksum);
   });
 
-  it("the 3-version record (v3 revoked) → revoked, every version chainOk", async () => {
+  it("the go/no-go payloads match the chain but lack Ura certificate identity", async () => {
     const chain = new FakeChain();
     chain.add(fx.contract, fx.versions.map((v) => ({ raw: v.raw, blockNumber: v.blockNumber, blockTime: v.blockTime, checksum: v.chainChecksum })));
     const iss = addr(0xb2);
@@ -347,7 +353,7 @@ describe("A2 go/no-go fixture (real chain checksums from 11 Dec)", () => {
     };
     const r = ok(await run(record, chain));
     expect(r.versions.map((v) => v.chainOk)).toEqual([true, true, true]);
-    expect(r.verdict).toBe("revoked");
+    expect(r.verdict).toBe("forged");
     expect(r.versions.map((v) => v.recordedAt)).toEqual(fx.versions.map((v) => new Date(v.blockTime * 1000).toISOString()));
   });
 });

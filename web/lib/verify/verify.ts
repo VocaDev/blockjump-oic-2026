@@ -33,7 +33,7 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
     const sha256 = await sha256Hex(v.raw);
     const inChain = Number.isInteger(v.n) && v.n >= 1 && v.n <= total;
     const chainChecksum = inChain ? strip0x(await chain.getChecksum(contract, v.n - 1)) : null;
-    const event = inChain && Number.isInteger(v.blockNumber) && v.blockNumber >= 0 ? await chain.updatedAt(contract, v.n - 1, v.blockNumber) : null;
+    const event = inChain && Number.isInteger(v.blockNumber) && v.blockNumber >= 0 ? await chain.updatedAt(contract, v.n - 1, v.blockNumber, owner) : null;
     out.push({
       n: v.n,
       raw: v.raw,
@@ -61,7 +61,7 @@ export async function gatherFacts(code: string, record: PublicRecord | null, cha
       code,
       found: true,
       chainId: record.chainId,
-      explorerBase: record.explorerBase,
+      explorerBase: record.chainId === 127823 ? "https://shadownet.explorer.etherlink.com" : undefined,
       viaProxy: chain.viaProxy,
       cert,
       issuer: { ...issuer, name: record.issuer.name },

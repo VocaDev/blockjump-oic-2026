@@ -14,9 +14,9 @@
 |---|---|
 | Challenge | 1 Certifications |
 | Team or applicant | BlockChainers ⟨name on the UMIB BlockJump sign-up sheet; confirm⟩ |
-| Members and roles | Gentian Voca (team admin, review and testing), Flutura Hyseni (issuer and accreditor UI, certificate PDF, report), Tringa Hyseni (verify page, verdict engine, translations, video), Arianit Xhafa (Registry and chain integration, API, database, deployment) |
+| Members and roles | Gentian Voca (team admin, backend integration, review and testing), Flutura Hyseni (issuer and accreditor UI, certificate PDF, report), Tringa Hyseni (verify page, verdict engine, translations, cloud setup and video), Arianit Xhafa (Registry client, certificate API and database groundwork) |
 | Contact email | ⟨one address the organisers can write to⟩ |
-| Code repository | ⟨repo URL; if private, `oic2026-compellio` added as a collaborator⟩ |
+| Code repository | https://github.com/VocaDev/blockjump-oic-2026 ⟨confirm judge access and the reviewed revision before submission⟩ |
 | Demo video | ⟨unlisted URL, ≤ 2 min, filmed on Shadownet⟩ |
 
 ## 1. Scope and features

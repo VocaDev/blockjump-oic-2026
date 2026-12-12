@@ -61,7 +61,7 @@ export default function BulkCheckPage() {
             }}
           />
           <button className="vr-btn ghost" type="button" onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
-          <button className="vr-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>
+          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="vr-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>}
         </div>
         <label htmlFor="csv" className="vr-hint" style={{ display: "block", marginBottom: 4 }}>{t("emp.check.paste")}</label>
         <textarea

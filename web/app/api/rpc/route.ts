@@ -4,7 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, readJson } from "@/lib/api/server";
 
-const ALLOWED = new Set(["eth_chainId", "eth_call", "eth_getLogs", "eth_getBlockByNumber", "eth_blockNumber"]);
+const ALLOWED = new Set(["eth_chainId", "eth_call", "eth_getLogs", "eth_getBlockByNumber", "eth_getTransactionReceipt", "eth_blockNumber"]);
 const upstream = () => process.env.RPC_URL || process.env.NEXT_PUBLIC_RPC_URL || "http://localhost:8545";
 
 type RpcCall = { jsonrpc?: string; id?: unknown; method?: unknown; params?: unknown };
