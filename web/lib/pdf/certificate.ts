@@ -125,6 +125,55 @@ function isJpeg(b: Uint8Array) {
   return b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 }
 
+/** Greedy word wrap at `size`; a single word wider than the line is cut by characters. */
+function wrapWords(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
+  const w = (x: string) => font.widthOfTextAtSize(x, size);
+  const lines: string[] = [];
+  let cur = "";
+  for (const word of text.split(" ")) {
+    let rest = word;
+    while (w(rest) > maxWidth) {
+      // cut the over-long word where it still fits (at least one character)
+      let n = rest.length - 1;
+      while (n > 1 && w(rest.slice(0, n)) > maxWidth) n--;
+      if (cur) { lines.push(cur); cur = ""; }
+      lines.push(rest.slice(0, n));
+      rest = rest.slice(n);
+    }
+    const next = cur ? `${cur} ${rest}` : rest;
+    if (cur && w(next) > maxWidth) { lines.push(cur); cur = rest; } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/** Shorten one line with "..." until it fits. */
+function ellipsize(line: string, font: PDFFont, size: number, maxWidth: number): string {
+  let l = line.trimEnd();
+  while (l.length > 1 && font.widthOfTextAtSize(`${l}...`, size) > maxWidth) l = l.slice(0, -1).trimEnd();
+  return `${l}...`;
+}
+
+/**
+ * Fit text into `maxWidth`: shrink on one line down to `minSize`, then wrap to at most `maxLines` lines
+ * (largest size that fits), then truncate with "..." at `minSize`. Pure and deterministic.
+ */
+export function fitText(text: string, font: PDFFont, maxSize: number, minSize: number, maxWidth: number, maxLines: number): { lines: string[]; size: number } {
+  const str = text.replace(/\s+/g, " ").trim();
+  const step = 0.5;
+  for (let size = maxSize; size >= minSize; size -= step) {
+    if (font.widthOfTextAtSize(str, size) <= maxWidth) return { lines: [str], size };
+  }
+  for (let size = maxSize; size >= minSize; size -= step) {
+    const lines = wrapWords(str, font, size, maxWidth);
+    if (lines.length <= maxLines) return { lines, size };
+  }
+  const lines = wrapWords(str, font, minSize, maxWidth);
+  const kept = lines.slice(0, maxLines);
+  kept[maxLines - 1] = ellipsize(kept[maxLines - 1], font, minSize, maxWidth);
+  return { lines: kept, size: minSize };
+}
+
 export async function renderCertificatePdf(input: CertificatePdfInput, template?: PdfTemplate | null): Promise<Uint8Array> {
   if (!input.verifyUrl) throw new Error("verifyUrl is required");
   const date = fixedDate(input.issuedOn);
@@ -193,7 +242,8 @@ export async function renderCertificatePdf(input: CertificatePdfInput, template?
     page.drawImage(img, { x: margin + (80 - s.width) / 2, y: H - 115 + (80 - s.height) / 2, width: s.width, height: s.height });
     textX = margin + 105;
   }
-  page.drawText(t(input.issuerName, bold), { x: textX, y: H - 75, size: 20, font: bold, color: rgb(1, 1, 1), maxWidth: W - textX - margin });
+  const issuer = fitText(t(input.issuerName, bold), bold, 20, 11, W - textX - margin, 1);
+  page.drawText(issuer.lines[0], { x: textX, y: H - 75, size: issuer.size, font: bold, color: rgb(1, 1, 1) });
   if (input.accreditationRef) {
     page.drawText(t(`${L.accreditation}: ${input.accreditationRef}`), { x: textX, y: H - 100, size: 10, font: regular, color: rgb(1, 1, 1) });
   }
@@ -205,10 +255,12 @@ export async function renderCertificatePdf(input: CertificatePdfInput, template?
   // Holder
   const centre = (s: string, f: PDFFont, size: number, y: number, c = rgb(0.1, 0.1, 0.1)) => {
     const txt = t(s, f);
-    page.drawText(txt, { x: Math.max(margin, (W - f.widthOfTextAtSize(txt, size)) / 2), y, size, font: f, color: c, maxWidth: W - 2 * margin });
+    page.drawText(txt, { x: Math.max(margin, (W - f.widthOfTextAtSize(txt, size)) / 2), y, size, font: f, color: c });
   };
   centre(L.awarded, regular, 13, H - 260, rgb(0.35, 0.35, 0.35));
-  centre(input.holderName, bold, 28, H - 300);
+  // Name: shrink to fit, then wrap to 2 lines, then "..."; never runs into the rows below.
+  const holder = fitText(t(input.holderName, bold), bold, 28, 17, W - 2 * margin, 2);
+  holder.lines.forEach((line, i) => centre(line, bold, holder.size, H - 300 - i * holder.size * 1.1));
 
   // Details
   const rows: [string, string][] = [
@@ -220,7 +272,9 @@ export async function renderCertificatePdf(input: CertificatePdfInput, template?
   let y = H - 370;
   for (const [k, v] of rows) {
     page.drawText(t(k), { x: 140, y, size: 12, font: regular, color: rgb(0.35, 0.35, 0.35) });
-    page.drawText(t(v, bold), { x: 260, y, size: 13, font: bold, color: rgb(0.1, 0.1, 0.1), maxWidth: W - 260 - margin });
+    const val = fitText(t(v, bold), bold, 13, 9, W - 260 - margin, 2);
+    val.lines.forEach((line, i) =>
+      page.drawText(line, { x: 260, y: y - i * val.size * 1.1, size: val.size, font: bold, color: rgb(0.1, 0.1, 0.1) }));
     y -= 28;
   }
 

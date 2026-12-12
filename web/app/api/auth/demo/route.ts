@@ -14,9 +14,9 @@ export async function POST(req: NextRequest) {
 
   if (isMock()) {
     const user = store().users.find((u) => u.role === body.role)!;
-    return withSession(NextResponse.json<Me>(user), user);
+    return withSession(req, NextResponse.json<Me>(user), user);
   }
   const result = await demoLogin(getPool(), body.role);
   if (!result) return apiError(404, "not_found", `No seeded user with role ${body.role}: run the seed`);
-  return withSession(NextResponse.json<Me>(result.me), result.me, result.token);
+  return withSession(req, NextResponse.json<Me>(result.me), result.me, result.token);
 }

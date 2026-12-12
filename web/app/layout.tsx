@@ -1,20 +1,30 @@
 // Shared file (owner: Arianit). Ask for changes in an issue.
-// Visual identity v3 ("Midnight Registry"): fonts load here once (self-hosted by next/font, no request to Google at runtime).
+// Visual identity v3 ("Midnight Registry"): fonts load here once, from files committed in ./fonts (SIL OFL, licences next to them).
+// No download at build or run time, so `docker compose up --build` works offline.
 // Plus Jakarta Sans: interface and display. Source Serif 4: only the diploma document itself. JetBrains Mono: codes and hashes.
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import { APP_NAME } from "@/lib/brand";
 import { PwaRegister } from "./_pwa/PwaRegister";
 
-const body = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
-const serif = Source_Serif_4({ subsets: ["latin", "latin-ext"], variable: "--font-serif", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-code", display: "swap" });
+const body = localFont({ src: "./fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", variable: "--font-body", display: "swap" });
+const serif = localFont({ src: "./fonts/SourceSerif4-Variable.woff2", weight: "200 900", variable: "--font-serif", display: "swap" });
+const mono = localFont({
+  src: [
+    { path: "./fonts/JetBrainsMono-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/JetBrainsMono-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/JetBrainsMono-SemiBold.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-code",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Ura",
+  title: APP_NAME,
   description: "Diploma dhe certifikata që kushdo i verifikon me një skanim, të regjistruara në Compellio Registry.",
-  applicationName: "Ura",
-  appleWebApp: { capable: true, title: "Ura", statusBarStyle: "black-translucent" },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/pwa-icon/any-192", type: "image/png" }], apple: [{ url: "/pwa-icon/apple-180" }] },
   formatDetection: { telephone: false },
 };

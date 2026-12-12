@@ -2,6 +2,7 @@
 // Four separate facts, each with its own state, so one check is never mistaken for another:
 // issuer (when recorded), award status, the file, the name. Built from what the engine already returned.
 import { Building2, FileCheck2, ListChecks, ShieldCheck, UserCheck } from "lucide-react";
+import { hasExpired } from "@/lib/certs/dates";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
 import { isFileOnly, statusText } from "./labels";
@@ -35,7 +36,7 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
   if (trusted && latest) {
     if (latest.status === "revoked")
       award = { tone: "red", state: t("f4.award.revoked"), detail: t("f4.award.revoked.d", { at: time(latest.recordedAt), reason: latest.reason || t("reason.none") }) };
-    else if (r.verdict === "expired" && r.expiresOn)
+    else if (r.expiresOn && hasExpired(r.expiresOn))
       award = { tone: "red", state: t("f4.award.expired"), detail: t("f4.award.expired.d", { date: day(r.expiresOn) }) };
     else if (r.versions.length > 1)
       award = { tone: "amber", state: t("f4.award.corrected"), detail: t("f4.award.corrected.d", { n: latest.n }) };
@@ -43,13 +44,13 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
   }
 
   const fileKey = r.pdf === "no_match" && fileOther ? "other" : { match_latest: "latest", match_older: "older", no_match: "none", not_given: "unchecked" }[r.pdf];
-  const file = {
+  const file = !trusted ? na : {
     tone: ({ latest: "green", older: "amber", none: "red", other: "red", unchecked: "grey" } as const)[fileKey as "latest"],
     state: t(`f4.file.${fileKey}`),
     detail: r.pdf === "not_given" ? t("f4.file.hint") : "",
   };
 
-  const nm = {
+  const nm = !trusted ? na : {
     tone: ({ match: "green", mismatch: "red", unchecked: "grey" } as const)[name],
     state: t(`f4.name.${name}`),
     detail: name === "unchecked" && nameInput ? t("f4.name.hint") : "",

@@ -15,10 +15,10 @@ export const allowNameCheck = (code: string, ip: string) => perCodeAndIp.take(`$
 export async function checkHolderName(d: Deps, code: string, name: string, ip: string): Promise<{ match: boolean }> {
   const candidate = typeof name === "string" ? name.trim() : "";
   if (!candidate || candidate.length > 200) throw new HttpError(400, "bad_request", "Type the name printed on the document (up to 200 characters).");
+  const { rows } = await d.pool.query<{ holder_name: string }>("SELECT holder_name FROM certificates WHERE code = $1", [code]);
+  if (!rows[0]) throw new HttpError(404, "not_found", `No record for ${code}`); // before the limiter: random codes never fill it
   if (!allowNameCheck(code, ip))
     throw new HttpError(429, "rate_limited", "Too many name checks for this certificate. Try again in a few minutes.");
-  const { rows } = await d.pool.query<{ holder_name: string }>("SELECT holder_name FROM certificates WHERE code = $1", [code]);
-  if (!rows[0]) throw new HttpError(404, "not_found", `No record for ${code}`);
   const match = sameName(rows[0].holder_name, candidate); // exactly the bulk-check comparison
   await audit(d.pool, null, "public_verify", `${code}#${match ? "name_match" : "name_mismatch"}`);
   return { match };

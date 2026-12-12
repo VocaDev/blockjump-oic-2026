@@ -1,6 +1,6 @@
 import type { CheckInput } from "@/lib/api/types";
 import { sha256Hex } from "@/lib/verify/hash";
-import { dataRows } from "./csv";
+import { csvProblem, dataRows } from "./csv";
 import { DocumentIssue, MAX_FILE_BYTES, MAX_ROWS } from "./input";
 import { wordReferences, workbookRows } from "./office";
 import { readPdfReferences } from "./pdf-references";
@@ -24,7 +24,9 @@ export async function documentRows(
     switch (ext) {
       case "csv":
         if (file.size > 200_000) throw new DocumentIssue("too_complex");
-        rows = dataRows(await file.text());
+        const csvText = await file.text();
+        if (csvProblem(csvText)) throw new DocumentIssue("no_code_column");
+        rows = dataRows(csvText);
         break;
       case "xlsx":
         rows = workbookRows(new Uint8Array(await file.arrayBuffer()));

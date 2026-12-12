@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clientIp } from "@/lib/api/rate-limit";
 import { apiError, isMock, readJson } from "@/lib/api/server";
 import { addAudit, normCode, normName, store } from "@/lib/api/mock/store";
 import { guarded } from "@/lib/certs/deps";
@@ -9,12 +10,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   const code = normCode((await params).code);
   const body = await readJson<{ name?: unknown }>(req);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+  const ip = clientIp(req.headers);
   if (!isMock()) return guarded(async (d) => NextResponse.json(await checkHolderName(d, code, name, ip)));
   if (!name || name.length > 200) return apiError(400, "bad_request", "Type the name printed on the document (up to 200 characters).");
-  if (!allowNameCheck(code, ip)) return apiError(429, "rate_limited", "Too many name checks for this certificate. Try again in a few minutes.");
   const owner = store().certs.find((c) => c.summary.code === code);
   if (!owner) return apiError(404, "not_found", `No record for ${code}`);
+  if (!allowNameCheck(code, ip)) return apiError(429, "rate_limited", "Too many name checks for this certificate. Try again in a few minutes.");
   const match = normName(owner.summary.holderName) === normName(name);
   addAudit(null, "public_verify", `${code}#${match ? "name_match" : "name_mismatch"}`, owner.orgId);
   return NextResponse.json({ match });

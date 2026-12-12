@@ -6,8 +6,6 @@ and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
 ## Run it (judges)
 
-For the hosted demo on Tringa’s Render and Supabase accounts, follow [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render. Every QR points to the live verification page.
-
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash
@@ -15,6 +13,7 @@ git clone <this repo> ura && cd ura
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the six demo codes and the verdict each must show
 ```
+**Port already taken?** Postgres uses 5432 on the host: if you already run one, start with `URA_DB_PORT=5433 docker compose up -d --build` (PowerShell: `$env:URA_DB_PORT=5433` first) and, for the tests below, set `DATABASE_URL=postgres://ura:ura@localhost:5433/ura`. The web app (3000), Registry (6060) and chain (8545) ports must be free too. `vitest` prints a loud `INTEGRATION TESTS SKIPPED` warning when the stack is not reachable; `npm run test:int` fails instead.
 Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
 
 | Account | Role | Lands on |
@@ -36,6 +35,8 @@ node scripts/story.test.mjs         # the 6-step demo story, end to end (same as
 node scripts/secret-scan.mjs        # no private key except the public Anvil test key
 ```
 CI (`.github/workflows/smoke.yml`) runs all of these on every push.
+
+**Hosted demo** (Tringa’s Render and Supabase accounts): see [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render, and every QR points to the live verification page.
 
 **Shadownet** (Etherlink testnet, chain 127823) instead of the local chain: put a funded key in `.env` as `SHADOWNET_PRIVATE_KEY`, then
 `docker compose -f docker-compose.yml -f docker-compose.shadownet.yml up -d --build`. The demo video is filmed there.
