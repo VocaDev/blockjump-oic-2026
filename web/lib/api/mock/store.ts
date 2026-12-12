@@ -8,6 +8,9 @@ import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import type { PdfTemplate } from "@/lib/templates/layout";
 import type { IssueCertBody } from "../types";
 import { hasExpired } from "@/lib/certs/dates";
+import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
+import { isNui, isVerified, readAccreditation } from "@/lib/issuers/details";
+import { HttpError } from "../errors";
 import usersJson from "./users.json";
 import certsJson from "./certs.json";
 import issuersJson from "./issuers.json";
@@ -29,6 +32,7 @@ import type {
   Role,
   SavedCheck,
   Verdict,
+  VersionBytes,
 } from "../types";
 
 type MockCert = { orgId: string; summary: CertSummary; template?: PdfTemplate; grade?: string; pdf?: Uint8Array };
@@ -38,6 +42,7 @@ type Store = {
   users: Me[];
   certs: MockCert[];
   issuers: IssuerSummary[];
+  issuerVersions: Record<string, VersionBytes[]>;
   records: Record<string, PublicRecord>;
   checks: MockCheck[];
   audit: MockAudit[];
@@ -48,11 +53,19 @@ const g = globalThis as unknown as { __uraMockStore?: Store };
 export function store(): Store {
   if (!g.__uraMockStore) {
     const clone = <T>(v: unknown) => structuredClone(v) as T;
+    const records = clone<Record<string, PublicRecord>>(recordsJson);
+    const issuerVersions: Store["issuerVersions"] = {};
+    for (const { issuer } of Object.values(records)) {
+      if (issuer.versions.length > (issuerVersions[issuer.tarId]?.length ?? 0))
+        issuerVersions[issuer.tarId] = issuer.versions;
+    }
+    for (const { issuer } of Object.values(records)) issuer.versions = issuerVersions[issuer.tarId];
     g.__uraMockStore = {
       users: clone<Me[]>(usersJson),
       certs: clone<MockCert[]>(certsJson),
       issuers: clone<IssuerSummary[]>(issuersJson),
-      records: clone<Record<string, PublicRecord>>(recordsJson),
+      issuerVersions,
+      records,
       checks: clone<MockCheck[]>(checksJson),
       audit: clone<MockAudit[]>(auditJson),
       nextBlock: 100,
@@ -98,15 +111,33 @@ const canonical = (o: Record<string, unknown>): string =>
     .join(",") +
   "}";
 
-function issuerOf(orgId: string): IssuerSummary | undefined {
-  const org = store().users.find((u) => u.orgId === orgId);
-  return store().issuers.find((i) => i.name === org?.orgName);
+export function issuerOf(orgId: string): IssuerSummary | undefined {
+  return store().issuers.find((i) => i.orgId === orgId);
+}
+
+export function listIssuers(user: Me): IssuerSummary[] {
+  const { issuers, issuerVersions } = store();
+  return issuers.map((issuer) => {
+    if (user.role === "accreditor" || issuer.orgId === user.orgId) return issuer;
+    const latest = issuerVersions[issuer.tarId]?.at(-1);
+    const nui: unknown = latest && JSON.parse(latest.raw).nui;
+    return { ...issuer, nui: isNui(nui) ? nui : null };
+  });
+}
+
+export function updateIssuerNui(user: Me, nui: string): IssuerSummary {
+  const issuer = issuerOf(user.orgId);
+  if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
+  if (issuer.nui !== nui && isVerified(issuer.status)) issuer.status = "pending";
+  issuer.nui = nui;
+  return issuer;
 }
 
 export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTemplate | null): Promise<CertSummary> {
   const s = store();
   const issuer = issuerOf(user.orgId);
-  if (!issuer) throw new Error("user org is not an issuer");
+  if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
+  requireVerifiedSchool(issuer.status);
   let code: string;
   do {
     const r = randomBytes(8).toString("hex").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -115,7 +146,7 @@ export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTem
   const tarId = tarHex();
   const verifyUrl = `${process.env.NEXT_PUBLIC_VERIFY_BASE || "http://localhost:3000"}/v/${code}`;
   const pdf = await renderCertificatePdf({ ...body, code, issuerName: user.orgName, verifyUrl }, template);
-  const issuerRec = Object.values(s.records).find((r) => r.issuer.name === issuer.name)!.issuer;
+  requireVerifiedSchool(issuer.status);
   const v1 = {
     "@context": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000a2",
     type: "UraCertificate",
@@ -136,7 +167,7 @@ export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTem
     chainId: 31337,
     rpcUrl: "http://localhost:8545",
     cert: { tarId, versions: [{ n: 1, raw: canonical(v1), blockNumber: s.nextBlock++ }] },
-    issuer: structuredClone(issuerRec),
+    issuer: { tarId: issuer.tarId, name: issuer.name, versions: s.issuerVersions[issuer.tarId] },
   };
   const summary: CertSummary = {
     code,
@@ -150,9 +181,6 @@ export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTem
     verifyUrl,
     pdfUrl: `/api/certs/${code}/pdf`,
     readBack: true,
-    ...(issuer.status !== "accredited"
-      ? { warning: `${issuer.name} is ${issuer.status}; verify will say not_accredited_on_day.` }
-      : {}),
   };
   s.certs.push({ orgId: user.orgId, summary, template: template ?? undefined, grade: body.grade, pdf });
   addAudit(user, "issue", code);
@@ -160,12 +188,16 @@ export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTem
 }
 
 export async function updateCert(user: Me, cert: MockCert, action: "revoke" | "correct", reason: string, grade?: string): Promise<CertSummary> {
+  const issuer = issuerOf(user.orgId);
+  if (action === "correct") requireVerifiedSchool(issuer?.status);
+  if (cert.summary.status === "revoked") throw new HttpError(409, "already_revoked", `${cert.summary.code} is already revoked`);
   const rec = store().records[cert.summary.code];
   const last = JSON.parse(rec.cert.versions.at(-1)!.raw) as Record<string, unknown>;
   const next: Record<string, unknown> = { ...last, status: action === "revoke" ? "revoked" : "active", supersedes: rec.cert.versions.length, reason };
   if (action === "correct") {
     const newGrade = grade ?? cert.grade ?? "";
     const pdf = await renderCertificatePdf({ ...cert.summary, grade: newGrade, issuerName: user.orgName }, cert.template);
+    requireVerifiedSchool(issuer?.status);
     cert.pdf = pdf;
     cert.grade = newGrade;
     next.pdfSha256 = createHash("sha256").update(pdf).digest("hex");
@@ -177,21 +209,17 @@ export async function updateCert(user: Me, cert: MockCert, action: "revoke" | "c
   return cert.summary;
 }
 
-export function setIssuerStatus(
-  user: Me,
-  issuer: IssuerSummary,
-  body: { status: IssuerSummary["status"]; effectiveFrom: string; accreditationRef: string },
-): IssuerSummary {
+export function changeIssuer(user: Me, issuerId: string, change: IssuerChange): IssuerSummary {
   const s = store();
-  const block = s.nextBlock++;
-  for (const rec of Object.values(s.records)) {
-    if (rec.issuer.tarId !== issuer.tarId) continue;
-    const last = JSON.parse(rec.issuer.versions.at(-1)!.raw) as Record<string, unknown>;
-    const next = { ...last, status: body.status, effectiveFrom: body.effectiveFrom, accreditationRef: body.accreditationRef };
-    rec.issuer.versions.push({ n: rec.issuer.versions.length + 1, raw: canonical(next), blockNumber: block });
-  }
-  issuer.status = body.status;
-  issuer.version += 1;
+  const issuer = s.issuers.find((i) => i.issuerId === issuerId);
+  if (!issuer) throw new HttpError(404, "not_found", `No issuer ${issuerId}`);
+  const versions = s.issuerVersions[issuer.tarId];
+  const previous = JSON.parse(versions.at(-1)!.raw) as Record<string, unknown>;
+  const next = applyIssuerChange(previous, issuer.nui, change);
+  versions.push({ n: versions.length + 1, raw: canonical(next), blockNumber: s.nextBlock++ });
+  if ("status" in change) issuer.status = next.status as IssuerSummary["status"];
+  issuer.accreditation = readAccreditation(next.accreditation);
+  issuer.version = versions.length;
   addAudit(user, "status", issuer.issuerId);
   return issuer;
 }
@@ -204,8 +232,8 @@ export function mockVerdict(rec: PublicRecord | undefined): { verdict: Verdict; 
   const v1Block = rec.cert.versions[0].blockNumber;
   const onDay = rec.issuer.versions.filter((v) => v.blockNumber <= v1Block).at(-1);
   const statusOnDay = onDay ? (JSON.parse(onDay.raw) as { status: string }).status : "unknown";
-  if (statusOnDay !== "accredited")
-    return { verdict: "not_accredited_on_day", reasons: [`${rec.issuer.name} was ${statusOnDay} when this was recorded`] };
+  if (!isVerified(statusOnDay))
+    return { verdict: "not_accredited_on_day", reasons: ["School was suspended when this was recorded"] };
   if (latest.expiresOn && hasExpired(latest.expiresOn))
     return { verdict: "expired", reasons: [`Last valid day: ${latest.expiresOn} (UTC)`] };
   if (rec.cert.versions.length > 1) return { verdict: "changed", reasons: [latest.reason] };

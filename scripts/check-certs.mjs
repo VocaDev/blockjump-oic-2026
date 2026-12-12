@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A7 check over HTTP against the REAL handlers (not the mocks).
-//   docker compose up -d && (cd web && npm run test:int)     # seeds users + issuer TARs
+//   docker compose up -d && node scripts/seed.mjs
 //   CERT_PROFILE_TAR=urn:tar:... ISSUER_PROFILE_TAR=urn:tar:... NEXT_PUBLIC_API_MOCK=0 DATABASE_URL=... npm run dev   (in web/)
 //   node scripts/check-certs.mjs
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
@@ -18,6 +18,7 @@ async function login(email) {
 }
 const staff = await login("staff@college-a.demo");
 const adminB = await login("admin@college-b.demo");
+const adminC = await login("admin@college-c.demo");
 const acc = await login("accreditor@demo.ura");
 
 const issue = { holderName: "Hana Berisha", holderDob: "2000-02-29", programme: "Nursing Assistant (Level 4)", grade: "9.2", issuedOn: "2026-12-12" };
@@ -57,18 +58,31 @@ ok((await call("PUT", `/api/certs/${code}`, { cookie: staff, body: { action: "no
 const pub3 = await call("GET", `/api/public/records/${code}`);
 ok(pub3.data?.cert?.versions?.length === 3 && pub3.data.cert.versions[0].raw === pub.data.cert.versions[0].raw, "v1 is still readable and unchanged after the revoke");
 
-const iss = await call("GET", "/api/issuers", { cookie: staff });
-ok(iss.status === 200 && iss.data.length >= 2, "GET /api/issuers (any login)");
+const iss = await call("GET", "/api/issuers", { cookie: acc });
+const collegeC = iss.data?.find((i) => i.issuerId === "ISS-C");
+ok(iss.status === 200 && collegeC?.nui === "810000003" && collegeC?.status === "verified", "GET /api/issuers exposes school NUI and status");
 ok((await call("GET", "/api/issuers")).status === 401, "GET /api/issuers logged out -> 401");
-const st = { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "DEMO-ACC-2024-17" };
-ok((await call("PUT", "/api/issuers/ISS-B/status", { cookie: staff, body: st })).status === 403, "status PUT as staff -> 403");
-const v0 = iss.data.find((i) => i.issuerId === "ISS-B").version;
-const s1 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: acc, body: st });
-ok(s1.status === 200 && s1.data?.status === "suspended" && s1.data?.version === v0 + 1, "status PUT as accreditor -> ISSUER TAR version +1", `v${s1.data?.version}`);
-const s2 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: acc, body: { ...st, status: "accredited", effectiveFrom: "2026-12-13" } });
-ok(s2.status === 200 && s2.data?.version === v0 + 2, "restored to accredited -> version +2");
+const effectiveFrom = new Date().toISOString().slice(0, 10);
+const st = { status: "suspended", effectiveFrom, reason: "Review" };
+const statusPath = "/api/issuers/ISS-C/status";
+const accreditationPath = "/api/issuers/ISS-C/accreditation";
+ok((await call("PUT", statusPath, { cookie: staff, body: st })).status === 403, "status PUT as staff -> 403");
+ok((await call("PUT", statusPath, { cookie: acc, body: { status: "suspended", effectiveFrom } })).data?.error?.code === "invalid_reason", "suspension needs a reason");
+const v0 = collegeC?.version;
+const s1 = await call("PUT", statusPath, { cookie: acc, body: st });
+ok(s1.status === 200 && s1.data?.status === "suspended" && s1.data?.version === v0 + 1, "Verifier suspends school -> ISSUER TAR version +1", `v${s1.data?.version}`);
+const blocked = await call("POST", "/api/certs", { cookie: adminC, body: issue });
+ok(blocked.status === 403 && blocked.data?.error?.code === "school_not_verified", "suspended school cannot issue");
+const s2 = await call("PUT", statusPath, { cookie: acc, body: { status: "verified", effectiveFrom } });
+ok(s2.status === 200 && s2.data?.status === "verified" && s2.data?.version === v0 + 2, "Verifier reinstates school -> version +2");
+const badge = { body: "AKK", reference: "CHECK-1", validUntil: "2029-12-31" };
+ok((await call("PUT", accreditationPath, { cookie: acc, body: { ...badge, body: "AKK\u00e9" } })).status === 400, "non-ASCII accreditation -> 400");
+const set = await call("PUT", accreditationPath, { cookie: acc, body: badge });
+ok(set.status === 200 && set.data?.accreditation?.reference === badge.reference && set.data?.version === v0 + 3, "set accreditation -> version +3");
+const remove = await call("DELETE", accreditationPath, { cookie: acc });
+ok(remove.status === 200 && !remove.data?.accreditation && remove.data?.version === v0 + 4, "remove accreditation -> version +4");
 ok((await call("PUT", "/api/issuers/ISS-NOPE/status", { cookie: acc, body: st })).status === 404, "unknown issuer -> 404");
-ok((await call("PUT", "/api/issuers/ISS-B/status", { cookie: acc, body: { ...st, status: "gone" } })).status === 400, "bad status -> 400");
+ok((await call("PUT", statusPath, { cookie: acc, body: { ...st, status: "gone" } })).status === 400, "bad status -> 400");
 
 console.log(failed === 0 ? "\nPASS: all certificate checks passed" : `\nFAIL: ${failed} check(s) failed`);
 process.exit(failed === 0 ? 0 : 1);

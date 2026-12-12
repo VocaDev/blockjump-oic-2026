@@ -4,7 +4,7 @@
     "email": "accreditor@demo.ura",
     "role": "accreditor",
     "orgId": "org-acc",
-    "orgName": "Demo Accreditation Agency"
+    "orgName": "Demo Verifier (AKK)"
   },
   {
     "id": "u-a-admin",
@@ -33,6 +33,20 @@
     "role": "issuer_staff",
     "orgId": "org-b",
     "orgName": "Demo College B"
+  },
+  {
+    "id": "u-c-admin",
+    "email": "admin@college-c.demo",
+    "role": "issuer_admin",
+    "orgId": "org-c",
+    "orgName": "Demo College C"
+  },
+  {
+    "id": "u-c-staff",
+    "email": "staff@college-c.demo",
+    "role": "issuer_staff",
+    "orgId": "org-c",
+    "orgName": "Demo College C"
   },
   {
     "id": "u-emp",

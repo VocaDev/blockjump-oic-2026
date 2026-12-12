@@ -1,10 +1,11 @@
 import { readSubmission } from "@/lib/certs/submission";
 import { NextResponse, type NextRequest } from "next/server";
-import type { CertSummary, IssueCertBody } from "@/lib/api/types";
+import type { CertSummary, IssueCertBody, SignRequest } from "@/lib/api/types";
 import { apiError, isDate, isMock, isText, requireRole } from "@/lib/api/server";
-import { issueCert as mockIssue, store } from "@/lib/api/mock/store";
-import { guarded } from "@/lib/certs/deps";
-import { issueCert, listCerts } from "@/lib/certs/service";
+import { issueCert as mockIssue, issuerOf, store } from "@/lib/api/mock/store";
+import { guarded, handleServiceErrors } from "@/lib/certs/deps";
+import { requireVerifiedSchool } from "@/lib/issuers/change";
+import { issueCertOrSign, listCerts } from "@/lib/certs/service";
 import { isFutureDate, validExpiry } from "@/lib/certs/dates";
 import { findTemplate } from "@/lib/templates/store";
 
@@ -33,12 +34,18 @@ export async function POST(req: NextRequest) {
     return apiError(400, "bad_request", "expiresOn must be a calendar date (YYYY-MM-DD) on or after issuedOn");
   if (b.templateId !== undefined && !isText(b.templateId, 80))
     return apiError(400, "invalid_template", "Invalid design ID.");
-  if (!isMock()) return guarded(async (d) => NextResponse.json<CertSummary>(await issueCert(d, user, b, pdf), { status: 201 }));
-  // Review focus 2: Registry answers 201 but the chain write fails -> 502, never "issued".
-  // Mock: a holder name containing "fail" simulates it (same rule as Flutura's UI mock).
-  if (b.holderName.toLowerCase().includes("fail"))
-    return apiError(502, "read_back_failed", "The Registry answered, but the chain did not confirm the write");
-  const template = b.templateId ? await findTemplate(null, user.orgId, b.templateId) : null;
-  if (b.templateId && !template) return apiError(404, "template_missing", "This design is unavailable.");
-  return NextResponse.json<CertSummary>(await mockIssue(user, b, template), { status: 201 });
+  // 202 + SignRequest: the school holds its own key; its browser signs and POSTs /api/certs/sign
+  if (!isMock()) return guarded(async (d) => {
+    const r = await issueCertOrSign(d, user, b, pdf);
+    return "needsSignature" in r ? NextResponse.json<SignRequest>(r, { status: 202 }) : NextResponse.json<CertSummary>(r, { status: 201 });
+  });
+  return handleServiceErrors(async () => {
+    requireVerifiedSchool(issuerOf(user.orgId)?.status);
+    // A holder name containing "fail" simulates an unconfirmed Registry write.
+    if (b.holderName.toLowerCase().includes("fail"))
+      return apiError(502, "read_back_failed", "The Registry answered, but the chain did not confirm the write");
+    const template = b.templateId ? await findTemplate(null, user.orgId, b.templateId) : null;
+    if (b.templateId && !template) return apiError(404, "template_missing", "This design is unavailable.");
+    return NextResponse.json<CertSummary>(await mockIssue(user, b, template), { status: 201 });
+  });
 }

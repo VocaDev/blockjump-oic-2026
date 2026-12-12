@@ -4,11 +4,12 @@
 import { createPublicClient, http } from "viem";
 import type { Pool } from "pg";
 import type { TarVersionRow } from "@/lib/registry/index-store";
+import { ISSUER_STATUSES, isNui, readAccreditation, type Accreditation, type IssuerStatus } from "@/lib/issuers/details";
+import { custodyOf, orgKeyOf, type KeyCustody } from "@/lib/tar/sig";
 
-export type SchoolStatus = "accredited" | "suspended" | "withdrawn";
 export type SchoolHistoryItem = {
   n: number;
-  status: SchoolStatus;
+  status: IssuerStatus;
   reason?: string;
   effectiveFrom?: string;
   blockNumber: number;
@@ -20,14 +21,17 @@ export type SchoolPublic = {
   name: string;
   colour: string | null;
   logoUrl: string | null;
-  accreditationRef: string | null;
-  status: SchoolStatus;
+  nui?: string;
+  accreditation?: Accreditation;
+  /** who holds the signing key published in the latest ISSUER version; absent = no key published yet */
+  keyCustody?: KeyCustody;
+  status: IssuerStatus;
   /** newest first */
   history: SchoolHistoryItem[];
   certificates: { total: number; active: number };
 };
 
-const STATUSES: readonly string[] = ["accredited", "suspended", "withdrawn"];
+const STATUSES: readonly string[] = ISSUER_STATUSES;
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 const ISSUER_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
 
@@ -44,14 +48,14 @@ const str = (v: unknown, max = 200): string | undefined => (typeof v === "string
 
 /** One ISSUER TAR version → a history row. Unknown keys are dropped. Returns null if it is not an issuer version. */
 export function historyItem(v: { n: number; raw: string; blockNumber: number }, recordedAt: string | null): SchoolHistoryItem | null {
-  let o: Record<string, unknown>;
+  let o: Record<string, unknown> | null;
   try { o = JSON.parse(v.raw) as Record<string, unknown>; } catch { return null; }
-  if (typeof o.status !== "string" || !STATUSES.includes(o.status)) return null;
+  if (typeof o?.status !== "string" || !STATUSES.includes(o.status)) return null;
   const reason = str(o.reason);
   const effectiveFrom = str(o.effectiveFrom, 10);
   return {
     n: v.n,
-    status: o.status as SchoolStatus,
+    status: o.status as IssuerStatus,
     ...(reason ? { reason } : {}),
     ...(effectiveFrom ? { effectiveFrom } : {}),
     blockNumber: v.blockNumber,
@@ -68,15 +72,19 @@ export function toSchoolPublic(org: Org, versions: { n: number; raw: string; blo
     .filter((h): h is SchoolHistoryItem => !!h)
     .sort((a, b) => b.n - a.n);
   if (history.length === 0) return null;
-  let ref: string | null = null;
-  const latest = versions.reduce((a, b) => (b.n > a.n ? b : a));
-  try { ref = str((JSON.parse(latest.raw) as Record<string, unknown>).accreditationRef, 60) ?? null; } catch { /* none */ }
+  const latest = versions.find((v) => v.n === history[0].n)!;
+  const data = JSON.parse(latest.raw) as Record<string, unknown>;
+  const { nui, accreditation } = data;
+  const badge = readAccreditation(accreditation);
+  const key = orgKeyOf(data);
   return {
     issuerId: org.issuerId,
     name: String(org.name ?? "").slice(0, 120),
     colour: cleanColour(org.colour),
     logoUrl: cleanLogo(org.logo_url),
-    accreditationRef: ref,
+    ...(isNui(nui) ? { nui } : {}),
+    ...(badge ? { accreditation: badge } : {}),
+    ...(key ? { keyCustody: custodyOf(key) } : {}),
     status: history[0].status,
     history,
     certificates: { total: Math.max(0, Math.trunc(counts.total)), active: Math.max(0, Math.trunc(counts.active)) },

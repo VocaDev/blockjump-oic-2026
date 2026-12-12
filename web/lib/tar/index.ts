@@ -5,8 +5,9 @@
 import { createHash } from "node:crypto";
 import { canonical } from "./canonical";
 import type { OrgKey } from "./sig";
+import type { Accreditation, IssuerStatus } from "@/lib/issuers/details";
 
-export type IssuerStatus = "accredited" | "suspended" | "withdrawn";
+export type { IssuerStatus };
 export type CertStatus = "active" | "revoked";
 
 export { canonical };
@@ -32,6 +33,8 @@ export type IssuerTarInput = {
   issuerId: string;
   name: string;
   accreditationRef: string;
+  nui?: string;
+  accreditation?: Accreditation;
   status: IssuerStatus;
   /** YYYY-MM-DD, a claim; verdicts use the recorded (block) time */
   effectiveFrom: string;
@@ -51,6 +54,8 @@ export function buildIssuerTar(i: IssuerTarInput) {
     issuerId: i.issuerId,
     name: i.name,
     accreditationRef: i.accreditationRef,
+    ...(i.nui ? { nui: i.nui } : {}),
+    ...(i.accreditation ? { accreditation: i.accreditation } : {}),
     status: i.status,
     effectiveFrom: i.effectiveFrom,
     organization_key: i.orgKey ?? { public_key: "not-used-in-poc", issued: i.issuedAt },

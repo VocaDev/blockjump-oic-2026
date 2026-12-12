@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Me, Role } from "@/lib/api/types";
-import { tr } from "./lang-core";
+import { getLang, tr } from "./lang-core";
+import { translate } from "@/lib/i18n/dict";
 
 /** Where each role lands after login. */
 export function homeFor(role: Role): string {
@@ -35,6 +36,10 @@ export function useMe(allowed: Role[]) {
 
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
+    if (["school_not_verified", "invalid_nui", "invalid_reason", "invalid_accreditation"].includes(e.code))
+      return translate(getLang(), `school.error.${e.code}`);
+    if (e.code === "key_not_on_device") return tr("Çelësi i kësaj shkolle është në një pajisje tjetër. Lëshojeni nga ajo pajisje, ose krijoni një çelës të ri te Cilësimet.", "This school's key is on another device. Issue from that device, or make a new key in Settings.");
+    if (e.code === "bad_signature" || e.code === "key_changed") return tr(`Nënshkrimi nuk u pranua; asgjë nuk u shkrua. (${e.message})`, `The signature was not accepted; nothing was written. (${e.message})`);
     if (e.code === "chain_unreachable" || e.code === "registry_unreachable") return tr("Zinxhiri ose regjistri nuk u përgjigj. Asgjë nuk u ruajt si e suksesshme; provoni përsëri pas pak.", "The chain or the registry did not answer. Nothing was saved as successful; try again in a moment.");
     if (e.status === 502) return tr(`Regjistri ose zinxhiri nuk e konfirmoi veprimin. Asgjë nuk u ruajt si e suksesshme. (${e.message})`, `The Registry or the chain did not confirm the action. Nothing was saved as successful. (${e.message})`);
     return e.message;

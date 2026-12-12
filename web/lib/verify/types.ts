@@ -1,5 +1,6 @@
 // T2 (Tringa): types for the verdict engine. VerifyResult itself is the frozen §2.1 type.
-import type { PublicRecord, Verdict, VerifyResult } from "@/lib/api/types";
+import type { Accreditation, PublicRecord, Verdict, VerifyResult } from "@/lib/api/types";
+import type { KeyCustody } from "@/lib/tar/sig";
 
 export type { PublicRecord, Verdict, VerifyResult };
 
@@ -70,6 +71,8 @@ export type VersionFacts = {
 export type SigCheck = {
   state: "valid" | "invalid" | "missing" | "unsigned";
   keyVersion?: number;
+  /** who held that key, as the ISSUER version says: the school (own device) or the platform (pilot) */
+  custody?: KeyCustody;
   /** short SHA-256 of the public key */
   fingerprint?: string;
   /** the ISSUER TAR version that first published this key */
@@ -78,7 +81,7 @@ export type SigCheck = {
 
 /** The fifth fact "Signed by the school" (the latest version, or the first bad one). */
 export type SignatureFact = {
-  state: "valid" | "invalid" | "unsigned"; keyVersion?: number; fingerprint?: string; issuerVersion?: number;
+  state: "valid" | "invalid" | "unsigned"; keyVersion?: number; fingerprint?: string; issuerVersion?: number; custody?: KeyCustody;
   /** the certificate's versions were checked against more than one school key (a key change happened in between) */
   keyChanged?: boolean;
 };
@@ -102,6 +105,8 @@ export type Facts = {
 /** VerifyResult (§2.1) plus what the UI needs to translate and to fill the Advanced panel. */
 export type VerifyOutcome = VerifyResult & {
   notes: Note[];
+  issuerNui?: string;
+  issuerAccreditation?: Accreditation;
   /** time the issuer's status changed to today's status (unix s), when it differs from the day */
   issuerTodaySince?: number;
   /** undefined when there is no certificate to check */

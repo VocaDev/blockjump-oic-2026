@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Check, ChevronDown, Copy, Download, ExternalLink, X, Cpu } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { AdvancedVersion, VerifyOutcome } from "@/lib/verify/types";
-import { statusText } from "./labels";
+import { isRed, statusText } from "./labels";
 
 const EXPLORER_ENV = process.env.NEXT_PUBLIC_EXPLORER_BASE || "";
 
-function Versions({ title, rows }: { title: string; rows: AdvancedVersion[] }) {
+function Versions({ title, rows, red = false }: { title: string; rows: AdvancedVersion[]; red?: boolean }) {
   const { t, time } = useI18n();
   if (rows.length === 0) return null;
   return (
@@ -36,7 +36,7 @@ function Versions({ title, rows }: { title: string; rows: AdvancedVersion[] }) {
                 <td data-label={t("adv.col.time")}>{v.blockTime ? time(v.blockTime) : t("adv.none")}</td>
                 <td data-label={t("adv.col.sha")} className="vr-mono">{v.sha256}</td>
                 <td data-label={t("adv.col.chain")} className="vr-mono">{v.chainChecksum ?? t("adv.none")}</td>
-                <td data-label={t("adv.col.ok")} className={v.chainOk ? "vr-ok" : "vr-bad"}>{v.chainOk ? <Check size={15} strokeWidth={3} aria-label="ok" /> : <X size={15} strokeWidth={3} aria-label="no" />}</td>
+                <td data-label={t("adv.col.ok")} className={v.chainOk ? (red ? "" : "vr-ok") : "vr-bad"}>{v.chainOk ? <Check size={15} strokeWidth={3} aria-label="ok" /> : <X size={15} strokeWidth={3} aria-label="no" />}</td>
               </tr>
             ))}
           </tbody>
@@ -102,6 +102,7 @@ export function AdvancedPanel({ r, bundleUrl, open = false }: { r: VerifyOutcome
                 {r.signature.keyVersion !== undefined
                   ? t("adv.sig.v", { v: r.signature.keyVersion, fp: r.signature.fingerprint ?? t("adv.none"), iv: r.signature.issuerVersion ?? t("adv.none") })
                   : t("adv.sig.none")}
+                {r.signature.custody && ` · ${t(`custody.${r.signature.custody}`)}`}
               </span>
               {r.signature.keyChanged && <><br /><span className="vr-hint" style={{ fontSize: 12 }}>{t("adv.sig.changed")}</span></>}
             </Row>
@@ -117,8 +118,8 @@ export function AdvancedPanel({ r, bundleUrl, open = false }: { r: VerifyOutcome
           </Row>
           <Row label={t("adv.source")}>{t(`adv.source.${a.recordSource}`)}</Row>
         </dl>
-        <Versions title={t("adv.certVersions")} rows={a.certVersions} />
-        <Versions title={t("adv.issuerVersions")} rows={a.issuerVersions} />
+        <Versions title={t("adv.certVersions")} rows={a.certVersions} red={isRed(r)} />
+        <Versions title={t("adv.issuerVersions")} rows={a.issuerVersions} red={isRed(r)} />
         <div className="vr-row">
           {explorer && (
             <a className="vr-btn ghost small" href={explorer} target="_blank" rel="noopener noreferrer">

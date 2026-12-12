@@ -90,6 +90,14 @@ export function ProofPanel({ code }: { code: string | null }) {
         {err && <div className="u-alert err" role="alert" style={{ marginBottom: 0 }}>{L("Regjistrimi publik nuk u lexua", "Could not read the public record")}: {err}</div>}
         {rec && (
           <>
+            <p style={{ margin: "0 0 12px" }}>
+              {L(`Regjistrimi publik ka ${rec.cert.versions.length} version(e). Kushdo mund ta verifikojë me kodin.`, `The public record has ${rec.cert.versions.length} version${rec.cert.versions.length === 1 ? "" : "s"}. Anyone can verify it with the code.`)}
+            </p>
+            <div className="u-row" style={{ marginBottom: 12, gap: 8 }}>
+              <a className="u-btn ghost small" href={`/v/${encodeURIComponent(rec.code)}`}><ShieldCheck size={15} aria-hidden /> {L("Verifiko në zinxhir", "Verify on chain")}</a>
+            </div>
+            <details className="u-adv-fold">
+              <summary>{L("Të avancuara (për auditorët)", "Advanced (for auditors)")}</summary>
             <dl className="u-kv">
               <dt>{L("Zinxhiri", "Chain")}</dt><dd className="u-mono">chainId {rec.chainId}</dd>
               <dt>{L("TAR i certifikatës", "Certificate TAR")}</dt>
@@ -102,7 +110,6 @@ export function ProofPanel({ code }: { code: string | null }) {
               {versions.map((v) => <Version key={v.n} v={v} hash={hashes[v.n]} />)}
             </ol>
             <div className="u-row" style={{ marginTop: 14, gap: 8 }}>
-              <a className="u-btn ghost small" href={`/v/${encodeURIComponent(rec.code)}`}><ShieldCheck size={15} aria-hidden /> {L("Verifiko në zinxhir", "Verify on chain")}</a>
               {explorer && (
                 <a className="u-btn ghost small" href={`${explorer}/address/${tarAddr(rec.cert.tarId)}`} target="_blank" rel="noopener noreferrer">
                   <ExternalLink size={15} aria-hidden /> {L("Eksploruesi", "Explorer")}
@@ -116,6 +123,7 @@ export function ProofPanel({ code }: { code: string | null }) {
                 {MOCK && <> <b>{L("Modaliteti demo:", "Demo mode:")}</b> {L("TAR id-të dhe numrat e blloqeve janë sintetike, jo nga një zinxhir i vërtetë.", "TAR ids and block numbers are synthetic, not from a real chain.")}</>}
               </span>
             </p>
+            </details>
           </>
         )}
       </div>

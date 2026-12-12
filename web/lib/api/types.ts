@@ -3,7 +3,11 @@
 // The first block is copied from the plan unchanged; the second block names the
 // request bodies and the shapes the plan's endpoint table gives inline.
 
-// ---- §2.1 types (verbatim) ----
+import type { Accreditation, IssuerStatus } from "@/lib/issuers/details";
+
+export type { Accreditation, IssuerStatus };
+
+// ---- §2.1 types ----
 export type Role = "accreditor" | "issuer_admin" | "issuer_staff" | "verifier";
 export type Verdict = "valid" | "changed" | "revoked" | "expired" | "forged" | "not_accredited_on_day";
 /** raw = exact bytes of Registry /version/raw/{id}:{n} */
@@ -35,8 +39,13 @@ export type IssuerSummary = {
   issuerId: string;
   tarId: string;
   name: string;
-  status: "accredited" | "suspended" | "withdrawn";
+  status: IssuerStatus;
   version: number;
+  orgId?: string;
+  nui?: string | null;
+  accreditation?: Accreditation;
+  /** the school's current signing key (own school only); custody "school" = only its public key is on the server */
+  signingKey?: { keyVersion: number; custody: "school" | "platform"; publicKey: string };
 };
 export type VerifyResult = {
   verdict: Verdict;
@@ -85,9 +94,22 @@ export type IssueCertBody = {
   /** Last valid day, inclusive in UTC. Omit for certificates without expiry. */
   expiresOn?: string;
 };
+/**
+ * 202 answer to an issue or correction when the school holds its own key: sign `payload` in the school's browser
+ * (ES256 over its canonical JSON, lib/tar/sig signTar) and POST {draftId, issuerSig} to /api/certs/sign.
+ */
+export type SignRequest = {
+  needsSignature: true;
+  draftId: string;
+  issuerId: string;
+  keyVersion: number;
+  /** SPKI base64 of the key that must sign: the one in the school's latest ISSUER version */
+  publicKey: string;
+  payload: Record<string, unknown>;
+  expiresAt: string;
+};
 export type UpdateCertBody = { action: "revoke" | "correct"; reason: string; grade?: string };
-export type IssuerStatus = IssuerSummary["status"];
-export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef: string };
+export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef?: string; reason?: string };
 export type BulkCheckBody = { csv: string } | { rows: CheckInput[] };
 export type BulkCheckResult = { checkId: string; rows: BulkRow[] };
 export type SavedCheckSummary = { checkId: string; createdAt: string; rowCount: number };

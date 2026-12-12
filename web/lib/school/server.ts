@@ -12,11 +12,9 @@ function mockSchool(rawId: string): SchoolPublic | null {
   const s = store();
   const issuer = id ? s.issuers.find((i) => i.issuerId.toUpperCase() === id) : undefined;
   if (!issuer) return null;
-  const rec = Object.values(s.records).find((r) => r.issuer.tarId === issuer.tarId);
-  const versions = (rec?.issuer.versions ?? []).map((v) => ({ n: v.n, raw: v.raw, blockNumber: v.blockNumber }));
+  const versions = s.issuerVersions[issuer.tarId] ?? [];
   const times = new Map(versions.map((v) => [v.blockNumber, new Date((MOCK_T0 + v.blockNumber * 12) * 1000).toISOString()] as const));
-  const orgId = s.users.find((u) => u.orgName === issuer.name)?.orgId;
-  const certs = s.certs.filter((c) => c.orgId === orgId);
+  const certs = s.certs.filter((c) => c.orgId === issuer.orgId);
   return toSchoolPublic(
     { name: issuer.name, issuerId: issuer.issuerId },
     versions,

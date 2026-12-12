@@ -18,6 +18,7 @@ export function PdfDrop({
   lookup = false,
   other = false,
   neutral = false,
+  noGreen = false,
 }: {
   file: DroppedFile | null;
   onFile: (f: DroppedFile | null) => void;
@@ -28,6 +29,8 @@ export function PdfDrop({
   other?: boolean;
   /** the record failed the check: show the file result without green */
   neutral?: boolean;
+  /** a red verdict: the file result may be red or plain, never green */
+  noGreen?: boolean;
 }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
@@ -101,7 +104,7 @@ export function PdfDrop({
             ) : (
               pdfResult &&
               pdfResult !== "not_given" && (
-                <strong className={neutral ? "" : pdfResult === "no_match" ? "vr-bad" : pdfResult === "match_older" ? "" : "vr-ok"}>
+                <strong className={neutral ? "" : pdfResult === "no_match" ? "vr-bad" : pdfResult === "match_older" || noGreen ? "" : "vr-ok"}>
                   {t(pdfResult === "no_match" && other ? "pdf.result.other" : `pdf.result.${pdfResult}`)}
                 </strong>
               )

@@ -1,5 +1,6 @@
 // Verdict → colour, icon, and the translated note lines. Shared by the verify page and the employer table.
 import type { Note, Verdict } from "@/lib/verify/types";
+import { verificationStatus } from "@/lib/issuers/details";
 
 export type Tone = "green" | "amber" | "red" | "grey";
 
@@ -23,13 +24,13 @@ export function noteLine(n: Note, t: T, time: Time): string {
   const p = { ...(n.params ?? {}) } as Record<string, string | number | undefined>;
   if (typeof p.at === "string") p.at = time(p.at);
   if (typeof p.since === "string") p.since = time(p.since);
-  if (typeof p.status === "string") p.status = t(`status.${p.status}`);
+  if (typeof p.status === "string") p.status = statusText(t, p.status);
   if (typeof p.what === "string") p.what = t(`what.${p.what}`);
   if ("reason" in p && !p.reason) p.reason = t("reason.none");
   return t(`note.${n.key}`, p);
 }
 
-export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${s}`) : "—");
+export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${verificationStatus(s)}`) : "—");
 
 /** The record is intact and only the dropped file differs: same red verdict, but the card says what happened. */
 export function isFileOnly(r: { verdict: Verdict; notes: Note[] }): boolean {
@@ -43,6 +44,9 @@ export function verdictKey(r: { verdict: Verdict; notes: Note[] }, fileOther = f
   if (isFileOnly(r)) return fileOther ? "forged_other" : "forged_file";
   return r.verdict;
 }
+
+/** A red verdict (revoked, expired, forged, not accredited on the day): nothing under it may look green or positive. */
+export const isRed = (r: { verdict: Verdict }): boolean => TONE[r.verdict] === "red";
 
 /** The record itself passed the check (a file-only mismatch counts: the record is intact). Same test FourFacts uses. */
 export const isTrusted = (r: { verdict: Verdict; notes: Note[] }): boolean => r.verdict !== "forged" || isFileOnly(r);

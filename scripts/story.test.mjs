@@ -72,8 +72,22 @@ if (b1 && b2) {
 }
 const acc = await login("accreditor@demo.ura");
 const issuers = (await call("GET", "/api/issuers", { cookie: acc })).data ?? [];
-ok(issuers.find((i) => i.issuerId === "ISS-B")?.status === "suspended", "5 accreditor sees Demo College B suspended");
-ok((await call("PUT", "/api/issuers/ISS-A/status", { cookie: staffA, body: { status: "suspended", effectiveFrom: "2026-12-13", accreditationRef: "x" } })).status === 403, "5 staff cannot change an issuer's status (403)");
+ok(issuers.find((i) => i.issuerId === "ISS-B")?.status === "suspended", "5 Verifier sees Demo College B suspended");
+ok((await call("PUT", "/api/issuers/ISS-A/status", { cookie: staffA, body: { status: "suspended", effectiveFrom: "2026-12-13", reason: "Review" } })).status === 403, "5 staff cannot change an issuer's status (403)");
+const blockedB = await call("POST", "/api/certs", {
+  cookie: adminB,
+  body: { holderName: "Test Student", holderDob: "2000-01-01", programme: "Electrician (Level 3)", grade: "9", issuedOn: "2026-12-12" },
+});
+ok(blockedB.status === 403 && blockedB.data?.error?.code === "school_not_verified", "5 suspended school cannot issue");
+const adminC = await login("admin@college-c.demo");
+const certsC = (await call("GET", "/api/certs", { cookie: adminC })).data ?? [];
+const c1 = certsC.find((c) => c.holderName === "Liridona Mustafa");
+ok(!!c1, "5 seed has College C's certificate");
+if (c1) {
+  const vc = verify(c1.code);
+  ok(vc.ok && vc.chainOk && vc.verdict === "valid" && vc.issuerNui === "810000003" && !vc.issuerAccreditation,
+    "5 College C is valid with a registered NUI and no accreditation");
+}
 
 // 6. Bulk: the employer uploads a 5-row CSV.
 const hr = await login("hr@employer.demo");

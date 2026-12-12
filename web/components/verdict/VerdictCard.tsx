@@ -5,11 +5,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   Blocks, Building2, CalendarDays, Clock, Database, Fingerprint, GraduationCap, Hash, RefreshCw,
-  ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX, Check, X, Minus,
+  ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX, TriangleAlert, Check, X, Minus,
 } from "lucide-react";
+import { isVerified } from "@/lib/issuers/details";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { TONE, isFileOnly, isTrusted, noteLine, statusText, verdictKey, type Tone } from "./labels";
+import { TONE, isFileOnly, isRed, isTrusted, isUnknown, noteLine, statusText, verdictKey, type Tone } from "./labels";
 import "./verdict.css";
 
 const VERDICT_ICON: Record<Tone, ReactNode> = {
@@ -23,7 +24,8 @@ export function VerdictCard({ r, fileOther = false }: { r: VerifyOutcome; fileOt
   const { t, time } = useI18n();
   const tone = TONE[r.verdict];
   const lines = r.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf");
-  const checked = r.notes.find((n) => n.key === "checked_record" || n.key === "checked_pdf");
+  const unknown = isUnknown(r); // nothing was registered: the headline says it, no list and no "drop the PDF below"
+  const checked = unknown ? undefined : r.notes.find((n) => n.key === "checked_record" || n.key === "checked_pdf");
   return (
     <section className={`vr-verdict vr-${tone}`} aria-live="polite" data-verdict={r.verdict}>
       <span className="vr-icon" aria-hidden>{VERDICT_ICON[tone]}</span>
@@ -31,7 +33,7 @@ export function VerdictCard({ r, fileOther = false }: { r: VerifyOutcome; fileOt
         <span className="vr-chip">{r.code}</span>
         <h1>{t(`verdict.${verdictKey(r, fileOther)}`)}</h1>
         <p>{t(`verdict.${verdictKey(r, fileOther)}.line`, { issuer: r.issuerName ?? "—" })}</p>
-        {lines.length > 0 && (
+        {!unknown && lines.length > 0 && (
           <ul>
             {lines.map((n, i) => (
               <li key={i}>{n.key === "pdf_no_match" && fileOther ? t("note.pdf_other") : noteLine(n, t, time)}</li>
@@ -54,28 +56,32 @@ export function ProofStrip({ r }: { r: VerifyOutcome }) {
   const mock = r.advanced.mockChain;
   // a red record verdict: only what really ran, nothing green that contradicts the headline
   const failed = r.verdict === "forged" && !isFileOnly(r);
-  const chainState = !found ? "na" : failed || !allOk ? "bad" : "ok";
+  // only the dropped file differs: the record is intact, but a red verdict gets no green tick, and the file step failed
+  const fileOnly = isFileOnly(r);
+  const red = isRed(r);
+  const chainState = !found ? "na" : failed || !allOk ? "bad" : red ? "neutral" : "ok";
+  const passed = red ? "neutral" : "ok"; // true steps stay visible under a red verdict, never as a green tick
   const icon = (s: string) => (s === "ok" ? <Check size={16} strokeWidth={3} /> : s === "bad" ? <X size={16} strokeWidth={3} /> : <Minus size={16} strokeWidth={3} />);
   return (
     <ul className="vr-proof" aria-label={t("adv.title")}>
-      <li className={found && !failed ? "ok" : "na"}>
+      <li className={found && !failed ? passed : "na"}>
         <span className="ic" aria-hidden>{found ? <Database size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
           <b>{found ? t("proof.record") : t("proof.record.none")}</b>
           {found && <small>{t("proof.record.d", { n: versions.length })}</small>}
         </span>
       </li>
-      <li className={found && !failed ? "ok" : "na"}>
-        <span className="ic" aria-hidden>{found && !failed ? <Fingerprint size={16} /> : icon("na")}</span>
+      <li className={fileOnly ? "bad" : found && !failed ? passed : "na"}>
+        <span className="ic" aria-hidden>{fileOnly ? icon("bad") : found && !failed ? <Fingerprint size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
-          <b>{found ? t("proof.hash") : t("proof.hash.na")}</b>
-          {found && <small>{t("proof.hash.d")}</small>}
+          <b>{fileOnly ? t("proof.hash.bad") : found ? t("proof.hash") : t("proof.hash.na")}</b>
+          {found && <small>{fileOnly ? t("proof.hash.bad.d") : t("proof.hash.d")}</small>}
         </span>
       </li>
       <li className={chainState}>
-        <span className="ic" aria-hidden>{chainState === "ok" ? <Blocks size={16} /> : icon(chainState)}</span>
+        <span className="ic" aria-hidden>{chainState === "ok" || chainState === "neutral" ? <Blocks size={16} /> : icon(chainState)}</span>
         <span style={{ minWidth: 0 }}>
-          <b>{chainState === "ok" ? t("proof.chain") : chainState === "bad" ? t("proof.chain.bad") : t("proof.chain.na")}</b>
+          <b>{chainState === "ok" || chainState === "neutral" ? t("proof.chain") : chainState === "bad" ? t("proof.chain.bad") : t("proof.chain.na")}</b>
           {found && latest && (
             <small>{mock ? t("proof.chain.mock") : t("proof.chain.d", { id: r.chain.chainId, block: latest.blockNumber })}</small>
           )}
@@ -144,22 +150,23 @@ export function FactsCard({ r, issuerId }: { r: VerifyOutcome; issuerId?: string
 }
 
 const STATUS_TONE: Record<string, string> = { active: "#079455", revoked: "#d92d20" };
+const NEUTRAL_DOT = "#8a93ad";
 
 export function VersionsCard({ r }: { r: VerifyOutcome }) {
   const { t, time } = useI18n();
   if (r.versions.length === 0) return null;
-  const neutral = !isTrusted(r); // a record that failed the check shows no green here
+  const neutral = !isTrusted(r) || isRed(r); // a red verdict (or a record that failed the check) shows no green here
 
   return (
     <section className="vr-card">
       <h2><Clock size={18} aria-hidden /> {t("history.title")}</h2>
       <ol className="vr-timeline">
         {[...r.versions].reverse().map((v) => (
-          <li key={v.n} style={{ ["--tone" as string]: STATUS_TONE[v.status] ?? "#dc6803" }}>
+          <li key={v.n} style={{ ["--tone" as string]: v.status === "revoked" ? STATUS_TONE.revoked : neutral ? NEUTRAL_DOT : (STATUS_TONE[v.status] ?? "#dc6803") }}>
             <span className="dot" aria-hidden />
             <div className="head">
               <strong>{t("history.v", { n: v.n })}</strong>
-              <span className={`vr-badge ${neutral ? "grey" : v.status === "revoked" ? "red" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
+              <span className={`vr-badge ${v.status === "revoked" ? "red" : neutral ? "grey" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
               {v.reason ? <span>{v.reason}</span> : null}
             </div>
             <div className="meta">
@@ -173,5 +180,18 @@ export function VersionsCard({ r }: { r: VerifyOutcome }) {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** Valid certificate, but the school is no longer in good standing today: an amber heads-up above the facts, verdict unchanged. */
+export function SchoolNotice({ r }: { r: VerifyOutcome }) {
+  const { t } = useI18n();
+  const today = r.issuerStatusToday;
+  if (r.verdict !== "valid" || !isVerified(r.issuerStatusOnDay) || !today || isVerified(today)) return null;
+  return (
+    <div className="vr-banner" role="note" data-testid="school-notice">
+      <TriangleAlert size={16} aria-hidden />
+      <span>{today === "suspended" ? t("notice.school.suspended") : t("notice.school.other", { status: statusText(t, today) })}</span>
+    </div>
   );
 }
