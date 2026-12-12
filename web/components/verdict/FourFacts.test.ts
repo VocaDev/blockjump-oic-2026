@@ -25,7 +25,7 @@ describe("FourFacts under a red verdict", () => {
 
   it("a file-only mismatch keeps the record facts and shows an expired award, not 'Active'", () => {
     const h = html({ verdict: "forged", notes: [{ key: "pdf_no_match" }], pdf: "no_match", expiresOn: "2020-01-01" });
-    expect(tone(h, "issuer")).toBe("green");
+    expect(tone(h, "issuer")).toBe("grey"); // a red verdict shows nothing green
     expect(tone(h, "award")).toBe("red");
     expect(h).toContain(sq["f4.award.expired"]);
     expect(h).not.toContain(sq["f4.award.active"]);

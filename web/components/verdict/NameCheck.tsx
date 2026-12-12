@@ -10,8 +10,8 @@ import { useI18n } from "@/lib/i18n";
 export type NameState = "unchecked" | "match" | "mismatch";
 
 // The text and the result live in the parent, so they survive the result view reloading (e.g. a PDF dropped).
-export function NameCheck({ code, name, onName, state, onState }: {
-  code: string; name: string; onName: (v: string) => void; state: NameState; onState: (s: NameState) => void;
+export function NameCheck({ code, name, onName, state, onState, noGreen = false }: {
+  code: string; name: string; onName: (v: string) => void; state: NameState; onState: (s: NameState) => void; noGreen?: boolean;
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ export function NameCheck({ code, name, onName, state, onState }: {
         </button>
       </form>
       {state === "match" && (
-        <p className="vr-name vr-name-ok" role="status"><Check size={16} strokeWidth={3} aria-hidden /> {t("name.match")}</p>
+        <p className={`vr-name ${noGreen ? "vr-name-plain" : "vr-name-ok"}`} role="status"><Check size={16} strokeWidth={3} aria-hidden /> {t("name.match")}</p>
       )}
       {state === "mismatch" && (
         <p className="vr-name vr-name-bad" role="alert"><TriangleAlert size={16} aria-hidden /> {t("name.mismatch")}</p>

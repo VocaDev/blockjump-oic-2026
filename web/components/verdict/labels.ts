@@ -45,5 +45,8 @@ export function verdictKey(r: { verdict: Verdict; notes: Note[] }, fileOther = f
   return r.verdict;
 }
 
+/** A red verdict (revoked, expired, forged, not accredited on the day): nothing under it may look green or positive. */
+export const isRed = (r: { verdict: Verdict }): boolean => TONE[r.verdict] === "red";
+
 /** The record itself passed the check (a file-only mismatch counts: the record is intact). Same test FourFacts uses. */
 export const isTrusted = (r: { verdict: Verdict; notes: Note[] }): boolean => r.verdict !== "forged" || isFileOnly(r);

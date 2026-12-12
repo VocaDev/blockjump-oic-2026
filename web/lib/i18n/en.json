@@ -283,7 +283,7 @@
   "f4.name.unchecked": "Not checked",
   "f4.name.hint": "Type the name printed on the document to check it.",
   "f4.na": "Not available: the record itself did not pass the check",
-  "verdict.forged_file": "File does not match",
+  "verdict.forged_file": "Not the original file",
   "verdict.forged_file.line": "The record itself checks out, but this file differs from the registered file (edited, or saved again as a new PDF). Ask the issuer for the original PDF.",
   "verdict.not_found": "No certificate with this code",
   "verdict.not_found.line": "Ura has no record for this code. Check the code for typing mistakes, or ask the issuer.",
@@ -340,5 +340,12 @@
   "school.status": "Status",
   "school.cancel": "Cancel",
   "school.save": "Save",
-  "school.nuiRecheck": "Changing the NUI returns the school to pending verification."
+  "school.nuiRecheck": "Changing the NUI returns the school to pending verification.",
+  "proof.hash.bad": "File fingerprint differs",
+  "proof.hash.bad.d": "This file is not the registered one",
+  "notice.school.suspended": "The school is suspended today; this certificate was recorded while it was accredited.",
+  "notice.school.other": "The school's status today: {status}. This certificate was recorded while it was accredited.",
+  "unknown.again.title": "Check the code again",
+  "unknown.again.body": "Make sure every character matches the printed code, or scan the QR code on the certificate again.",
+  "unknown.again.btn": "Enter the code again"
 }

@@ -283,7 +283,7 @@
   "f4.name.unchecked": "Nicht geprüft",
   "f4.name.hint": "Geben Sie den auf dem Dokument gedruckten Namen ein, um ihn zu prüfen.",
   "f4.na": "Nicht verfügbar: der Eintrag selbst hat die Prüfung nicht bestanden",
-  "verdict.forged_file": "Datei stimmt nicht überein",
+  "verdict.forged_file": "Nicht die Originaldatei",
   "verdict.forged_file.line": "Der Eintrag selbst ist in Ordnung, aber diese Datei weicht von der registrierten Datei ab (bearbeitet oder als neues PDF gespeichert). Bitten Sie die Einrichtung um das Original-PDF.",
   "verdict.not_found": "Kein Zertifikat mit diesem Code",
   "verdict.not_found.line": "Ura hat keinen Eintrag zu diesem Code. Prüfen Sie den Code auf Tippfehler oder fragen Sie die Einrichtung.",
@@ -340,5 +340,12 @@
   "school.status": "Status",
   "school.cancel": "Abbrechen",
   "school.save": "Speichern",
-  "school.nuiRecheck": "Wenn Sie die NUI ändern, muss die Schule erneut geprüft werden."
+  "school.nuiRecheck": "Wenn Sie die NUI ändern, muss die Schule erneut geprüft werden.",
+  "proof.hash.bad": "Fingerabdruck der Datei weicht ab",
+  "proof.hash.bad.d": "Diese Datei ist nicht die registrierte",
+  "notice.school.suspended": "Die Einrichtung ist heute suspendiert; dieses Zertifikat wurde erfasst, als sie akkreditiert war.",
+  "notice.school.other": "Status der Einrichtung heute: {status}. Dieses Zertifikat wurde erfasst, als sie akkreditiert war.",
+  "unknown.again.title": "Code noch einmal prüfen",
+  "unknown.again.body": "Stellen Sie sicher, dass jedes Zeichen mit dem gedruckten Code übereinstimmt, oder scannen Sie den QR-Code auf dem Zertifikat erneut.",
+  "unknown.again.btn": "Code erneut eingeben"
 }
