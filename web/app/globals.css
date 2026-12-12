@@ -92,3 +92,6 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Source Serif 4 (the certificate serif) has an optical-size axis; keep its default cut at every size, as before the font was self-hosted. */
+html { font-optical-sizing: none; }
