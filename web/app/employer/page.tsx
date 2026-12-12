@@ -20,8 +20,19 @@ export default function BulkCheckPage() {
   const [res, setRes] = useState<BulkCheckResult | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const problem = useMemo(() => (text.trim() ? csvProblem(text) : null), [text]);
-  const rows = useMemo(() => (problem ? [] : dataRows(text)), [text, problem]);
-  const dups = useMemo(() => duplicateCodes(rows), [rows]);
+  const all = useMemo(() => (problem ? [] : dataRows(text)), [text, problem]);
+  const dups = useMemo(() => duplicateCodes(all), [all]);
+  // a code repeated in the list is checked once (the note under the box says which)
+  const rows = useMemo(() => {
+    const seen = new Set<string>();
+    return all.filter((r) => {
+      const k = r.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!k) return true;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [all]);
 
   useEffect(() => {
     document.title = `${t("emp.nav.check")} · Ura`;
@@ -34,15 +45,7 @@ export default function BulkCheckPage() {
     if (rows.length > MAX_ROWS) return setErr(t("emp.check.tooMany", { max: MAX_ROWS }));
     setBusy(true);
     try {
-      // a code repeated in the list is checked once
-      const seen = new Set<string>();
-      const batch = rows.filter((r) => {
-        const k = r.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
-        if (!k) return true;
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
+      const batch = [...rows];
       if (files.length) {
         const { documentRows } = await import("@/lib/checks/documents");
         for (const entry of files) {
