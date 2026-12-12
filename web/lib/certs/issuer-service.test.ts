@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Me } from "@/lib/api/types";
+import { issueCert, setIssuerAccreditation, setIssuerStatus, updateCert, updateIssuerNui, type Deps } from "./service";
+
+const school: Me = { id: "admin", role: "issuer_admin", orgId: "org", email: "admin@school.test", orgName: "School" };
+const verifier: Me = { ...school, id: "verifier", role: "accreditor" };
+const issue = { holderName: "Student", holderDob: "2000-01-01", programme: "Electrician", grade: "9", issuedOn: "2026-12-12" };
+const orgKey = { issued: "2024-01-01T00:00:00Z", public_key: "published-key" };
+const badge = { body: "AKK", reference: "X-1", validUntil: "2029-12-31" };
+
+function setup(status = "verified", nui: string | null = "810000001") {
+  const tarId = "issuer-tar";
+  const versions = [{ n: 1, readBackOk: true, raw: JSON.stringify({ status, ...(nui ? { nui } : {}), organization_key: orgKey, keyVersion: 4 }) }];
+  const org = { id: school.orgId, issuer_id: "ISS-X", issuer_tar_id: tarId, name: school.orgName, nui, nui_needs_verification: false };
+  const query = vi.fn(async (sql: string, values?: string[]) => {
+    if (sql.startsWith("SELECT id, name,")) return { rows: [{ ...org }] };
+    if (sql.startsWith("UPDATE orgs SET nui =")) {
+      org.nui = values![1];
+      org.nui_needs_verification = Boolean(values![2]);
+    }
+    if (sql.includes("SET nui_needs_verification = false")) org.nui_needs_verification = false;
+    if (sql.includes("FROM certificates WHERE code =")) return { rows: [{ tar_id: "cert-tar", status: "active" }] };
+    return { rows: [] };
+  });
+  const put = vi.fn(async (_id: string, data: Record<string, unknown>) => {
+    const version = versions.length + 1;
+    versions.push({ n: version, raw: JSON.stringify(data), readBackOk: true });
+    return { tarId, version };
+  });
+  const post = vi.fn();
+  const d = { pool: { query }, registry: { index: { versions: async () => versions }, put, post } } as unknown as Deps;
+  return { d, put, post, query };
+}
+
+describe("school verification", () => {
+  it.each(["pending", "suspended", "withdrawn"])("blocks issuance and correction for a %s school", async (status) => {
+    const { d, put, post } = setup(status);
+    const error = { status: 403, code: "school_not_verified" };
+    await expect(issueCert(d, school, issue)).rejects.toMatchObject(error);
+    await expect(updateCert(d, school, "URA-AAAA-BBBB", { action: "correct", reason: "Correction" })).rejects.toMatchObject(error);
+    expect(post).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("keeps a changed NUI private until the Verifier confirms it", async () => {
+    const { d, put } = setup();
+    expect(await updateIssuerNui(d, school, "810000002")).toMatchObject({ nui: "810000002", status: "pending", version: 1 });
+    expect(put).not.toHaveBeenCalled();
+    await expect(issueCert(d, school, issue)).rejects.toMatchObject({ status: 403 });
+    expect(await updateIssuerNui(d, school, "810000001")).toMatchObject({ status: "pending" });
+    await updateIssuerNui(d, school, "810000002");
+    expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" }))
+      .toMatchObject({ nui: "810000002", status: "verified", version: 2 });
+    expect(put).toHaveBeenCalledWith("issuer-tar", expect.objectContaining({ nui: "810000002", organization_key: orgKey, keyVersion: 4 }));
+  });
+
+  it("requires a valid NUI before verifying", async () => {
+    const { d, put } = setup("pending", null);
+    await expect(setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" })).rejects.toMatchObject({ status: 400, code: "invalid_nui" });
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("writes and audits exactly one version per status or accreditation action", async () => {
+    const { d, put, query } = setup();
+    const effectiveFrom = "2026-12-12";
+    expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "suspended", effectiveFrom, reason: "Review" }))
+      .toMatchObject({ version: 2, status: "suspended" });
+    expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom }))
+      .toMatchObject({ version: 3, status: "verified" });
+    expect(await setIssuerAccreditation(d, verifier, "ISS-X", badge)).toMatchObject({ version: 4, accreditation: badge });
+    expect(await setIssuerAccreditation(d, verifier, "ISS-X", null)).toMatchObject({ version: 5, status: "verified" });
+    expect(put.mock.calls.map(([, data]) => data.status)).toEqual(["suspended", "verified", "verified", "verified"]);
+    expect(put.mock.calls[2][1]).toMatchObject({ accreditation: badge });
+    expect(put.mock.calls[3][1]).toMatchObject({ nui: "810000001", organization_key: orgKey, keyVersion: 4 });
+    expect(put.mock.calls[3][1]).not.toHaveProperty("accreditation");
+    expect(query.mock.calls.filter(([sql]) => sql.includes("INSERT INTO audit_log"))).toHaveLength(4);
+  });
+});

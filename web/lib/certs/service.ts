@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import type { CertSummary, IssueCertBody, IssuerStatusBody, IssuerSummary, Me, PublicRecord, UpdateCertBody } from "@/lib/api/types";
+import { HttpError } from "@/lib/api/errors";
 import { audit } from "@/lib/auth/service";
 import { parseTarId } from "@/lib/chain/client";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
@@ -11,14 +12,12 @@ import { findTemplate } from "@/lib/templates/store";
 import type { Registry } from "@/lib/registry/client";
 import { getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
 import { orgKeyOf, signTar } from "@/lib/tar/sig";
+import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
+import { isNui, isVerified, readAccreditation, type Accreditation } from "@/lib/issuers/details";
+import { ensureNuiColumns } from "@/lib/issuers/schema";
 import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
 
-export class HttpError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
-    super(message);
-    this.name = "HttpError";
-  }
-}
+export { HttpError };
 
 export type Deps = {
   pool: Pool;
@@ -35,7 +34,8 @@ export type Deps = {
 const sha256Bytes = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
 // One write per TAR at a time (a PUT reads the latest version first).
-const locks = new Map<string, Promise<unknown>>();
+const globals = globalThis as typeof globalThis & { uraWriteLocks?: Map<string, Promise<unknown>> };
+const locks = globals.uraWriteLocks ??= new Map();
 async function withLock<T>(key: string, job: () => Promise<T>): Promise<T> {
   const prev = locks.get(key) ?? Promise.resolve();
   const run = prev.then(job, job);
@@ -48,27 +48,44 @@ async function withLock<T>(key: string, job: () => Promise<T>): Promise<T> {
   }
 }
 
-type IssuerOrg = { id: string; name: string; issuerId: string; tarId: string; colour: string | null };
+type IssuerOrg = { id: string; name: string; issuerId: string; tarId: string | null; colour: string | null; nui: string | null; needsVerification: boolean };
 
 async function issuerOrgBy(pool: Pool, col: "id" | "issuer_id", value: string): Promise<IssuerOrg | null> {
+  await ensureNuiColumns(pool);
   const { rows } = await pool.query(
-    `SELECT id, name, issuer_id, issuer_tar_id, colour FROM orgs WHERE ${col} = $1 AND kind = 'issuer'`,
+    `SELECT id, name, issuer_id, issuer_tar_id, colour, nui, nui_needs_verification FROM orgs WHERE ${col} = $1 AND kind = 'issuer'`,
     [value],
   );
   const r = rows[0];
   if (!r) return null;
-  if (!r.issuer_tar_id) throw new HttpError(409, "issuer_not_registered", `${r.name} has no ISSUER TAR yet: run the seed`);
-  return { id: r.id, name: r.name, issuerId: r.issuer_id, tarId: r.issuer_tar_id, colour: r.colour };
+  return { id: r.id, name: r.name, issuerId: r.issuer_id, tarId: r.issuer_tar_id, colour: r.colour, nui: r.nui, needsVerification: r.nui_needs_verification };
 }
 
 type IssuerFacts = { status: IssuerStatus; version: number; data: Record<string, unknown> };
 
 /** Latest ISSUER version we wrote (read-back confirmed). */
-async function issuerFacts(d: Deps, tarId: string): Promise<IssuerFacts> {
+async function issuerFacts(d: Deps, tarId: string | null): Promise<IssuerFacts> {
+  if (!tarId) return { status: "pending", version: 0, data: {} };
   const v = (await d.registry.index.versions(tarId)).filter((x) => x.readBackOk).at(-1);
   if (!v) throw new HttpError(409, "issuer_not_registered", `No confirmed version of ${tarId} in our index: run the seed`);
   const data = JSON.parse(v.raw) as Record<string, unknown>;
   return { status: data.status as IssuerStatus, version: v.n, data };
+}
+
+function currentStatus(org: IssuerOrg, facts: IssuerFacts): IssuerStatus {
+  return org.needsVerification && isVerified(facts.status) ? "pending" : facts.status;
+}
+
+function issuerSummary(org: IssuerOrg, facts: IssuerFacts): IssuerSummary {
+  const accreditation = readAccreditation(facts.data.accreditation);
+  return { issuerId: org.issuerId, tarId: org.tarId ?? "", name: org.name, orgId: org.id, nui: org.nui,
+    status: currentStatus(org, facts), version: facts.version, ...(accreditation ? { accreditation } : {}) };
+}
+
+async function ownIssuer(d: Deps, user: Me): Promise<IssuerOrg> {
+  const org = await issuerOrgBy(d.pool, "id", user.orgId);
+  if (!org) throw new HttpError(403, "forbidden", "Your organisation is not an issuer");
+  return org;
 }
 
 /**
@@ -76,7 +93,7 @@ async function issuerFacts(d: Deps, tarId: string): Promise<IssuerFacts> {
  * version does not carry the current public key, a new ISSUER version (same status) is written first.
  * So the verify page always finds the key in the ISSUER version in force at the certificate's block.
  */
-async function issuerSigner(d: Deps, org: IssuerOrg): Promise<{ key: CryptoKey; keyVersion: number }> {
+async function issuerSigner(d: Deps, org: IssuerOrg & { tarId: string }): Promise<{ key: CryptoKey; keyVersion: number }> {
   const k = await getOrCreateKey(d.pool, org.id);
   await withLock(org.tarId, async () => {
     const f = await issuerFacts(d, org.tarId);
@@ -134,26 +151,37 @@ export async function listCerts(d: Deps, user: Me): Promise<CertSummary[]> {
 export async function issueCert(d: Deps, user: Me, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary> {
   if (originalPdf && b.templateId !== undefined)
     throw new HttpError(400, "unexpected_template", "Choose a design only when generating a new PDF.");
-  if (!originalPdf) return registerCertificate(d, user, b);
-  const digest = sha256Bytes(originalPdf);
-  return withLock(`upload:${user.orgId}:${digest}`, async () => {
-    const match = await d.pool.query<{ code: string }>(
-      `SELECT c.code FROM certificates c JOIN tar_versions v ON c.tar_id = v.tar_id
-       WHERE c.org_id = $1 AND v.read_back_ok AND v.raw::jsonb->>'pdfSha256' = $2 LIMIT 1`,
-      [user.orgId, digest],
-    );
-    if (match.rows[0]) throw new HttpError(409, "already_registered", `Your school already registered this PDF as ${match.rows[0].code}.`);
-    return registerCertificate(d, user, b, originalPdf);
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = await issuerFacts(d, org.tarId);
+    requireVerifiedSchool(currentStatus(org, facts));
+    if (!org.tarId) throw new HttpError(403, "school_not_verified", "Your school has no verified issuer record.");
+    if (originalPdf) {
+      const match = await d.pool.query<{ code: string }>(
+        `SELECT c.code FROM certificates c JOIN tar_versions v ON c.tar_id = v.tar_id
+         WHERE c.org_id = $1 AND v.read_back_ok AND v.raw::jsonb->>'pdfSha256' = $2 LIMIT 1`,
+        [user.orgId, sha256Bytes(originalPdf)],
+      );
+      if (match.rows[0]) throw new HttpError(409, "already_registered", `Your school already registered this PDF as ${match.rows[0].code}.`);
+    }
+    return registerCertificate(d, user, { ...org, tarId: org.tarId }, facts, b, originalPdf);
   });
 }
 
-async function registerCertificate(d: Deps, user: Me, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary> {
+/** Used by the seed to create the historical suspended-school example. */
+export async function issueSeedSuspendedCertificate(d: Deps, user: Me, b: IssueCertBody): Promise<CertSummary> {
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = await issuerFacts(d, org.tarId);
+    if (org.id !== "org-b" || !org.tarId || facts.status !== "suspended")
+      throw new Error("The suspended seed example requires Demo College B to be suspended.");
+    return registerCertificate(d, user, { ...org, tarId: org.tarId }, facts, b);
+  });
+}
+
+async function registerCertificate(d: Deps, user: Me, org: IssuerOrg & { tarId: string }, facts: IssuerFacts, b: IssueCertBody, originalPdf?: Uint8Array): Promise<CertSummary> {
   const template = b.templateId === undefined ? null : await findTemplate(d.pool, user.orgId, b.templateId);
   if (b.templateId !== undefined && !template) throw new HttpError(404, "template_missing", "This design is unavailable.");
-  const org = await issuerOrgBy(d.pool, "id", user.orgId);
-  if (!org) throw new HttpError(403, "forbidden", "Your organisation is not an issuer");
-  const facts = await issuerFacts(d, org.tarId);
-
   let code = newCode();
   for (let i = 0; i < 5; i++) {
     const hit = await d.pool.query("SELECT 1 FROM certificates WHERE code = $1", [code]);
@@ -182,17 +210,18 @@ async function registerCertificate(d: Deps, user: Me, b: IssueCertBody, original
     [code, org.id, w.tarId, b.holderName, b.holderDob, salt, b.programme, b.grade, b.issuedOn, Buffer.from(pdf), b.templateId ?? null],
   );
   await audit(d.pool, user.id, "issue", code);
-  const warning = facts.status !== "accredited" ? `${org.name} is ${facts.status}; verify will say not_accredited_on_day.` : undefined;
-  return summary(d, { ...rows[0], expires_on: b.expiresOn }, warning);
+  return summary(d, { ...rows[0], expires_on: b.expiresOn });
 }
 
 export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCertBody, replacement?: Uint8Array): Promise<CertSummary> {
   const code = rawCode;
   const found = await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE code = $1 AND org_id = $2`, [code, user.orgId]);
   if (!found.rows[0]) throw new HttpError(404, "not_found", `No certificate ${code} in your organisation`);
-  const org = (await issuerOrgBy(d.pool, "id", user.orgId))!;
-
-  return withLock(found.rows[0].tar_id, async () => {
+  return withLock(`issuer:${user.orgId}`, () => withLock(found.rows[0].tar_id, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = b.action === "correct" ? await issuerFacts(d, org.tarId) : undefined;
+    if (facts) requireVerifiedSchool(currentStatus(org, facts));
+    if (!org.tarId) throw new HttpError(409, "issuer_not_registered", "Your school has no issuer record.");
     const cur = (await d.pool.query(`SELECT ${CERT_COLS} FROM certificates WHERE code = $1`, [code])).rows[0] as CertRow;
     if (cur.status === "revoked") throw new HttpError(409, "already_revoked", `${code} is already revoked`);
     const last = (await d.registry.index.versions(cur.tar_id)).filter((x) => x.readBackOk).at(-1);
@@ -213,15 +242,14 @@ export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCe
       grade = b.grade ?? cur.grade ?? "";
       const template = cur.template_id ? await findTemplate(d.pool, user.orgId, cur.template_id, true) : null;
       if (cur.template_id && !template) throw new HttpError(409, "template_missing", "The original design is unavailable.");
-      const facts = await issuerFacts(d, org.tarId);
       pdf = replacement ?? await renderCertificatePdf({
         code, holderName: cur.holder_name, programme: cur.programme, grade, issuedOn: cur.issued_on, issuerName: org.name,
         expiresOn,
-        verifyUrl: `${d.verifyBase.replace(/\/+$/, "")}/v/${code}`, accreditationRef: String(facts.data.accreditationRef ?? ""), colour: org.colour ?? undefined,
+        verifyUrl: `${d.verifyBase.replace(/\/+$/, "")}/v/${code}`, accreditationRef: String(facts?.data.accreditationRef ?? ""), colour: org.colour ?? undefined,
       }, template);
       next = { ...prev, status: "active", supersedes: last.n, reason: b.reason, pdfSha256: sha256Bytes(pdf) };
     }
-    const signer = await issuerSigner(d, org);
+    const signer = await issuerSigner(d, { ...org, tarId: org.tarId });
     const w = await d.registry.put(cur.tar_id, await signTar(next, signer.key, signer.keyVersion));
     const status = b.action === "revoke" ? "revoked" : "active";
     const { rows } = await d.pool.query(
@@ -230,7 +258,7 @@ export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCe
     );
     await audit(d.pool, user.id, b.action, code);
     return summary(d, { ...rows[0], expires_on: expiresOn });
-  });
+  }));
 }
 
 export async function certPdf(d: Deps, user: Me, code: string): Promise<Buffer> {
@@ -240,36 +268,69 @@ export async function certPdf(d: Deps, user: Me, code: string): Promise<Buffer> 
   return rows[0].pdf as Buffer;
 }
 
-export async function listIssuers(d: Deps): Promise<IssuerSummary[]> {
-  const { rows } = await d.pool.query("SELECT id FROM orgs WHERE kind = 'issuer' AND issuer_tar_id IS NOT NULL ORDER BY issuer_id");
+export async function listIssuers(d: Deps, user?: Me): Promise<IssuerSummary[]> {
+  const { rows } = await d.pool.query("SELECT id FROM orgs WHERE kind = 'issuer' AND issuer_id IS NOT NULL ORDER BY issuer_id");
   const out: IssuerSummary[] = [];
   for (const r of rows) {
     const org = (await issuerOrgBy(d.pool, "id", r.id))!;
-    const f = await issuerFacts(d, org.tarId);
-    out.push({ issuerId: org.issuerId, tarId: org.tarId, name: org.name, status: f.status, version: f.version });
+    if (!org) continue;
+    const facts = await issuerFacts(d, org.tarId);
+    const summary = issuerSummary(org, facts);
+    if (user && user.role !== "accreditor" && user.orgId !== org.id)
+      summary.nui = isNui(facts.data.nui) ? facts.data.nui : null;
+    out.push(summary);
   }
   return out;
 }
 
-export async function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: IssuerStatusBody & { reason?: string }): Promise<IssuerSummary> {
+export async function getIssuerProfile(d: Deps, user: Me): Promise<IssuerSummary> {
+  const org = await ownIssuer(d, user);
+  return issuerSummary(org, await issuerFacts(d, org.tarId));
+}
+
+export async function updateIssuerNui(d: Deps, user: Me, nui: string): Promise<IssuerSummary> {
+  if (!isNui(nui)) throw new HttpError(400, "invalid_nui", "Enter exactly 9 digits for the NUI.");
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = await issuerFacts(d, org.tarId);
+    if (org.nui !== nui) {
+      const needsVerification = org.needsVerification || isVerified(facts.status);
+      await d.pool.query("UPDATE orgs SET nui = $2, nui_needs_verification = $3 WHERE id = $1", [org.id, nui, needsVerification]);
+      return issuerSummary({ ...org, nui, needsVerification }, facts);
+    }
+    return issuerSummary(org, facts);
+  });
+}
+
+export function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: IssuerStatusBody): Promise<IssuerSummary> {
+  return writeIssuer(d, user, issuerId, { status: b });
+}
+
+export function setIssuerAccreditation(d: Deps, user: Me, issuerId: string, accreditation: Accreditation | null): Promise<IssuerSummary> {
+  return writeIssuer(d, user, issuerId, { accreditation });
+}
+
+async function writeIssuer(d: Deps, user: Me, issuerId: string, change: IssuerChange): Promise<IssuerSummary> {
   const org = await issuerOrgBy(d.pool, "issuer_id", issuerId);
   if (!org) throw new HttpError(404, "not_found", `No issuer ${issuerId}`);
-  return withLock(org.tarId, async () => {
-    const f = await issuerFacts(d, org.tarId);
-    const next = buildIssuerTar({
-      profileTar: String(f.data["@context"] ?? d.issuerProfileTar),
-      issuerId: org.issuerId,
-      name: org.name,
-      accreditationRef: b.accreditationRef,
-      status: b.status,
-      effectiveFrom: b.effectiveFrom,
-      issuedAt: String((f.data.organization_key as { issued?: string } | undefined)?.issued ?? "1970-01-01T00:00:00Z"),
-      reason: b.reason,
-      orgKey: orgKeyOf(f.data) ?? undefined, // a status change keeps the published key
+  return withLock(`issuer:${org.id}`, async () => {
+    const current = (await issuerOrgBy(d.pool, "id", org.id))!;
+    const facts = await issuerFacts(d, current.tarId);
+    const today = new Date().toISOString().slice(0, 10);
+    const previous = current.tarId ? facts.data : buildIssuerTar({
+      profileTar: d.issuerProfileTar, issuerId, name: current.name.normalize("NFKD").replace(/[^\x20-\x7e]/g, ""),
+      accreditationRef: "", status: "pending", effectiveFrom: today, issuedAt: `${today}T00:00:00Z`,
     });
-    const w = await d.registry.put(org.tarId, next);
+    const next = applyIssuerChange(previous, current.nui, change);
+    const tarId = current.tarId;
+    const w = tarId ? await withLock(tarId, () => d.registry.put(tarId, next)) : await d.registry.post(next);
+    if (!tarId) await d.pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [org.id, w.tarId]);
+    if ("status" in change && isVerified(change.status.status) && current.needsVerification) {
+      await d.pool.query("UPDATE orgs SET nui_needs_verification = false WHERE id = $1", [org.id]);
+      current.needsVerification = false;
+    }
     await audit(d.pool, user.id, "status", issuerId);
-    return { issuerId: org.issuerId, tarId: org.tarId, name: org.name, status: b.status, version: w.version };
+    return issuerSummary({ ...current, tarId: w.tarId }, { status: next.status as IssuerStatus, data: next, version: w.version });
   });
 }
 

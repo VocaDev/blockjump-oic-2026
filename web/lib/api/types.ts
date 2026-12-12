@@ -3,7 +3,11 @@
 // The first block is copied from the plan unchanged; the second block names the
 // request bodies and the shapes the plan's endpoint table gives inline.
 
-// ---- §2.1 types (verbatim) ----
+import type { Accreditation, IssuerStatus } from "@/lib/issuers/details";
+
+export type { Accreditation, IssuerStatus };
+
+// ---- §2.1 types ----
 export type Role = "accreditor" | "issuer_admin" | "issuer_staff" | "verifier";
 export type Verdict = "valid" | "changed" | "revoked" | "expired" | "forged" | "not_accredited_on_day";
 /** raw = exact bytes of Registry /version/raw/{id}:{n} */
@@ -35,8 +39,11 @@ export type IssuerSummary = {
   issuerId: string;
   tarId: string;
   name: string;
-  status: "accredited" | "suspended" | "withdrawn";
+  status: IssuerStatus;
   version: number;
+  orgId?: string;
+  nui?: string | null;
+  accreditation?: Accreditation;
 };
 export type VerifyResult = {
   verdict: Verdict;
@@ -86,8 +93,7 @@ export type IssueCertBody = {
   expiresOn?: string;
 };
 export type UpdateCertBody = { action: "revoke" | "correct"; reason: string; grade?: string };
-export type IssuerStatus = IssuerSummary["status"];
-export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef: string };
+export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef?: string; reason?: string };
 export type BulkCheckBody = { csv: string } | { rows: CheckInput[] };
 export type BulkCheckResult = { checkId: string; rows: BulkRow[] };
 export type SavedCheckSummary = { checkId: string; createdAt: string; rowCount: number };
