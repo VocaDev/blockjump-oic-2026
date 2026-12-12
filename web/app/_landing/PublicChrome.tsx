@@ -1,5 +1,5 @@
 "use client";
-// Public navigation and footer: the landing page and the public verify pages share them, so the public site is one product.
+// Public navigation and footer: the landing page (tone "light") and the public verify pages (tone "dark") share them, so the public site is one product.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, LogIn, Menu, ScanLine, X } from "lucide-react";
@@ -44,7 +44,7 @@ export function PublicNav({ tone = "dark", links = true }: { tone?: "dark" | "li
           <InstallButton />
           <LangToggle dark={tone === "dark" && !scrolled} />
           <Link className="p-nav-signin" href="/login"><LogIn size={15} aria-hidden />{L("Hyr", "Sign in")}</Link>
-          <Link className={`u-btn small ${tone === "dark" && !scrolled ? "cyan" : "primary"}`} href="/v"><ScanLine size={15} aria-hidden />{L("Verifiko", "Verify")}</Link>
+          <Link className={`u-btn small ${tone === "dark" && !scrolled ? "cyan" : "primary"}`} href="/v"><ScanLine size={15} aria-hidden />{L("Kontrollo certifikatën", "Check a certificate")}</Link>
         </div>
         <button className="p-nav-burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="p-mnav" aria-label={open ? L("Mbyll menynë", "Close menu") : L("Hap menynë", "Open menu")}>
           {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
@@ -54,9 +54,9 @@ export function PublicNav({ tone = "dark", links = true }: { tone?: "dark" | "li
         <div className="p-mnav" id="p-mnav">
           {links && NAV.map((n) => <a key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}<ArrowRight size={16} aria-hidden /></a>)}
           <div className="p-mnav-foot">
-            <LangToggle dark />
-            <Link className="u-btn glass" href="/login"><LogIn size={16} aria-hidden />{L("Hyr", "Sign in")}</Link>
-            <Link className="u-btn cyan" href="/v"><ScanLine size={16} aria-hidden />{L("Verifiko", "Verify")}</Link>
+            <LangToggle dark={tone === "dark"} />
+            <Link className={`u-btn ${tone === "dark" ? "glass" : "ghost"}`} href="/login"><LogIn size={16} aria-hidden />{L("Hyr", "Sign in")}</Link>
+            <Link className={`u-btn ${tone === "dark" ? "cyan" : "primary"}`} href="/v"><ScanLine size={16} aria-hidden />{L("Kontrollo", "Check")}</Link>
           </div>
         </div>
       )}
@@ -101,17 +101,4 @@ export function PublicFooter() {
       </div>
     </footer>
   );
-}
-
-/** Adds .in when the element scrolls into view (once). */
-export function useReveal() {
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, []);
 }

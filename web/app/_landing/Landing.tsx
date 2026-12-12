@@ -1,28 +1,24 @@
 "use client";
-// Public landing page (v3 "Midnight Registry"). Every action on it is real: the code field opens /v/<code>,
-// the demo runs the real verdict engine on the bundled demo samples, sign-in goes to /login.
-// No invented statistics, partners or chain data: illustrations are labelled as such.
+// Public landing page (v4: paper and ink, one accent). Every action on it is real: the code field opens /v/<code>,
+// the examples run the real verdict engine on the bundled demo samples, sign-in goes to /login.
+// No invented statistics, partners or chain data: illustrations are labelled as such. No decorative motion.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import {
-  ArrowRight, BadgeCheck, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
-  GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Sparkles, Users,
-} from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { ArrowRight } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
-import { HeroVisual } from "./HeroVisual";
-import { VerifyDemo } from "./VerifyDemo";
-import { PublicFooter, PublicNav, useReveal } from "./PublicChrome";
+import { mockOutcome } from "@/lib/verify/mock";
+import { ResultCard, VerifyDemo } from "./VerifyDemo";
+import { PublicFooter, PublicNav } from "./PublicChrome";
 import "../issuer/_ui/ui.css";
 import "./landing.css";
-import { APP_NAME } from "@/lib/brand";
 
 export function Landing() {
   const { L } = useLang();
   const router = useRouter();
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
-  useReveal();
+  const example = useMemo(() => mockOutcome("MOCK-VALID"), []);
 
   function check(e: FormEvent) {
     e.preventDefault();
@@ -34,210 +30,177 @@ export function Landing() {
   return (
     <div className="p-page">
       <a href="#main" className="u-skip">{L("Kalo te përmbajtja", "Skip to content")}</a>
-      <PublicNav />
+      <PublicNav tone="light" />
 
       <main id="main">
-        {/* 1 · HERO */}
-        <section className="h-hero" aria-labelledby="hero-title">
-          <div className="h-bg" aria-hidden><span className="g1" /><span className="g2" /><span className="grid" /></div>
-          <div className="h-in">
-            <div className="h-copy">
-              <span className="h-pill"><span className="dot" />{L("Ndërtuar mbi Compellio Registry", "Built on the Compellio Registry")}<ArrowRight size={13} aria-hidden /></span>
-              <h1 id="hero-title">
-                {L("Çdo diplomë,", "Every diploma,")}<br />
-                <span className="h-grad">{L("e vërtetë në një skanim.", "proven in one scan.")}</span>
-              </h1>
-              <p className="h-lead">{L(
-                "Institucionet lëshojnë diploma dixhitale me kod QR. Kushdo, kudo, e verifikon në pak sekonda: nëse është e vlefshme, kush e lëshoi dhe nëse ishte i akredituar atë ditë.",
-                "Institutions issue digital diplomas with a QR code. Anyone, anywhere, verifies them in seconds: whether it is valid, who issued it, and whether they were accredited that day.",
+        {/* 1 · HERO: the action, and what the answer looks like */}
+        <section className="p-hero" aria-labelledby="hero-title">
+          <div className="p-wrap p-hero-grid">
+            <div className="p-hero-copy">
+              <h1 id="hero-title">{L("Kontrolloni nëse një diplomë është e vërtetë.", "Check whether a diploma is real.")}</h1>
+              <p className="p-lead">{L(
+                "Shkruani kodin e printuar në certifikatë ose skanoni QR-në. Në pak sekonda shihni nëse është e vlefshme, kush e ka lëshuar dhe nëse institucioni ishte i akredituar atë ditë.",
+                "Enter the code printed on the certificate, or scan its QR code. In seconds you see whether it is valid, who issued it, and whether that institution was accredited on the day.",
               )}</p>
-              <form className="h-check" onSubmit={check} noValidate>
-                <label htmlFor="code" className="u-sr">{L("Kodi i certifikatës", "Certificate code")}</label>
-                <div className="h-field">
-                  <Search size={18} aria-hidden />
-                  <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder={L("Shkruani kodin, p.sh. URA-7K2M-9QXD", "Enter the code, e.g. URA-7K2M-9QXD")} autoComplete="off" spellCheck={false} aria-invalid={err ? true : undefined} aria-describedby="code-hint" />
+              <form className="p-check" onSubmit={check} noValidate>
+                <label htmlFor="code">{L("Kodi i certifikatës", "Certificate code")}</label>
+                <div className="p-check-row">
+                  <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder="URA-7K2M-9QXD" autoComplete="off" spellCheck={false} aria-invalid={err ? true : undefined} aria-describedby="code-hint" />
+                  <button className="p-btn" type="submit">{L("Kontrollo certifikatën", "Check a certificate")}<ArrowRight size={17} aria-hidden /></button>
                 </div>
-                <button className="u-btn cyan lg" type="submit">{L("Verifiko", "Verify")}<ArrowRight size={17} className="arrow" aria-hidden /></button>
               </form>
-              <p className={`h-hint ${err ? "err" : ""}`} id="code-hint" role={err ? "alert" : undefined}>
-                {err || <>{L("Falas dhe pa llogari.", "Free, no account.")} <a href="/v"><ScanLine size={14} aria-hidden />{L("Ose skanoni kodin QR", "Or scan the QR code")}</a></>}
+              <p className={`p-hint ${err ? "err" : ""}`} id="code-hint" role={err ? "alert" : undefined}>
+                {err || <>{L("Falas dhe pa llogari.", "Free, no account.")} <Link href="/v">{L("Ose skanoni kodin QR", "Or scan the QR code")}</Link></>}
               </p>
-              <ul className="h-trust">
-                <li><Fingerprint size={15} aria-hidden />{L("Kontrolli bëhet në shfletuesin tuaj", "The check runs in your browser")}</li>
-                <li><Blocks size={15} aria-hidden />{L("Krahasohet me zinxhirin publik", "Compared with the public chain")}</li>
-                <li><EyeOff size={15} aria-hidden />{L("Emri i mbajtësit nuk publikohet", "The holder's name is never published")}</li>
+              <ul className="p-ticks">
+                <li>{L("Kontrolli bëhet në shfletuesin tuaj", "The check runs in your browser")}</li>
+                <li>{L("Krahasohet me zinxhirin publik në Compellio Registry", "Compared with the public chain on the Compellio Registry")}</li>
+                <li>{L("Emri i mbajtësit nuk publikohet", "The holder's name is never published")}</li>
               </ul>
             </div>
-            <HeroVisual />
+            <figure className="p-hero-fig">
+              <figcaption>{L("Si duket një rezultat", "What a result looks like")}</figcaption>
+              <ResultCard res={example} code="MOCK-VALID" />
+              <p className="p-cap">{L("Shembull me të dhëna demo, nga motori i vërtetë i verifikimit.", "Example with demo data, produced by the real verification engine.")}</p>
+            </figure>
           </div>
-          <a className="h-scroll" href="#demo" aria-label={L("Shko te demonstrimi", "Go to the demo")}><span /></a>
         </section>
 
-        {/* 2 · INTERACTIVE DEMO */}
-        <section className="p-sec light" id="demo" aria-labelledby="demo-title">
-          <div className="p-in">
-            <div className="p-head center" data-reveal>
-              <span className="u-eyebrow"><Sparkles size={13} aria-hidden />{L("Provojeni tani", "Try it now")}</span>
-              <h2 id="demo-title">{L("Katër përgjigje të qarta. Asnjë hamendje.", "Four clear answers. No guesswork.")}</h2>
-              <p>{L("Zgjidhni një shembull dhe shihni çfarë sheh një punëdhënës kur skanon një certifikatë: e vlefshme, e ndryshuar, e revokuar ose e falsifikuar.", "Pick a sample and see what an employer sees when they scan a certificate: valid, changed, revoked or forged.")}</p>
+        {/* 2 · THE FOUR ANSWERS */}
+        <section className="p-sec alt" id="demo" aria-labelledby="demo-title">
+          <div className="p-wrap">
+            <div className="p-head">
+              <h2 id="demo-title">{L("Katër përgjigje të qarta, pa hamendje", "Four clear answers, no guesswork")}</h2>
+              <p>{L("Zgjidhni një shembull dhe shihni çfarë sheh një punëdhënës kur kontrollon një certifikatë: e vlefshme, e ndryshuar, e revokuar ose e pavlefshme.", "Pick a sample and see what an employer sees when checking a certificate: valid, changed, revoked or not valid.")}</p>
             </div>
-            <div data-reveal><VerifyDemo /></div>
+            <VerifyDemo />
           </div>
         </section>
 
         {/* 3 · HOW IT WORKS */}
-        <section className="p-sec tint" id="si-funksionon" aria-labelledby="how-title">
-          <div className="p-in">
-            <div className="p-head" data-reveal>
-              <span className="u-eyebrow">{L("Si funksionon", "How it works")}</span>
-              <h2 id="how-title">{L("Nga salla e diplomimit te tavolina e punëdhënësit, në tre hapa.", "From the graduation hall to the employer's desk, in three steps.")}</h2>
+        <section className="p-sec" id="si-funksionon" aria-labelledby="how-title">
+          <div className="p-wrap">
+            <div className="p-head">
+              <h2 id="how-title">{L("Nga salla e diplomimit te tavolina e punëdhënësit, në tre hapa", "From the graduation hall to the employer's desk, in three steps")}</h2>
             </div>
-            <ol className="w-steps">
-              <li data-reveal>
-                <span className="w-n">01</span>
-                <span className="w-ic"><Building2 size={22} aria-hidden /></span>
+            <ol className="p-steps">
+              <li>
+                <span className="n">1</span>
                 <h3>{L("Institucioni lëshon", "The institution issues")}</h3>
                 <p>{L("Një nga një ose me CSV. Ura e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or by CSV. Ura registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
               </li>
-              <li data-reveal>
-                <span className="w-n">02</span>
-                <span className="w-ic"><FileText size={22} aria-hidden /></span>
+              <li>
+                <span className="n">2</span>
                 <h3>{L("Studenti merr PDF-në", "The graduate gets the PDF")}</h3>
-                <p>{L("Një PDF gati për printim me kod QR unik. E njëjta diplomë punon në letër, në email ose në LinkedIn.", "A print-ready PDF with a unique QR code. The same diploma works on paper, by email or on LinkedIn.")}</p>
+                <p>{L("Një PDF gati për printim me kod QR unik. E njëjta diplomë punon në letër, me email ose në LinkedIn.", "A print-ready PDF with a unique QR code. The same diploma works on paper, by email or on LinkedIn.")}</p>
               </li>
-              <li data-reveal>
-                <span className="w-n">03</span>
-                <span className="w-ic"><ScanLine size={22} aria-hidden /></span>
-                <h3>{L("Kushdo e verifikon", "Anyone verifies it")}</h3>
+              <li>
+                <span className="n">3</span>
+                <h3>{L("Kushdo e kontrollon", "Anyone checks it")}</h3>
                 <p>{L("Skanimi hap faqen publike. Shfletuesi rillogarit gjurmën e çdo versioni dhe e krahason me zinxhirin. Pa telefonata, pa pritje.", "The scan opens the public page. The browser recomputes each version's fingerprint and compares it with the chain. No calls, no waiting.")}</p>
               </li>
             </ol>
           </div>
         </section>
 
-        {/* 4 · SECURITY */}
-        <section className="p-sec dark" id="siguria" aria-labelledby="sec-title">
-          <div className="p-glow" aria-hidden />
-          <div className="p-in">
-            <div className="p-head" data-reveal>
-              <span className="u-eyebrow cyan"><ShieldCheck size={13} aria-hidden />{L("Siguria dhe autenticiteti", "Security and authenticity")}</span>
-              <h2 id="sec-title">{L("Besimi nuk vjen nga serveri ynë. Vjen nga matematika.", "Trust does not come from our server. It comes from mathematics.")}</h2>
-              <p>{L("Çdo certifikatë ka një gjurmë kriptografike (SHA-256) të shkruar në zinxhir. Nëse ndryshon edhe një shkronjë, gjurma nuk përputhet më, dhe kushdo e sheh.", "Every certificate has a cryptographic fingerprint (SHA-256) written on the chain. Change a single letter and the fingerprint no longer matches, and anyone can see it.")}</p>
+        {/* 4 · WHY IT CAN BE TRUSTED */}
+        <section className="p-sec alt" id="siguria" aria-labelledby="sec-title">
+          <div className="p-wrap p-two">
+            <div>
+              <h2 id="sec-title" className="p-h2">{L("Besimi nuk mbështetet te serveri ynë, por te zinxhiri publik", "Trust does not rest on our server, but on the public chain")}</h2>
+              <p className="p-body">{L("Çdo certifikatë ka një gjurmë kriptografike (SHA-256) të shkruar në zinxhir. Nëse ndryshon edhe një shkronjë, gjurma nuk përputhet më, dhe kushdo e sheh.", "Every certificate has a cryptographic fingerprint (SHA-256) written on the chain. Change a single letter and the fingerprint no longer matches, and anyone can see it.")}</p>
+              <figure className="p-hist">
+                <figcaption>{L("Historia e një certifikate", "The history of one certificate")}</figcaption>
+                <table>
+                  <thead><tr><th scope="col">{L("Versioni", "Version")}</th><th scope="col">{L("Ngjarja", "Event")}</th><th scope="col">{L("Gjurma në zinxhir", "Fingerprint on the chain")}</th></tr></thead>
+                  <tbody>
+                    <tr><td>v1</td><td><span className="st ok">{L("Lëshuar", "Issued")}</span></td><td>{L("përputhet", "matches")}</td></tr>
+                    <tr><td>v2</td><td><span className="st warn">{L("Korrigjuar", "Corrected")}</span></td><td>{L("përputhet", "matches")}</td></tr>
+                    <tr><td>v3</td><td><span className="st bad">{L("Revokuar", "Revoked")}</span></td><td>{L("përputhet", "matches")}</td></tr>
+                  </tbody>
+                </table>
+                <p className="p-cap">{L("Ilustrim. Korrigjimet dhe revokimet janë versione të reja me arsye publike, jo fshirje.", "Illustration. Corrections and revocations are new versions with a public reason, not deletions.")}</p>
+              </figure>
             </div>
-            <div className="s-bento">
-              <article className="s-card wide" data-reveal>
-                <div className="s-chain" aria-hidden>
-                  <div className="blk ok"><small>v1</small><b>{L("Lëshuar", "Issued")}</b><span><Check />SHA-256</span></div>
-                  <i />
-                  <div className="blk warn"><small>v2</small><b>{L("Korrigjuar", "Corrected")}</b><span><Check />SHA-256</span></div>
-                  <i />
-                  <div className="blk bad"><small>v3</small><b>{L("Revokuar", "Revoked")}</b><span><Check />SHA-256</span></div>
-                </div>
-                <h3><History size={18} aria-hidden />{L("Historia nuk fshihet kurrë", "History is never erased")}</h3>
-                <p>{L("Korrigjimet dhe revokimet janë versione të reja me arsye publike, jo fshirje. Verifikuesi sheh çdo version dhe kur u regjistrua.", "Corrections and revocations are new versions with a public reason, not deletions. The verifier sees every version and when it was recorded.")}</p>
-                <span className="s-tag">{L("Ilustrim", "Illustration")}</span>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Fingerprint size={20} aria-hidden /></span>
-                <h3>{L("Verifikim në pajisjen tuaj", "Verified on your device")}</h3>
-                <p>{L("Shfletuesi e lexon zinxhirin vetë. Ura nuk është burim besimi; edhe një server i komprometuar nuk mund ta kalojë një falsifikim.", "Your browser reads the chain itself. Ura is not the source of trust; even a compromised server cannot pass a forgery.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><CalendarCheck size={20} aria-hidden /></span>
-                <h3>{L("Akreditimi i asaj dite", "Accreditation on that day")}</h3>
-                <p>{L("Çdo certifikatë kontrollohet kundrejt statusit të institucionit në ditën e regjistrimit, jo vetëm sot.", "Every certificate is checked against the institution's status on the day it was recorded, not just today.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Lock size={20} aria-hidden /></span>
-                <h3>{L("Privatësia e mbajtësit", "Holder privacy")}</h3>
-                <p>{L("Emri, data e lindjes dhe nota nuk dalin në regjistrin publik. Aty është vetëm një hash me kripë.", "Name, date of birth and grade never appear in the public record. Only a salted hash does.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Download size={20} aria-hidden /></span>
-                <h3>{L("Prova që merrni me vete", "Proof you can take with you")}</h3>
-                <p>{L("Shkarkoni paketën e provës (.json) dhe verifikojeni sërish kundrejt zinxhirit, kudo dhe kurdo.", "Download the evidence bundle (.json) and re-verify it against the chain, anywhere, any time.")}</p>
-              </article>
-            </div>
+            <dl className="p-facts">
+              <div>
+                <dt>{L("Kontrolli bëhet në pajisjen tuaj", "Checked on your device")}</dt>
+                <dd>{L("Shfletuesi e lexon zinxhirin vetë. Ura nuk është burim besimi; edhe një server i komprometuar nuk mund ta kalojë një falsifikim.", "Your browser reads the chain itself. Ura is not the source of trust; even a compromised server cannot pass a forgery.")}</dd>
+              </div>
+              <div>
+                <dt>{L("Akreditimi i asaj dite", "Accreditation on that day")}</dt>
+                <dd>{L("Çdo certifikatë kontrollohet kundrejt statusit të institucionit në ditën e regjistrimit, jo vetëm sot.", "Every certificate is checked against the institution's status on the day it was recorded, not just today.")}</dd>
+              </div>
+              <div>
+                <dt>{L("Privatësia e mbajtësit", "Holder privacy")}</dt>
+                <dd>{L("Emri, data e lindjes dhe nota nuk dalin në regjistrin publik. Aty është vetëm një hash me kripë.", "Name, date of birth and grade never appear in the public record. Only a salted hash does.")}</dd>
+              </div>
+              <div>
+                <dt>{L("Prova që merrni me vete", "Proof you can take with you")}</dt>
+                <dd>{L("Shkarkoni paketën e provës (.json) dhe kontrollojeni sërish kundrejt zinxhirit, kudo dhe kurdo.", "Download the evidence bundle (.json) and check it again against the chain, anywhere, any time.")}</dd>
+              </div>
+            </dl>
           </div>
         </section>
 
         {/* 5 · INSTITUTIONS */}
-        <section className="p-sec light" id="institucionet" aria-labelledby="inst-title">
-          <div className="p-in i-grid">
-            <div data-reveal>
-              <span className="u-eyebrow"><Landmark size={13} aria-hidden />{L("Për universitetet dhe institucionet", "For universities and institutions")}</span>
-              <h2 id="inst-title" className="p-h2">{L("Lëshoni diploma që nuk falsifikohen, pa ndryshuar mënyrën si punoni.", "Issue diplomas that cannot be forged, without changing how you work.")}</h2>
-              <ul className="i-list">
-                <li><span><FileSpreadsheet size={18} aria-hidden /></span><div><b>{L("Lëshim në grup me CSV", "Bulk issue by CSV")}</b><p>{L("Ngarkoni listën e të diplomuarve, shihni paraprakisht, lëshoni. Çdo rresht me rezultatin e vet.", "Upload the graduate list, preview, issue. Every row with its own result.")}</p></div></li>
-                <li><span><GitBranch size={18} aria-hidden /></span><div><b>{L("Korrigjim dhe revokim transparent", "Transparent correction and revocation")}</b><p>{L("Një gabim në notë? Version i ri me arsye publike. Versioni i vjetër mbetet i lexueshëm.", "A wrong grade? A new version with a public reason. The old one stays readable.")}</p></div></li>
-                <li><span><Users size={18} aria-hidden /></span><div><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh akreditimin dhe stafin; stafi lëshon dhe revokon. Akreditori mbikëqyr institucionet.", "Admins see accreditation and staff; staff issue and revoke. The accreditor oversees institutions.")}</p></div></li>
+        <section className="p-sec" id="institucionet" aria-labelledby="inst-title">
+          <div className="p-wrap p-two">
+            <div>
+              <h2 id="inst-title" className="p-h2">{L("Për universitetet dhe institucionet: diploma që nuk falsifikohen, pa ndryshuar mënyrën si punoni", "For universities and institutions: diplomas that cannot be forged, without changing how you work")}</h2>
+              <ul className="p-list">
+                <li><b>{L("Lëshim në grup me CSV", "Bulk issue by CSV")}</b><p>{L("Ngarkoni listën e të diplomuarve, shihni paraprakisht, lëshoni. Çdo rresht me rezultatin e vet.", "Upload the graduate list, preview, issue. Every row with its own result.")}</p></li>
+                <li><b>{L("Korrigjim dhe revokim transparent", "Transparent correction and revocation")}</b><p>{L("Një gabim në notë? Version i ri me arsye publike. Versioni i vjetër mbetet i lexueshëm.", "A wrong grade? A new version with a public reason. The old one stays readable.")}</p></li>
+                <li><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh akreditimin dhe stafin; stafi lëshon dhe revokon. Akreditori mbikëqyr institucionet.", "Admins see accreditation and staff; staff issue and revoke. The accreditor oversees institutions.")}</p></li>
               </ul>
-              <p className="i-free"><b>{L("Falas për punëdhënësit dhe të diplomuarit · shkollat: 250 certifikatat e para në vit falas", "Free for employers and graduates · schools: first 250 certificates a year free")}</b></p>
-              <ul className="i-answers">
+              <p className="p-free">{L("Falas për punëdhënësit dhe të diplomuarit. Shkollat: 250 certifikatat e para në vit falas.", "Free for employers and graduates. Schools: the first 250 certificates a year are free.")}</p>
+              <ul className="p-answers">
                 <li>{L("Mbani dizajnin dhe kërkimin tuaj: ngarkoni vetëm PDF-të që i dërgoni tashmë.", "Keep your design and your own lookup: just upload the PDFs you already send.")}</li>
                 <li>{L("Pa portofol, pa monedha, pa llogari për studentët apo punëdhënësit; zinxhiri është një noter publik që as ne nuk mund ta ndryshojmë.", "No wallet, no coins, no accounts for students or employers; the chain is a public notary even we cannot edit.")}</li>
               </ul>
-              <div className="u-row" style={{ marginTop: 28 }}>
-                <Link className="u-btn primary lg" href="/login">{L("Hyni në panel", "Open the dashboard")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
+              <div className="p-actions">
+                <Link className="p-btn" href="/login">{L("Hyni në panel", "Open the dashboard")}<ArrowRight size={17} aria-hidden /></Link>
+                <Link className="p-btn ghost" href="/s/ISS-A">{L("Shihni faqen publike të një shkolle", "See a school's public page")}</Link>
               </div>
             </div>
-            <div className="i-mock" data-reveal aria-hidden>
-              <div className="i-win">
-                <div className="i-bar"><i /><i /><i /><span>ura / {L("lësho", "issue")}</span></div>
-                <div className="i-body">
-                  <div className="i-steps"><span className="done">1</span><em /><span className="done">2</span><em /><span className="now">3</span></div>
-                  <div className="i-ok"><BadgeCheck size={26} /><div><b>{L("Certifikata u lëshua", "Certificate issued")}</b><small>{L("E regjistruar dhe e konfirmuar nga zinxhiri", "Registered and confirmed by the chain")}</small></div></div>
-                  <div className="i-rows">
-                    {[["Arta K.", "Nursing Assistant", "ok"], ["Blend M.", "Web Development", "ok"], ["Drita H.", "Accounting", "warn"]].map(([n, p, s]) => (
-                      <div key={n} className="i-row"><span className="av">{n.slice(0, 1)}</span><div><b>{n}</b><small>{p}</small></div><em className={s}>{s === "ok" ? L("Aktive", "Active") : L("Korrigjuar", "Corrected")}</em></div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <span className="s-tag light">{L("Pamje ilustruese, të dhëna demo", "Illustrative view, demo data")}</span>
-            </div>
+            <figure className="p-reg" aria-label={L("Pamje ilustruese e panelit të institucionit", "Illustrative view of the institution dashboard")}>
+              <figcaption>{L("Paneli i institucionit", "The institution's dashboard")}</figcaption>
+              <table>
+                <thead><tr><th scope="col">{L("Kodi", "Code")}</th><th scope="col">{L("Programi", "Programme")}</th><th scope="col">{L("Statusi", "Status")}</th></tr></thead>
+                <tbody>
+                  <tr><td className="u-mono">URA-7K2M-9QXD</td><td>Nursing Assistant</td><td><span className="st ok">{L("Aktive", "Active")}</span></td></tr>
+                  <tr><td className="u-mono">URA-4H8T-2WNB</td><td>Web Development</td><td><span className="st ok">{L("Aktive", "Active")}</span></td></tr>
+                  <tr><td className="u-mono">URA-9C3R-6LPF</td><td>Accounting</td><td><span className="st warn">{L("Korrigjuar", "Corrected")}</span></td></tr>
+                </tbody>
+              </table>
+              <p className="p-cap">{L("Pamje ilustruese, të dhëna demo.", "Illustrative view, demo data.")}</p>
+            </figure>
           </div>
         </section>
 
         {/* 6 · STUDENTS */}
-        <section className="p-sec tint" id="studentet" aria-labelledby="stu-title">
-          <div className="p-in st-grid">
-            <div className="st-phone" data-reveal aria-hidden>
-              <div className="st-screen">
-                <div className="st-notch" />
-                <div className="st-top"><span>{APP_NAME}</span><span className="u-lang"><button aria-pressed="true">SQ</button><button>EN</button></span></div>
-                <div className="st-verdict"><span><ShieldCheck size={26} /></span><b>{L("E vlefshme", "Valid")}</b><small>{L("Demo College A ishte i akredituar atë ditë.", "Demo College A was accredited that day.")}</small></div>
-                <div className="st-facts">
-                  <div><small>{L("Programi", "Programme")}</small><b>Nursing Assistant</b></div>
-                  <div><small>{L("Lëshuar", "Issued")}</small><b>12.12.2026</b></div>
-                  <div><small>{L("Kodi", "Code")}</small><b className="u-mono">URA-7K2M-9QXD</b></div>
-                </div>
-                <div className="st-steps"><span><Check />{L("Regjistri", "Record")}</span><span><Check />SHA-256</span><span><Check />{L("Zinxhiri", "Chain")}</span></div>
-              </div>
-              <span className="s-tag light">{L("Ilustrim", "Illustration")}</span>
+        <section className="p-sec alt" id="studentet" aria-labelledby="stu-title">
+          <div className="p-wrap">
+            <div className="p-head">
+              <h2 id="stu-title">{L("Për studentët dhe të diplomuarit: diploma juaj, gjithmonë me vete", "For students and graduates: your diploma, always with you")}</h2>
             </div>
-            <div data-reveal>
-              <span className="u-eyebrow"><Smartphone size={13} aria-hidden />{L("Për studentët dhe të diplomuarit", "For students and graduates")}</span>
-              <h2 id="stu-title" className="p-h2">{L("Diploma juaj, gjithmonë me vete. E besueshme kudo në botë.", "Your diploma, always with you. Trusted anywhere in the world.")}</h2>
-              <div className="st-cards">
-                <div><QrCode size={20} aria-hidden /><b>{L("Një skanim mjafton", "One scan is enough")}</b><p>{L("Punëdhënësi skanon QR-në dhe sheh rezultatin menjëherë, pa llogari.", "The employer scans the QR and sees the result at once, no account.")}</p></div>
-                <div><Globe2 size={20} aria-hidden /><b>{L("Shqip dhe anglisht", "Albanian and English")}</b><p>{L("Faqja e verifikimit hapet në gjuhën e lexuesit, për aplikime jashtë vendit.", "The verify page opens in the reader's language, for applications abroad.")}</p></div>
-                <div><Link2 size={20} aria-hidden /><b>{L("Lidhje për CV", "A link for your CV")}</b><p>{L("Çdo diplomë ka lidhjen e vet publike të verifikimit.", "Every diploma has its own public verification link.")}</p></div>
-                <div><EyeOff size={20} aria-hidden /><b>{L("Të dhënat tuaja mbeten tuajat", "Your data stays yours")}</b><p>{L("Regjistri publik nuk përmban emrin, datëlindjen apo notën tuaj.", "The public record holds no name, birth date or grade.")}</p></div>
-              </div>
-            </div>
+            <dl className="p-cols4">
+              <div><dt>{L("Një skanim mjafton", "One scan is enough")}</dt><dd>{L("Punëdhënësi skanon QR-në dhe sheh rezultatin menjëherë, pa llogari.", "The employer scans the QR and sees the result at once, no account.")}</dd></div>
+              <div><dt>{L("Shqip dhe anglisht", "Albanian and English")}</dt><dd>{L("Faqja e kontrollit hapet në gjuhën e lexuesit, për aplikime jashtë vendit.", "The check page opens in the reader's language, for applications abroad.")}</dd></div>
+              <div><dt>{L("Lidhje për CV", "A link for your CV")}</dt><dd>{L("Çdo diplomë ka lidhjen e vet publike të kontrollit.", "Every diploma has its own public link for checking.")}</dd></div>
+              <div><dt>{L("Të dhënat tuaja mbeten tuajat", "Your data stays yours")}</dt><dd>{L("Regjistri publik nuk përmban emrin, datëlindjen apo notën tuaj.", "The public record holds no name, birth date or grade.")}</dd></div>
+            </dl>
           </div>
         </section>
 
-        {/* 7 · CTA */}
-        <section className="p-cta" aria-labelledby="cta-title">
-          <div className="p-cta-in" data-reveal>
-            <div className="p-cta-orb" aria-hidden />
+        {/* 7 · CLOSING ACTION */}
+        <section className="p-sec p-end" aria-labelledby="cta-title">
+          <div className="p-wrap">
             <h2 id="cta-title">{L("Keni një certifikatë përpara jush?", "Have a certificate in front of you?")}</h2>
-            <p>{L("Verifikojeni tani, falas. Ose hyni për të lëshuar diploma për institucionin tuaj.", "Verify it now, for free. Or sign in to issue diplomas for your institution.")}</p>
-            <div className="u-row" style={{ justifyContent: "center" }}>
-              <Link className="u-btn cyan lg" href="/v"><ScanLine size={18} aria-hidden />{L("Verifiko një certifikatë", "Verify a certificate")}</Link>
-              <Link className="u-btn glass lg" href="/login">{L("Hyr në panel", "Sign in")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
+            <p className="p-body">{L("Kontrolloheni tani, falas. Ose hyni për të lëshuar diploma për institucionin tuaj.", "Check it now, for free. Or sign in to issue diplomas for your institution.")}</p>
+            <div className="p-actions">
+              <Link className="p-btn" href="/v">{L("Kontrollo certifikatën", "Check a certificate")}<ArrowRight size={17} aria-hidden /></Link>
+              <Link className="p-btn ghost" href="/login">{L("Hyr në panel", "Sign in")}</Link>
             </div>
           </div>
         </section>
@@ -246,8 +209,4 @@ export function Landing() {
       <PublicFooter />
     </div>
   );
-}
-
-function Check() {
-  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>;
 }
