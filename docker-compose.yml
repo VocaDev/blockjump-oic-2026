@@ -81,7 +81,7 @@ services:
       NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
       # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
       # Outgoing mail (school email codes) goes to the local Mailpit over its HTTP send API; production swaps in any email HTTP API.
-      MAIL_API_URL: "${MAIL_API_URL-http://mailpit:8025/api/v1/send}"
+      MAIL_API_URL: "${MAIL_API_URL:-http://mailpit:8025/api/v1/send}"
       MAIL_FROM: "${MAIL_FROM:-no-reply@ura.local}"
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 

@@ -39,6 +39,7 @@ it("mock: the school email flow works like the real one, and the Verifier waits 
   const verifier = s.users.find((u) => u.role === "accreditor")!;
   const today = "2026-12-12";
   expect(() => sendSchoolEmailCode(admin, { website: "https://college-b.demo", email: "x@gmail.com" })).toThrow(expect.objectContaining({ code: "free_mail" }));
+  expect(() => sendSchoolEmailCode(admin, { website: "https://college-a.demo", email: "x@college-a.demo" })).toThrow(expect.objectContaining({ code: "domain_taken" }));
   expect(sendSchoolEmailCode(admin, { website: "https://college-b.demo", email: "office@college-b.demo" })).toMatchObject({ emailVerified: false, emailDomain: null });
   expect(() => changeIssuer(verifier, "ISS-B", { status: { status: "verified", effectiveFrom: today } })).toThrow(expect.objectContaining({ status: 409 }));
   const { code } = s.outbox.at(-1)!;

@@ -1,14 +1,13 @@
 // Outgoing mail (server only), no mail library: one JSON POST. Locally `MAIL_API_URL` is the compose Mailpit service
 // (http://mailpit:8025/api/v1/send; the inbox is http://localhost:8025). Production would point this at any transactional
-// email HTTP API (adapt the body in this one function). With no MAIL_API_URL nothing is sent: the app only logs "code sent".
+// email HTTP API (adapt the body in this one function). With no MAIL_API_URL nothing can be sent, and the school is told so.
+import { HttpError } from "@/lib/api/errors";
+
 export type Mail = { to: string; subject: string; text: string };
 
 export async function sendMail(mail: Mail): Promise<void> {
   const url = process.env.MAIL_API_URL;
-  if (!url) {
-    console.log(`[mail] MAIL_API_URL is not set: code sent to ${mail.to} (not really sent)`);
-    return;
-  }
+  if (!url) throw new HttpError(503, "mail_not_configured", "Email sending is not set up on this server, so no code can be sent.");
   const from = process.env.MAIL_FROM || "no-reply@ura.local";
   const res = await fetch(url, {
     method: "POST",

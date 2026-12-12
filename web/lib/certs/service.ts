@@ -19,7 +19,7 @@ import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/l
 import { isNui, isVerified, readAccreditation, type Accreditation } from "@/lib/issuers/details";
 import { ensureNuiColumns } from "@/lib/issuers/schema";
 import { ensureEmailColumns } from "@/lib/issuers/email-schema";
-import { checkCode, codeEmail, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
+import { DOMAIN_TAKEN, checkCode, codeEmail, domainTaken, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
 import { sendMail } from "@/lib/mail/send";
 import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
 
@@ -434,6 +434,12 @@ export async function getIssuerProfile(d: Deps, user: Me): Promise<IssuerSummary
   return ownSummary(org, await issuerFacts(d, org.tarId), await currentKey(d.pool, org.id));
 }
 
+/** One school per domain: refuse when another school already verified an email on it (checked again when the code is typed). */
+async function requireFreeDomain(d: Deps, orgId: string, domain: string): Promise<void> {
+  const { rows } = await d.pool.query("SELECT contact_email FROM orgs WHERE id <> $1 AND email_verified_at IS NOT NULL AND contact_email IS NOT NULL", [orgId]);
+  if (domainTaken(domain, rows.map((r: { contact_email: string }) => r.contact_email))) throw new HttpError(409, ...DOMAIN_TAKEN);
+}
+
 type CodeRow = { state: CodeState } | undefined;
 const loadCode = async (d: Deps, orgId: string): Promise<CodeState | null> =>
   ((await d.pool.query("SELECT state FROM school_email_codes WHERE org_id = $1", [orgId])).rows[0] as CodeRow)?.state ?? null;
@@ -450,10 +456,12 @@ export async function sendSchoolEmailCode(d: Deps, user: Me, b: { website?: unkn
     const org = await ownIssuer(d, user);
     const facts = await issuerFacts(d, org.tarId);
     if (org.emailVerified && org.website === v.website && org.contactEmail === v.email) return ownSummary(org, facts);
+    await requireFreeDomain(d, org.id, v.domain);
     const { code, state } = issueCode(await loadCode(d, org.id), v.email);
     try {
       await sendMail({ to: v.email, ...codeEmail(code, org.name) });
     } catch (e) {
+      if (e instanceof HttpError) throw e;
       console.error("[mail] send failed:", e instanceof Error ? e.message : e);
       throw new HttpError(502, "mail_failed", "We could not send the email. Check the address and try again in a minute.");
     }
@@ -473,6 +481,7 @@ export async function confirmSchoolEmail(d: Deps, user: Me, code: unknown): Prom
     const r = checkCode(await loadCode(d, org.id), org.contactEmail, code);
     if (r.state) await saveCode(d, org.id, r.state);
     if (!r.ok) throw r.error;
+    await requireFreeDomain(d, org.id, emailDomainOf(org.contactEmail));
     await d.pool.query("UPDATE orgs SET email_verified_at = now() WHERE id = $1", [org.id]);
     return ownSummary({ ...org, emailVerified: true }, facts);
   });

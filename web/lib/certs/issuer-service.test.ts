@@ -3,7 +3,8 @@ import type { Me } from "@/lib/api/types";
 import { confirmSchoolEmail, issueCert, sendSchoolEmailCode, setIssuerAccreditation, setIssuerStatus, updateCert, updateIssuerNui, type Deps } from "./service";
 
 const sent = vi.hoisted(() => [] as { to: string; text: string }[]);
-vi.mock("@/lib/mail/send", () => ({ sendMail: async (m: { to: string; text: string }) => { sent.push(m); } }));
+const sendFails = vi.hoisted(() => ({ error: null as Error | null }));
+vi.mock("@/lib/mail/send", () => ({ sendMail: async (m: { to: string; text: string }) => { if (sendFails.error) throw sendFails.error; sent.push(m); } }));
 
 const school: Me = { id: "admin", role: "issuer_admin", orgId: "org", email: "admin@school.test", orgName: "School" };
 const verifier: Me = { ...school, id: "verifier", role: "accreditor" };
@@ -20,8 +21,10 @@ function setup(status = "verified", nui: string | null = "810000001", emailVerif
     email_verified_at: emailVerified ? new Date() : null,
   };
   let codeState: unknown = null;
+  const others: string[] = [];
   const query = vi.fn(async (sql: string, values?: unknown[]) => {
     if (sql.startsWith("SELECT id, name,")) return { rows: [{ ...org }] };
+    if (sql.startsWith("SELECT contact_email FROM orgs WHERE id <>")) return { rows: others.map((contact_email) => ({ contact_email })) };
     if (sql.startsWith("SELECT state FROM school_email_codes")) return { rows: codeState ? [{ state: codeState }] : [] };
     if (sql.startsWith("INSERT INTO school_email_codes")) codeState = JSON.parse(values![1] as string);
     if (sql.startsWith("UPDATE orgs SET website")) Object.assign(org, { website: values![1], contact_email: values![2], email_verified_at: null });
@@ -41,7 +44,7 @@ function setup(status = "verified", nui: string | null = "810000001", emailVerif
   });
   const post = vi.fn();
   const d = { pool: { query }, registry: { index: { versions: async () => versions }, put, post } } as unknown as Deps;
-  return { d, put, post, query };
+  return { d, put, post, query, others };
 }
 
 describe("school verification", () => {
@@ -93,6 +96,24 @@ describe("school verification", () => {
     await expect(confirmSchoolEmail(d, school, code === "123456" ? "654321" : "123456")).rejects.toMatchObject({ code: "wrong_code" });
     expect(await confirmSchoolEmail(d, school, code)).toMatchObject({ emailVerified: true, emailDomain: "mail.school.test" });
     expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" })).toMatchObject({ status: "verified" });
+  });
+
+  it("refuses a domain that another school has already verified", async () => {
+    const { d, others } = setup("pending", "810000001", false);
+    others.push("registrar@school.test");
+    sent.length = 0;
+    await expect(sendSchoolEmailCode(d, school, { website: "https://school.test", email: "someone@mail.school.test" })).rejects.toMatchObject({ status: 409, code: "domain_taken" });
+    expect(sent).toHaveLength(0);
+  });
+
+  it("does not claim a code was sent when mail sending fails to start", async () => {
+    const { d } = setup("pending", "810000001", false);
+    const { HttpError } = await import("@/lib/api/errors");
+    sendFails.error = new HttpError(503, "mail_not_configured", "Email sending is not set up on this server, so no code can be sent.");
+    await expect(sendSchoolEmailCode(d, school, { website: "https://school.test", email: "a@school.test" })).rejects.toMatchObject({ status: 503, code: "mail_not_configured" });
+    sendFails.error = new Error("boom");
+    await expect(sendSchoolEmailCode(d, school, { website: "https://school.test", email: "a@school.test" })).rejects.toMatchObject({ status: 502, code: "mail_failed" });
+    sendFails.error = null;
   });
 
   it("writes and audits exactly one version per status or accreditation action", async () => {

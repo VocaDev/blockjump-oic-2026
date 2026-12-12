@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyIssuerChange } from "./change";
 import {
-  CODE_TTL_MS, MAX_ATTEMPTS, checkCode, domainMatches, hashCode, isFreeMailDomain, issueCode, normaliseWebsite, registrableDomain, validateSchoolEmail,
+  CODE_TTL_MS, MAX_ATTEMPTS, checkCode, domainMatches, domainTaken, hashCode, isFreeMailDomain, issueCode, normaliseWebsite, registrableDomain, validateSchoolEmail,
 } from "./email";
 
 describe("which email may speak for which website", () => {
@@ -29,6 +29,36 @@ describe("which email may speak for which website", () => {
     "refuses the other or lookalike domain %s", (email) => {
       expect(() => validateSchoolEmail("https://college.edu", email)).toThrow(expect.objectContaining({ status: 400 }));
     });
+
+  it.each(["https://co.uk", "https://edu.al", "https://com.al", "https://github.io", "https://vercel.app", "https://ac.uk", "https://org.rs", "https://edu.xk"])(
+    "refuses a website that is itself a public suffix: %s", (site) => {
+      expect(normaliseWebsite(site)).toBeNull();
+      expect(() => validateSchoolEmail(site, `x@attacker.${new URL(site).hostname}`)).toThrow(expect.objectContaining({ code: "invalid_website" }));
+    });
+
+  it("treats suffix + one label as the registrable domain", () => {
+    expect(validateSchoolEmail("https://uni.edu.al", "x@uni.edu.al").domain).toBe("uni.edu.al");
+    expect(validateSchoolEmail("https://www.uni.edu.al", "x@mail.uni.edu.al").domain).toBe("mail.uni.edu.al");
+    expect(() => validateSchoolEmail("https://uni.edu.al", "x@other.edu.al")).toThrow(expect.objectContaining({ code: "domain_mismatch" }));
+    expect(validateSchoolEmail("https://school.github.io", "x@school.github.io").domain).toBe("school.github.io");
+    expect(() => validateSchoolEmail("https://school.github.io", "x@evil.github.io")).toThrow(expect.objectContaining({ code: "domain_mismatch" }));
+    expect(registrableDomain("a.b.uni.edu.al")).toBe("uni.edu.al");
+    expect(registrableDomain("x.y.github.io")).toBe("y.github.io");
+  });
+
+  it("does not mistake real domains for free mailboxes", () => {
+    for (const d of ["me.edu.al", "live.edu.al", "mail.school.edu", "yahoo.edu.al", "school.edu"]) expect(isFreeMailDomain(d)).toBe(false);
+    expect(validateSchoolEmail("https://me.edu.al", "x@me.edu.al").domain).toBe("me.edu.al");
+    expect(validateSchoolEmail("https://school.edu", "x@mail.school.edu").domain).toBe("mail.school.edu");
+    for (const d of ["mail.com", "me.com", "pm.me", "gmail.com", "hotmail.co.uk", "outlook.al", "sub.gmail.com", "hotmail.co.uk", "yahoo.com.br"]) expect(isFreeMailDomain(d), d).toBe(true);
+  });
+
+  it("knows when another school already holds the domain", () => {
+    expect(domainTaken("college.edu", ["a@college.edu"])).toBe(true);
+    expect(domainTaken("mail.college.edu", ["a@college.edu"])).toBe(true);
+    expect(domainTaken("college.edu", ["a@other.edu", null, "garbage"])).toBe(false);
+    expect(domainTaken("uni.edu.al", ["a@other.edu.al"])).toBe(false);
+  });
 
   it("never matches a lookalike", () => {
     expect(domainMatches("college.edu", "www.college.edu")).toBe(true);

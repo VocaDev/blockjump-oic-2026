@@ -10,7 +10,7 @@ import type { IssueCertBody } from "../types";
 import { hasExpired } from "@/lib/certs/dates";
 import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
 import { isNui, isVerified, readAccreditation } from "@/lib/issuers/details";
-import { checkCode, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
+import { DOMAIN_TAKEN, checkCode, domainTaken, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
 import { HttpError } from "../errors";
 import usersJson from "./users.json";
 import certsJson from "./certs.json";
@@ -151,6 +151,7 @@ export function sendSchoolEmailCode(user: Me, b: { website?: unknown; email?: un
   if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
   const s = store();
   if (issuer.emailVerified && issuer.website === v.website && issuer.contactEmail === v.email) return issuer;
+  if (domainTaken(v.domain, s.issuers.filter((i) => i.orgId !== user.orgId && i.emailVerified).map((i) => i.contactEmail))) throw new HttpError(409, ...DOMAIN_TAKEN);
   const { code, state } = issueCode(s.emailCodes[user.orgId] ?? null, v.email);
   s.outbox.push({ to: v.email, code });
   console.log(`[mock mail] code sent to ${v.email} (mock mode: code ${code})`);

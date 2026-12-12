@@ -21,6 +21,9 @@ const refusedWith = async (label, r, code) => ok(r.status === 400 && r.data?.err
 await refusedWith("free mailbox refused", await send(site, "principal@gmail.com"), "free_mail");
 await refusedWith("another domain refused", await send(site, "office@college-a.demo"), "domain_mismatch");
 await refusedWith("lookalike domain refused", await send(site, "office@college-b.demo.evil.com"), "domain_mismatch");
+const taken = await send("https://college-a.demo", "office@college-a.demo");
+ok(taken.status === 409 && taken.data?.error?.code === "domain_taken", "a domain another school verified is refused", `${taken.status} ${taken.data?.error?.code}`);
+await refusedWith("a public suffix as website refused", await send("https://co.uk", "x@attacker.co.uk"), "invalid_website");
 await refusedWith("plain http website refused", await send("http://college-b.demo", addr), "invalid_website");
 ok((await call("POST", "/api/issuers/profile/email", { cookie: await login("staff@college-b.demo"), body: { website: site, email: addr } })).status === 403, "staff cannot change the school email");
 
@@ -53,7 +56,7 @@ ok(blocked.status === 409 && blocked.data?.error?.code === "email_not_verified",
 
 // type the code
 const wrong = await call("POST", "/api/issuers/profile/email/verify", { cookie: admin, body: { code: code === "000000" ? "000001" : "000000" } });
-ok(wrong.status === 400 && wrong.data?.error?.code === "wrong_code", "a wrong code is refused");
+ok(wrong.status === 400 && wrong.data?.error?.code === "wrong_code" && /4 tries left/.test(wrong.data?.error?.message), "a wrong code is refused and says how many tries are left", wrong.data?.error?.message);
 const good = await call("POST", "/api/issuers/profile/email/verify", { cookie: admin, body: { code } });
 ok(good.status === 200 && good.data?.emailVerified === true && good.data?.emailDomain === "college-b.demo", "the right code verifies the email", `${good.status}`);
 ok((await call("POST", "/api/issuers/profile/email/verify", { cookie: admin, body: { code } })).status === 200, "typing it again changes nothing");

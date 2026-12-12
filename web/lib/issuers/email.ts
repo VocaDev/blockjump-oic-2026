@@ -5,35 +5,76 @@ import { HttpError } from "@/lib/api/errors";
 
 // ---- domains --------------------------------------------------------------------------------------------------
 
-/** Second-level labels that sit under a two-letter country code (co.uk, com.al, edu.xk ...). No full public-suffix list: kept small on purpose. */
-const SECOND_LEVEL = new Set(["co", "com", "org", "net", "edu", "ac", "gov", "mil", "ltd", "plc", "sch"]);
-/** Free mailbox providers (first label of the registrable domain): anyone can open one, so it proves nothing about a school. */
-const FREE_MAIL = new Set([
-  "gmail", "googlemail", "hotmail", "outlook", "live", "msn", "yahoo", "ymail", "icloud", "me", "mac", "proton", "protonmail", "pm",
-  "gmx", "aol", "yandex", "zoho", "tutanota", "tuta", "mail", "inbox", "fastmail", "hey",
+/** Multi-label public suffixes: a site on one of these is shared by many unrelated owners (anyone can register `x.co.uk`, `x.github.io`). No full public-suffix list: kept small on purpose. */
+const SUFFIXES = new Set([
+  "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "edu.au", "org.au", "net.au", "co.nz", "co.za", "co.in", "co.jp", "com.br", "com.tr", "edu.tr",
+  "github.io", "gitlab.io", "vercel.app", "netlify.app", "onrender.com", "pages.dev", "workers.dev", "herokuapp.com", "web.app", "firebaseapp.com",
+  "blogspot.com", "wordpress.com", "wixsite.com", "weebly.com", "azurewebsites.net", "cloudfront.net", "appspot.com",
+  "com.al", "edu.al", "org.al", "net.al", "gov.al", "com.mk", "edu.mk", "org.mk", "gov.mk", "co.rs", "edu.rs", "org.rs", "ac.rs", "com.ba", "edu.ba", "org.ba",
+  "com.me", "edu.me", "org.me", "com.hr", "com.si", "com.bg", "com.ro", "com.gr", "edu.gr", "com.xk", "edu.xk", "org.xk", "net.xk", "gov.xk",
 ]);
+/** Second-level labels that sit under a two-letter country code (co.uk, com.al, edu.xk ...): the fallback for suffixes not listed above. */
+const SECOND_LEVEL = new Set(["co", "com", "org", "net", "edu", "ac", "gov", "mil", "ltd", "plc", "sch"]);
+/** Free mailbox brands: anyone can open one, so it proves nothing about a school. Matched on the registrable domain only (`brand.tld`), so `live.edu.al` or `mail.school.edu` are not caught. */
+const FREE_BRANDS = new Set([
+  "gmail", "googlemail", "hotmail", "outlook", "live", "msn", "yahoo", "ymail", "icloud", "proton", "protonmail", "gmx", "aol", "yandex", "zoho", "tutanota", "tuta", "fastmail",
+]);
+/** Short or generic free-mail domains that need an exact match. */
+const FREE_EXACT = new Set(["me.com", "mac.com", "pm.me", "mail.com", "inbox.com", "hey.com", "mail.ru", "bk.ru", "list.ru"]);
 const HOST = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
-/** `www.college.edu.al` → `college.edu.al`; `portal.uni-pr.edu` → `uni-pr.edu`. */
+/** The longest known multi-label suffix the host ends with, or null. */
+function listedSuffix(labels: string[]): string | null {
+  for (let n = Math.min(3, labels.length); n >= 2; n--) {
+    const tail = labels.slice(-n).join(".");
+    if (SUFFIXES.has(tail)) return tail;
+  }
+  return null;
+}
+
+/** True when the host is itself a public suffix (`co.uk`, `edu.al`, `github.io`): nobody owns it, so it proves nothing. */
+export function isPublicSuffix(host: string): boolean {
+  const labels = host.toLowerCase().split(".");
+  if (labels.length < 2) return true;
+  const known = listedSuffix(labels);
+  if (known) return known === labels.join(".");
+  const tld = labels[labels.length - 1];
+  return labels.length === 2 && tld.length === 2 && SECOND_LEVEL.has(labels[0]);
+}
+
+/** `www.college.edu.al` → `college.edu.al`; `portal.uni-pr.edu` → `uni-pr.edu`; `x.github.io` → `x.github.io`. A host that is itself a suffix is returned as is. */
 export function registrableDomain(host: string): string {
   const labels = host.toLowerCase().split(".");
   if (labels.length <= 2) return labels.join(".");
+  const known = listedSuffix(labels);
+  if (known) return labels.slice(-(known.split(".").length + 1)).join(".");
   const tld = labels[labels.length - 1];
   const keep = tld.length === 2 && SECOND_LEVEL.has(labels[labels.length - 2]) ? 3 : 2;
   return labels.slice(-keep).join(".");
 }
 
 export function isFreeMailDomain(domain: string): boolean {
-  return FREE_MAIL.has(registrableDomain(domain).split(".")[0]);
+  const root = registrableDomain(domain);
+  const labels = root.split(".");
+  const commercial = labels.length === 2 || (labels.length === 3 && (labels[1] === "co" || labels[1] === "com")); // hotmail.co.uk, yahoo.com.br
+  return FREE_EXACT.has(root) || (commercial && FREE_BRANDS.has(labels[0]));
 }
 
 /** True when `emailDomain` is the website's registrable domain or a subdomain of it. `evil.com` and `notcollege.edu` never match `college.edu`. */
 export function domainMatches(emailDomain: string, websiteHost: string): boolean {
+  if (isPublicSuffix(websiteHost)) return false;
   const root = registrableDomain(websiteHost);
   const d = emailDomain.toLowerCase();
   return d === root || d.endsWith(`.${root}`);
 }
+
+/** Two schools cannot prove the same domain: true when `domain` falls under a domain another school already verified. */
+export function domainTaken(domain: string, others: (string | null | undefined)[]): boolean {
+  const mine = registrableDomain(domain);
+  return others.some((e) => typeof e === "string" && e.includes("@") && registrableDomain(emailDomainOf(e)) === mine);
+}
+export const DOMAIN_TAKEN = ["domain_taken", "Another school has already verified an email on this domain."] as const;
 
 export const emailDomainOf = (email: string): string => email.slice(email.lastIndexOf("@") + 1).toLowerCase();
 
@@ -44,7 +85,7 @@ export function normaliseWebsite(input: unknown): { origin: string; host: string
   try { u = new URL(input.trim()); } catch { return null; }
   if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
   const host = u.hostname.toLowerCase();
-  if (!HOST.test(host) || /^[0-9.]+$/.test(host)) return null;
+  if (!HOST.test(host) || /^[0-9.]+$/.test(host) || isPublicSuffix(host)) return null;
   return { origin: `https://${host}`, host };
 }
 
