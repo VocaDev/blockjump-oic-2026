@@ -96,9 +96,10 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
             {school.history.map((h) => (
               <li key={h.n}>
                 <b>v{h.n} · {t(`status.${verificationStatus(h.status)}`)}</b>
+                {/* dates are formatted in the reader's locale and time zone, so only after mount (server and browser differ) */}
                 <small>
-                  {h.recordedAt ? `${x.recorded} ${time(h.recordedAt)}` : `${x.unrecorded} (${x.block} ${h.blockNumber})`}
-                  {h.effectiveFrom ? ` · ${x.from} ${day(h.effectiveFrom)}` : ""}
+                  {!origin ? "…" : h.recordedAt ? `${x.recorded} ${time(h.recordedAt)}` : `${x.unrecorded} (${x.block} ${h.blockNumber})`}
+                  {origin && h.effectiveFrom ? ` · ${x.from} ${day(h.effectiveFrom)}` : ""}
                 </small>
                 {h.reason && <small>{h.reason}</small>}
               </li>

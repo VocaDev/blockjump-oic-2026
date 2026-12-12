@@ -131,10 +131,10 @@ export function FactsCard({ r, issuerId }: { r: VerifyOutcome; issuerId?: string
         {r.expiresOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.expiresOn")}>{day(r.expiresOn)}</Field>}
         <Field icon={<Clock size={s} aria-hidden />} label={t("field.recordedAt")}>{time(r.recordedAt)}</Field>
         <Field icon={<Building2 size={s} aria-hidden />} label={t("field.issuer")}>{issuerId && r.issuerName ? <Link className="vr-link" href={`/s/${encodeURIComponent(issuerId)}`}>{r.issuerName}</Link> : (r.issuerName ?? "—")}</Field>
-        <Field icon={<ShieldCheck size={s} aria-hidden />} label={t("field.issuerOnDay")}>{statusText(t, r.issuerStatusOnDay)}</Field>
+        <Field icon={<ShieldCheck size={s} aria-hidden />} label={t("field.issuerOnDay")}><span className="vr-cap">{statusText(t, r.issuerStatusOnDay)}</span></Field>
         {todayDiffers && (
           <Field icon={<ShieldAlert size={s} aria-hidden />} label={t("field.issuerToday")}>
-            {statusText(t, r.issuerStatusToday)}
+            <span className="vr-cap">{statusText(t, r.issuerStatusToday)}</span>
             {r.issuerTodaySince ? ` · ${time(r.issuerTodaySince)}` : ""}
           </Field>
         )}
