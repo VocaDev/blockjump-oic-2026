@@ -1,7 +1,7 @@
-VOICE-OVER (English). Spoken body: 237 words (about 1:42 at 150 words per minute, so title cards and pauses fit in 2:00). {APP} = the name in web/lib/brand.ts; read it again before recording. One block per shot, in the order of docs/VIDEO-GUIDE.md section 2. Word count excludes the [labels] and [notes].
+VOICE-OVER (English). Spoken body: 256 words (about 1:42 at 150 words per minute, so title cards and pauses fit in 2:00). {APP} = the name in web/lib/brand.ts; read it again before recording. One block per shot, in the order of docs/VIDEO-GUIDE.md section 2. Word count excludes the [labels] and [notes].
 
 [1 Problem]
-A fake certificate looks exactly like a real one. Checking means calling the school and waiting. {APP} gives the answer with one scan.
+A job application arrives with a certificate. It looks perfect. A fake looks exactly the same, and checking means calling the school and waiting. {APP} gives the answer with one scan.
 
 [2 School issues]
 A school fills in the certificate and presses Issue. {APP} makes the PDF with a QR code, signs it with the school's key, [keep only if the school-held key (#91) is merged into main before recording; otherwise say: "{APP} makes the PDF with a QR code and"] and writes a record to the Compellio Registry. It reads the record back from the chain before saying issued.
@@ -22,6 +22,6 @@ Schools can revoke or correct. Revoked shows red, with the reason. A correction 
 A Verifier checks each school's NUI against the official register, and can suspend it. Older certificates stay valid with a notice. New ones read not accredited when recorded. Schools also confirm their email address. [keep only if the email-verification PR is merged into main before recording; otherwise say: "Every school has a public page with its NUI."]
 
 [8 Close]
-Free for employers. Schools pay to issue and manage. One honest limit: in this demo the regulator is us, and one wallet signs all writes. Albanian, English, German. {APP}: scan, check, trust.
+Free for employers. Schools pay to issue and manage. One honest limit: in this demo the regulator is us, and one wallet signs all writes. Albanian, English, German. Our next step: a pilot with one school and one employer. {APP}: scan, check, trust.
 
 [Optional extra, not counted, only if you are under 1:45 and bulk check is merged and tested: "Employers can also upload a whole list and get a verdict for every row."]
