@@ -50,10 +50,8 @@ ok(demo.status === 200 && demo.data.role === "verifier", "POST /api/auth/demo (D
 const certs = await call("GET", "/api/certs", { cookie: S });
 ok(certs.status === 200 && Array.isArray(certs.data) && certs.data.length === 4, "GET /api/certs -> CertSummary[] (4 for Demo College A)");
 
-const issued = await call("POST", "/api/certs", {
-  cookie: S,
-  body: { holderName: "Test Person", holderDob: "2000-01-01", programme: "Demo Course", grade: "10", issuedOn: "2026-12-12" },
-});
+const issue = { holderName: "Test Person", holderDob: "2000-01-01", programme: "Demo Course", grade: "10", issuedOn: "2026-12-12" };
+const issued = await call("POST", "/api/certs", { cookie: S, body: issue });
 ok(issued.status === 201 && /^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(issued.data.code) && issued.data.readBack === true, "POST /api/certs -> CertSummary", issued.data.code);
 const failIssue = await call("POST", "/api/certs", {
   cookie: S,
@@ -77,12 +75,53 @@ ok(pdf1.status === 200 && pdf1.type === "application/pdf" && head === "%PDF-", "
 ok(Buffer.compare(Buffer.from(pdf1.data), Buffer.from(pdf2.data)) === 0, "same PDF bytes twice");
 
 const issuers = await call("GET", "/api/issuers", { cookie: S });
-ok(issuers.status === 200 && issuers.data.length === 2, "GET /api/issuers -> IssuerSummary[]");
-const staffSuspend = await call("PUT", "/api/issuers/ISS-A/status", { cookie: S, body: { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "X" } });
+ok(issuers.status === 200 && issuers.data.length === 3, "GET /api/issuers lists all three schools");
+const schoolA = issuers.data.find((i) => i.issuerId === "ISS-A");
+ok(schoolA?.nui === "810000001" && schoolA?.accreditation?.body === "AKK", "College A has a registered NUI and AKK accreditation");
+const effectiveFrom = new Date().toISOString().slice(0, 10);
+const suspension = { status: "suspended", effectiveFrom, reason: "Review" };
+const pathA = "/api/issuers/ISS-A/status";
+const staffSuspend = await call("PUT", pathA, { cookie: S, body: suspension });
 ok(staffSuspend.status === 403 && isErr(staffSuspend.data), "PUT /api/issuers/:id/status as staff -> 403");
 const acc = await login("accreditor@demo.ura");
-const suspend = await call("PUT", "/api/issuers/ISS-A/status", { cookie: acc.cookie, body: { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "DEMO-ACC-2024-11" } });
-ok(suspend.status === 200 && suspend.data.status === "suspended" && suspend.data.version === 2, "PUT /api/issuers/:id/status as accreditor -> v2");
+ok((await call("PUT", pathA, { cookie: acc.cookie, body: { status: "suspended", effectiveFrom } })).data?.error?.code === "invalid_reason", "suspension needs a reason");
+const suspend = await call("PUT", pathA, { cookie: acc.cookie, body: suspension });
+ok(suspend.status === 200 && suspend.data.status === "suspended" && suspend.data.version === schoolA.version + 1, "Verifier suspends school -> version +1");
+const denied = await call("POST", "/api/certs", { cookie: S, body: issue });
+ok(denied.status === 403 && denied.data.error.code === "school_not_verified", "suspended school cannot issue");
+const certPath = "/api/certs/URA-2NHS-7CUG";
+const deniedCorrection = await call("PUT", certPath, { cookie: S, body: { action: "correct", reason: "Correction" } });
+ok(deniedCorrection.status === 403 && deniedCorrection.data.error.code === "school_not_verified", "suspended school cannot correct");
+const suspendedRevoke = await call("PUT", certPath, { cookie: S, body: { action: "revoke", reason: "Issued in error" } });
+ok(suspendedRevoke.status === 200 && suspendedRevoke.data.status === "revoked", "suspended school can revoke");
+const verified = { status: "verified", effectiveFrom };
+const reinstate = await call("PUT", pathA, { cookie: acc.cookie, body: verified });
+ok(reinstate.status === 200 && reinstate.data.status === "verified" && reinstate.data.version === schoolA.version + 2, "Verifier reinstates school -> version +2");
+
+const adminC = (await login("admin@college-c.demo")).cookie;
+const schoolC = issuers.data.find((i) => i.issuerId === "ISS-C");
+const certC = await call("GET", "/api/certs", { cookie: adminC });
+ok(certC.status === 200 && certC.data.some((c) => c.code === "URA-8MTC-5QJF"), "College C admin can find the demo certificate");
+const profile = "/api/issuers/profile";
+ok((await call("PUT", profile, { cookie: S, body: { nui: "810000004" } })).status === 403, "school staff cannot save a NUI");
+ok((await call("PUT", profile, { cookie: adminC, body: { nui: "81000000X" } })).data?.error?.code === "invalid_nui", "invalid NUI -> 400");
+const pending = await call("PUT", profile, { cookie: adminC, body: { nui: "810000004" } });
+ok(pending.status === 200 && pending.data.status === "pending" && pending.data.version === schoolC.version, "NUI edit requires re-verification without a TAR write");
+const cRecordPath = "/api/public/records/URA-8MTC-5QJF";
+const publicC = await call("GET", cRecordPath);
+ok(JSON.parse(publicC.data.issuer.versions.at(-1).raw).nui === schoolC.nui, "public TAR still uses the verified NUI");
+const statusPathC = "/api/issuers/ISS-C/status";
+const markC = await call("PUT", statusPathC, { cookie: acc.cookie, body: verified });
+ok(markC.status === 200 && markC.data.nui === "810000004" && markC.data.version === schoolC.version + 1, "Verifier publishes the new NUI");
+const accreditationPath = "/api/issuers/ISS-C/accreditation";
+const badge = { body: "AKK", reference: "CHECK-1", validUntil: "2029-12-31" };
+ok((await call("PUT", accreditationPath, { cookie: acc.cookie, body: { ...badge, body: "AKK\u00e9" } })).status === 400, "non-ASCII accreditation -> 400");
+const set = await call("PUT", accreditationPath, { cookie: acc.cookie, body: badge });
+ok(set.status === 200 && set.data.accreditation.reference === badge.reference && set.data.version === schoolC.version + 2, "set optional accreditation");
+const remove = await call("DELETE", accreditationPath, { cookie: acc.cookie });
+ok(remove.status === 200 && !remove.data.accreditation && remove.data.version === schoolC.version + 3, "remove optional accreditation");
+await call("PUT", profile, { cookie: adminC, body: { nui: schoolC.nui } });
+await call("PUT", statusPathC, { cookie: acc.cookie, body: verified });
 
 const rec = await call("GET", "/api/public/records/URA-3F8P-2LWA");
 ok(rec.status === 200 && rec.data.cert.versions.length === 2 && typeof rec.data.cert.versions[0].raw === "string", "GET /api/public/records/:code (no login) -> PublicRecord");

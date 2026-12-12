@@ -8,7 +8,7 @@ import { FileBadge, FileSpreadsheet, Landmark, Plus, Users } from "lucide-react"
 
 export default function IssuerLayout({ children }: { children: ReactNode }) {
   const me = useMe(["issuer_admin", "issuer_staff"]);
-  const { L } = useLang();
+  const { L, t } = useLang();
   const nav: NavItem[] = [
     { href: "/issuer", label: L("Certifikatat", "Certificates"), icon: FileBadge },
     { href: "/issuer/issue", label: L("Lësho certifikatë", "Issue certificate"), icon: Plus },
@@ -16,7 +16,7 @@ export default function IssuerLayout({ children }: { children: ReactNode }) {
   ];
   // Staff never see the accreditation or staff pages (F1 "Done when").
   if (me?.role === "issuer_admin") {
-    nav.push({ href: "/issuer/accreditation", label: L("Akreditimi", "Accreditation"), icon: Landmark }, { href: "/issuer/staff", label: L("Stafi", "Staff"), icon: Users });
+    nav.push({ href: "/issuer/accreditation", label: t("school.verification"), icon: Landmark }, { href: "/issuer/staff", label: L("Stafi", "Staff"), icon: Users });
   }
   return (
     <MeCtx.Provider value={me}>

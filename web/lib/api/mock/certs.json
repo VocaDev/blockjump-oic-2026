@@ -86,8 +86,22 @@
       "issuedOn": "2026-12-12",
       "verifyUrl": "http://localhost:3000/v/URA-6WDK-1RBY",
       "pdfUrl": "/api/certs/URA-6WDK-1RBY/pdf",
-      "readBack": true,
-      "warning": "Demo College B is suspended (since 2026-12-12); verify will say not_accredited_on_day."
+      "readBack": true
+    }
+  },
+  {
+    "orgId": "org-c",
+    "summary": {
+      "code": "URA-8MTC-5QJF",
+      "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000c6",
+      "version": 1,
+      "status": "active",
+      "holderName": "Liridona Mustafa",
+      "programme": "Solar PV Installer (Level 3)",
+      "issuedOn": "2026-12-12",
+      "verifyUrl": "http://localhost:3000/v/URA-8MTC-5QJF",
+      "pdfUrl": "/api/certs/URA-8MTC-5QJF/pdf",
+      "readBack": true
     }
   }
 ]

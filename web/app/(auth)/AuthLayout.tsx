@@ -11,7 +11,7 @@ import "./auth.css";
 import { APP_NAME } from "@/lib/brand";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
-  const { L } = useLang();
+  const { L, t } = useLang();
   return (
     <div className="a-page">
       <a href="#main" className="u-skip">{L("Kalo te përmbajtja", "Skip to content")}</a>
@@ -31,7 +31,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="a-copy">
           <h2>{L("Diploma që flasin vetë për vërtetësinë e tyre.", "Diplomas that speak for their own authenticity.")}</h2>
-          <p>{L("Institucionet lëshojnë, akreditori mbikëqyr, punëdhënësi verifikon. Çdo version regjistrohet në Compellio Registry dhe lexohet përsëri nga zinxhiri.", "Institutions issue, the accreditor oversees, the employer verifies. Every version is registered on the Compellio Registry and read back from the chain.")}</p>
+          <p>{t("verifier.authIntro")}</p>
           <ul>
             <li><Fingerprint size={16} />{L("Gjurmë kriptografike për çdo version", "A cryptographic fingerprint for every version")}</li>
             <li><Blocks size={16} />{L("E lexuar përsëri nga zinxhiri para suksesit", "Read back from the chain before success")}</li>

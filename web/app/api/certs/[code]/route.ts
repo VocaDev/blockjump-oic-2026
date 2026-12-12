@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { CertSummary, UpdateCertBody } from "@/lib/api/types";
 import { apiError, isMock, isText, requireRole } from "@/lib/api/server";
 import { normCode, store, updateCert as mockUpdate } from "@/lib/api/mock/store";
-import { guarded } from "@/lib/certs/deps";
+import { guarded, handleServiceErrors } from "@/lib/certs/deps";
 import { updateCert } from "@/lib/certs/service";
 
 /** Revoke or correct = Registry PUT with a reason; v1 stays readable. */
@@ -24,6 +24,5 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ code
   if (!cert) return apiError(404, "not_found", `No certificate ${code} in your organisation`);
   if (!b || (b.action !== "revoke" && b.action !== "correct") || !isText(b.reason))
     return apiError(400, "bad_request", 'action ("revoke" | "correct") and reason are required');
-  if (cert.summary.status === "revoked") return apiError(409, "already_revoked", `${code} is already revoked`);
-  return NextResponse.json<CertSummary>(await mockUpdate(user, cert, b.action, b.reason, b.grade));
+  return handleServiceErrors(async () => NextResponse.json<CertSummary>(await mockUpdate(user, cert, b.action, b.reason, b.grade)));
 }

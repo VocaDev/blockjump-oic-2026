@@ -40,6 +40,8 @@ async function main() {
     console.log(`\nProfile TARs (also stored in the database):\n  ISSUER_PROFILE_TAR=${r.issuerProfileTar}\n  CERT_PROFILE_TAR=${r.certProfileTar}`);
     console.log("\nDemo certificates and the verdict each must show:");
     for (const c of r.certs) console.log(`  ${c.code}  ${c.expected.padEnd(22)} ${c.holder.padEnd(18)} ${c.note}`);
+    const collegeC = r.certs.find((c) => c.key === "c-valid")!;
+    console.log(`\nCollege C (verified, not accredited): ${collegeC.code} ${collegeC.expected}`);
     console.log("\nEmployer demo CSV:\ncode,holder_name");
     for (const c of r.certs.slice(0, 4)) console.log(`${c.code},${c.holder}`);
     console.log("URA-ZZZZ-2222,Unknown");

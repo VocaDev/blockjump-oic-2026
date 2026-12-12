@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Copy, History, Search, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { isVerified, verificationStatus } from "@/lib/issuers/details";
+import { hasExpired } from "@/lib/certs/dates";
 import { looksLikeCode, normCode } from "@/lib/verify/code";
 import { schoolText } from "@/lib/school/text";
 import type { SchoolPublic } from "@/lib/school/public";
@@ -13,7 +15,7 @@ import { VerifyView } from "@/components/verdict/VerifyView";
 import "./school.css";
 
 export function SchoolView({ school }: { school: SchoolPublic }) {
-  const { lang, time, day } = useI18n();
+  const { lang, t, time, day } = useI18n();
   const x = schoolText(lang);
   const router = useRouter();
   const [value, setValue] = useState("");
@@ -30,7 +32,7 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
 
   const url = `${origin}/s/${school.issuerId}`;
   const snippet = x.embedText(url);
-  const ok = school.status === "accredited";
+  const ok = isVerified(school.status);
 
   function go(e: FormEvent) {
     e.preventDefault();
@@ -60,13 +62,15 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
         </div>
         <h1>{school.name}</h1>
         <div className="sc-pills">
-          <span className={`sc-pill ${ok ? "ok" : "bad"}`}>
-            {ok ? <BadgeCheck size={13} aria-hidden /> : <ShieldAlert size={13} aria-hidden />} {x[school.status]}
+          <span className={`sc-pill ${ok ? "ok" : school.status === "pending" ? "" : "bad"}`}>
+            {ok ? <BadgeCheck size={13} aria-hidden /> : <ShieldAlert size={13} aria-hidden />} {t(`status.${verificationStatus(school.status)}`)}
           </span>
           <span className="sc-pill">{x.count(school.certificates.total)}</span>
           {school.certificates.total > 0 && <span className="sc-pill">{x.active(school.certificates.active)}</span>}
-          {school.accreditationRef && <span className="sc-pill">{x.ref}: {school.accreditationRef}</span>}
+          {school.accreditation && <span className="sc-pill">{t(hasExpired(school.accreditation.validUntil) ? "school.accreditationExpired" : "school.accreditation", school.accreditation)}</span>}
         </div>
+        {school.nui && <p className="sc-note">{t("school.registeredBusiness", { nui: school.nui })}</p>}
+        {ok && school.nui && !school.accreditation && <p className="sc-note">{t("school.noAccreditation")}</p>}
         <p className="sc-note">{x.publicNote}</p>
       </section>
 
@@ -87,11 +91,11 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
 
       <div className="sc-grid">
         <section className="vr-card">
-          <h2><History size={18} aria-hidden /> {x.historyTitle}</h2>
+          <h2><History size={18} aria-hidden /> {t("school.history")}</h2>
           <ol className="sc-hist">
             {school.history.map((h) => (
               <li key={h.n}>
-                <b>v{h.n} · {x[h.status]}</b>
+                <b>v{h.n} · {t(`status.${verificationStatus(h.status)}`)}</b>
                 <small>
                   {h.recordedAt ? `${x.recorded} ${time(h.recordedAt)}` : `${x.unrecorded} (${x.block} ${h.blockNumber})`}
                   {h.effectiveFrom ? ` · ${x.from} ${day(h.effectiveFrom)}` : ""}

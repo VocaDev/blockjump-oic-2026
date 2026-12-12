@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   if (!isDemoMode() && !isMock()) return apiError(404, "not_found", "Demo login is off (DEMO_MODE is not 1)");
   const body = await readJson<DemoLoginBody>(req);
   if (!body || (body.role !== "issuer_admin" && body.role !== "verifier" && body.role !== "accreditor"))
-    return apiError(400, "bad_request", "Choose the school, employer or accreditor demo.");
+    return apiError(400, "bad_request", "Choose the school, employer or Verifier demo.");
 
   if (isMock()) {
     const user = store().users.find((u) => u.role === body.role)!;

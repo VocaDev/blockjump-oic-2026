@@ -37,10 +37,12 @@ const none = await login("nobody@college-a.demo");
 ok(none.status === 401 && JSON.stringify(none.data) === JSON.stringify(bad.data), "unknown email -> the same 401 answer");
 
 const users = {
-  accreditor: "accreditor@demo.ura",
+  schoolVerifier: "accreditor@demo.ura",
   admin: "admin@college-a.demo",
   staff: "staff@college-a.demo",
-  verifier: "hr@employer.demo",
+  collegeCAdmin: "admin@college-c.demo",
+  collegeCStaff: "staff@college-c.demo",
+  employer: "hr@employer.demo",
 };
 const cookies = {};
 for (const [k, email] of Object.entries(users)) {
@@ -54,7 +56,7 @@ for (const [k, email] of Object.entries(users)) {
 const me = await call("GET", "/api/me", { cookie: cookies.staff });
 ok(me.status === 200 && me.data?.role === "issuer_staff" && me.data?.orgName === "Demo College A", "GET /api/me with the cookie -> the staff user");
 
-const stat = { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "DEMO-ACC-2024-17" };
+const stat = { status: "suspended", effectiveFrom: "2026-12-12", reason: "Review" };
 const s1 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: cookies.staff, body: stat });
 ok(s1.status === 403, "PUT /api/issuers/ISS-B/status as staff -> 403");
 const s2 = await call("PUT", "/api/issuers/ISS-B/status", { cookie: cookies.admin, body: stat });
@@ -62,8 +64,12 @@ ok(s2.status === 403, "PUT /api/issuers/ISS-B/status as issuer_admin -> 403");
 const s3 = await call("PUT", "/api/issuers/ISS-B/status", { body: stat });
 ok(s3.status === 401, "PUT /api/issuers/ISS-B/status logged out -> 401");
 // An unknown issuer id: the role check passes and the answer is 404, and no real issuer changes status.
-const s4 = await call("PUT", "/api/issuers/ISS-NOPE/status", { cookie: cookies.accreditor, body: stat });
-ok(s4.status !== 401 && s4.status !== 403, "PUT /api/issuers/:id/status as accreditor passes the role check", `status ${s4.status} (404 for an unknown issuer)`);
+const s4 = await call("PUT", "/api/issuers/ISS-NOPE/status", { cookie: cookies.schoolVerifier, body: stat });
+ok(s4.status === 404, "PUT /api/issuers/:id/status as Verifier passes the role check", `status ${s4.status}`);
+const profile = "/api/issuers/profile";
+ok((await call("PUT", profile, { cookie: cookies.staff, body: { nui: "810000001" } })).status === 403, "staff cannot edit the school NUI");
+ok((await call("PUT", profile, { cookie: cookies.schoolVerifier, body: { nui: "810000001" } })).status === 403, "Verifier cannot edit the school NUI");
+ok((await call("PUT", profile, { cookie: cookies.admin, body: { nui: "123" } })).data?.error?.code === "invalid_nui", "school profile validates the NUI");
 const a1 = await call("GET", "/api/audit", { cookie: cookies.staff });
 ok(a1.status === 403, "GET /api/audit as staff -> 403");
 const c1 = await call("POST", "/api/checks/bulk", { cookie: cookies.staff, body: { csv: "code,holder_name" } });
@@ -84,14 +90,14 @@ ok(pub.status !== 401 && pub.status !== 403, "the public record never needs a lo
 for (const role of ["issuer_admin", "verifier", "accreditor", "issuer_staff"]) {
   const demo = await call("POST", "/api/auth/demo", { body: { role } });
   if (!DEMO) ok(demo.status === 404, "Demo login disabled for " + role);
-  else if (role === "issuer_admin" || role === "verifier")
+  else if (role === "issuer_admin" || role === "verifier" || role === "accreditor")
     ok(demo.status === 200 && demo.data?.role === role && !!sessionOf(demo), "Public demo login for " + role);
   else ok(demo.status === 400 && !sessionOf(demo), "Password sign-in required for " + role);
 }
 
-const out = await call("POST", "/api/auth/logout", { cookie: cookies.verifier });
+const out = await call("POST", "/api/auth/logout", { cookie: cookies.employer });
 ok(out.status === 200, "logout -> 200");
-const after = await call("GET", "/api/me", { cookie: cookies.verifier });
+const after = await call("GET", "/api/me", { cookie: cookies.employer });
 ok(after.status === 401, "the old cookie stops working after logout (session row deleted)");
 
 console.log(failed === 0 ? "\nPASS: all auth checks passed" : `\nFAIL: ${failed} check(s) failed`);

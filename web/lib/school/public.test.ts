@@ -60,6 +60,19 @@ describe("public school page props", () => {
     expect(await loadSchool(deps([row(1, issuerRaw("accredited"))]), "../etc/passwd")).toBeNull();
   });
 
+  it("reads optional registration and accreditation from the latest confirmed issuer version", async () => {
+    const accreditation = { body: "AKK", reference: "DEMO-ACC-1", validUntil: "2029-12-31" };
+    const d = deps([
+      row(1, issuerRaw("accredited")),
+      row(2, issuerRaw("verified", { nui: "810000001", accreditation })),
+      row(3, issuerRaw("verified", { nui: "810000099" }), 30, false),
+    ]);
+    expect(await loadSchool(d, "ISS-A", async () => null)).toMatchObject({ status: "verified", nui: "810000001", accreditation });
+    const legacy = await loadSchool(deps([row(1, issuerRaw("accredited"))]), "ISS-A", async () => null);
+    expect(legacy).not.toHaveProperty("nui");
+    expect(legacy).not.toHaveProperty("accreditation");
+  });
+
   it("validates ids, colours and logos", () => {
     expect(cleanIssuerId(" iss-a ")).toBe("ISS-A");
     expect(cleanIssuerId("a b")).toBeNull();

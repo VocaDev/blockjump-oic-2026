@@ -14,7 +14,7 @@ import { createChainClient, getChecksum, parseTarId, totalVersions } from "@/lib
 import { PgTarIndex } from "@/lib/db/tar-index";
 import { createRegistry } from "@/lib/registry/client";
 import { RegistryError } from "@/lib/registry/errors";
-import { certPdf, HttpError, issueCert, listCerts, listIssuers, publicRecord, setIssuerStatus, updateCert, type Deps } from "./service";
+import { certPdf, HttpError, issueCert, listCerts, listIssuers, publicRecord, setIssuerAccreditation, setIssuerStatus, updateCert, type Deps } from "./service";
 import { buildCertTar, buildIssuerTar } from "./tar";
 import { currentKey, decryptPrivate, getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
 import { orgKeyOf, signTar } from "@/lib/tar/sig";
@@ -51,27 +51,27 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
   let d: Deps;
   const chain = createChainClient(RPC_URL);
 
-  let originalIssuerTars: { id: string; tar: string | null }[] = [];
+  let originalIssuers: { id: string; tar: string | null; nui: string | null; nui_needs_verification: boolean }[] = [];
   afterAll(async () => {
-    // The seed (A5) may have set real issuer TARs on these orgs: put them back.
-    for (const o of originalIssuerTars) await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [o.id, o.tar]);
+    for (const o of originalIssuers)
+      await pool.query("UPDATE orgs SET issuer_tar_id = $2, nui = $3, nui_needs_verification = $4 WHERE id = $1", [o.id, o.tar, o.nui, o.nui_needs_verification]);
   });
 
   beforeAll(async () => {
     await seedDemoUsers(pool);
-    originalIssuerTars = (await pool.query("SELECT id, issuer_tar_id AS tar FROM orgs WHERE id IN ('org-a','org-b')")).rows;
+    originalIssuers = (await pool.query("SELECT id, issuer_tar_id AS tar, nui, nui_needs_verification FROM orgs WHERE id IN ('org-a','org-b')")).rows;
     const registry = createRegistry({ registryUrl: REGISTRY_URL, rpcUrl: RPC_URL, index: new PgTarIndex(pool) });
     const issuerProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-issuer-profile", note: "a7 test" })).tarId;
     const certProfile = (await registry.post({ "@context": "urn:ura:profile", type: "ura-certificate-profile", note: "a7 test" })).tarId;
     d = { pool, registry, certProfileTar: certProfile, issuerProfileTar: issuerProfile, verifyBase: "http://localhost:3000", rpcUrl: RPC_URL };
-    for (const [orgId, issuerId, name] of [["org-a", "ISS-A", "Demo College A"], ["org-b", "ISS-B", "Demo College B"]] as const) {
+    for (const [orgId, issuerId, name, nui] of [["org-a", "ISS-A", "Demo College A", "810000001"], ["org-b", "ISS-B", "Demo College B", "810000002"]] as const) {
       // A fresh ISSUER TAR per run: version numbers start at 1 and an earlier broken run cannot poison this one.
       // A publishes its signing key in v1 (as the seed does); B has none yet, so its first issue publishes it.
       const orgKey = orgId === "org-a" ? orgKeyField(await getOrCreateKey(pool, orgId), "2026-12-12T00:00:00Z") : undefined;
       const w = await registry.post(buildIssuerTar({
         profileTar: issuerProfile, issuerId, name, accreditationRef: "DEMO-ACC-2024-17", status: "accredited", effectiveFrom: "2024-09-01", issuedAt: "2026-12-12T00:00:00Z", orgKey,
       }));
-      await pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [orgId, w.tarId]);
+      await pool.query("UPDATE orgs SET issuer_tar_id = $2, nui = $3, nui_needs_verification = false WHERE id = $1", [orgId, w.tarId, nui]);
     }
   }, 120_000);
 
@@ -172,21 +172,30 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     expect(JSON.parse(rec.cert.versions[2].raw).supersedes).toBe(2);
   }, 120_000);
 
-  it("issuer status: accreditor changes ISS-B, version +1, issuing while suspended warns", async () => {
+  it("Verifier actions write new ISSUER versions and block issue and correction during suspension", async () => {
+    const c = await issueCert(d, adminB, body);
     const before = (await listIssuers(d)).find((i) => i.issuerId === "ISS-B")!;
-    const s = await setIssuerStatus(d, accreditor, "ISS-B", { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "DEMO-ACC-2024-17", reason: "accreditation lapsed" });
+    const effectiveFrom = "2026-12-12";
+    const s = await setIssuerStatus(d, accreditor, "ISS-B", { status: "suspended", effectiveFrom, reason: "Registration suspended" });
     expect(s).toMatchObject({ issuerId: "ISS-B", status: "suspended", version: before.version + 1 });
     expect((await listIssuers(d)).find((i) => i.issuerId === "ISS-B")).toMatchObject({ status: "suspended", version: before.version + 1 });
-    const c = await issueCert(d, adminB, body);
-    expect(c.warning).toMatch(/suspended/);
+    const blocked = { status: 403, code: "school_not_verified" };
+    await expect(issueCert(d, adminB, body)).rejects.toMatchObject(blocked);
+    await expect(updateCert(d, adminB, c.code, { action: "correct", reason: "Correction" })).rejects.toMatchObject(blocked);
+    expect(await updateCert(d, adminB, c.code, { action: "revoke", reason: "Issued in error" })).toMatchObject({ status: "revoked" });
+    const verified = await setIssuerStatus(d, accreditor, "ISS-B", { status: "verified", effectiveFrom });
+    expect(verified).toMatchObject({ status: "verified", version: s.version + 1 });
+    const badge = { body: "AKK", reference: "DEMO-ACC-2024-17", validUntil: "2029-12-31" };
+    expect(await setIssuerAccreditation(d, accreditor, "ISS-B", badge)).toMatchObject({ accreditation: badge, version: s.version + 2 });
+    expect(await setIssuerAccreditation(d, accreditor, "ISS-B", null)).toMatchObject({ status: "verified", version: s.version + 3 });
     const { contract } = parseTarId(s.tarId);
-    // B had no published key: its first issue wrote one more ISSUER version (same status) carrying the key
-    expect(await totalVersions(chain, contract)).toBe(s.version + 1);
+    expect(await totalVersions(chain, contract)).toBe(s.version + 3);
     const keyed = JSON.parse((await d.registry.index.versions(s.tarId)).at(-1)!.raw);
-    expect(keyed.status).toBe("suspended");
+    expect(keyed.status).toBe("verified");
+    expect(keyed.nui).toBe(verified.nui);
+    expect(keyed).not.toHaveProperty("accreditation");
     expect(orgKeyOf(keyed)?.public_key).toBe((await currentKey(pool, "org-b"))!.publicSpki);
-    await setIssuerStatus(d, accreditor, "ISS-B", { status: "accredited", effectiveFrom: "2026-12-13", accreditationRef: "DEMO-ACC-2024-17" });
-    await expect(setIssuerStatus(d, accreditor, "ISS-NOPE", { status: "suspended", effectiveFrom: "2026-12-12", accreditationRef: "x" })).rejects.toMatchObject({ status: 404 });
+    await expect(setIssuerStatus(d, accreditor, "ISS-NOPE", { status: "suspended", effectiveFrom, reason: "Review" })).rejects.toMatchObject({ status: 404 });
   }, 120_000);
 
   it("public record: exact bytes, issuer included, audit row only when asked, unknown code = 404", async () => {
