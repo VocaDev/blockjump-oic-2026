@@ -1,7 +1,7 @@
 // T6 (Tringa): small CSV helpers for the employer bulk check (input preview, export). RFC 4180 quoting.
 import type { BulkRow } from "@/lib/api/types";
 
-export { parseCsv, dataRows } from "@/lib/checks/csv";
+export { parseCsv, dataRows, csvProblem, duplicateCodes } from "@/lib/checks/csv";
 
 const q = (v: string) => (/[",\r\n;]/.test(v) || /^[=+\-@]/.test(v) ? `"${(/^[=+\-@]/.test(v) ? "'" : "") + v.replace(/"/g, '""')}"` : v);
 

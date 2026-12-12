@@ -14,10 +14,10 @@ export async function POST(req: NextRequest) {
     const user = store().users.find((u) => u.email === body.email.trim().toLowerCase());
     if (!user || body.password !== MOCK_PASSWORD) return apiError(401, "bad_credentials", "Wrong email or password");
     addAudit(user, "login", "");
-    return withSession(NextResponse.json<Me>(user), user);
+    return withSession(req, NextResponse.json<Me>(user), user);
   }
 
   const result = await login(getPool(), body.email, body.password);
   if (!result) return apiError(401, "bad_credentials", "Wrong email or password");
-  return withSession(NextResponse.json<Me>(result.me), result.me, result.token);
+  return withSession(req, NextResponse.json<Me>(result.me), result.me, result.token);
 }

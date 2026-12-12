@@ -39,13 +39,13 @@ export function RowsTable({ rows }: { rows: BulkRow[] }) {
             <tr key={r.row} data-verdict={r.verdict}>
               <td data-label={t("emp.col.row")}>{r.row}</td>
               <td data-label={t("emp.col.evidence")}>
-                <div style={{overflowWrap: "anywhere"}}>
+                <div style={{overflowWrap: "anywhere", maxWidth: 190, fontSize: 12.5}}>
                   {r.source && <strong>{r.source}<br /></strong>}
                   {t(r.pdfSha256 ? "emp.evidence.file" : "emp.evidence.code")}
                   {r.pdf && r.pdf !== "not_given" && <div>{t(`pdf.result.${r.pdf}`)}</div>}
                 </div>
               </td>
-              <td data-label={t("emp.col.code")} className="vr-mono">{r.code || "—"}</td>
+              <td data-label={t("emp.col.code")} className="vr-mono" style={{ whiteSpace: "nowrap" }}>{r.code || "—"}</td>
               <td data-label={t("emp.col.holder")}>{r.holderName || "—"}</td>
               <td data-label={t("emp.col.verdict")}><VerdictBadge v={r.verdict} /></td>
               <td data-label={t("emp.col.name")}>

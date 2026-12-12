@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataRows, parseCsv, toCsv } from "./csv";
+import { csvProblem, dataRows, duplicateCodes, parseCsv, toCsv } from "./csv";
 
 describe("employer CSV (T6)", () => {
   it("parses header, quotes, CRLF, BOM and blank lines", () => {
@@ -21,5 +21,17 @@ describe("employer CSV (T6)", () => {
     expect(csv.startsWith("﻿row,code,holder_name,verdict,name_match,reasons,source,check_type,pdf_result,pdf_sha256\r\n")).toBe(true);
     expect(csv).toContain('1,URA-7K2M-9QXD,"Këllezi, Arta",valid,yes,,,code_reference,,\r\n');
     expect(csv).toContain(`2,X,"'=HYPERLINK(1)",error,,"missing code; bad ""x"""`);
+  });
+});
+
+describe("CSV without a code column / duplicates (N9, N10)", () => {
+  it("a header with no code column is a problem, not a code", () => {
+    expect(csvProblem("name,city\nArta,Prishtina\n")).toBe("no_code_column");
+    expect(csvProblem("code,holder_name\nURA-7K2M-9QXD,Arta\n")).toBeNull();
+    expect(csvProblem("URA-7K2M-9QXD,Arta\n")).toBeNull(); // no header, first row is a code
+    expect(csvProblem("")).toBeNull();
+  });
+  it("lists repeated codes once, whatever the spacing and case", () => {
+    expect(duplicateCodes([{ code: "URA-7K2M-9QXD" }, { code: "ura 7k2m 9qxd" }, { code: "ura-7k2m-9qxd" }, { code: "URA-AAAA-BBBB" }])).toEqual(["ura 7k2m 9qxd"]);
   });
 });

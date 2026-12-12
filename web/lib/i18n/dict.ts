@@ -26,7 +26,7 @@ export function formatTime(lang: Lang, at: string | number | null | undefined): 
   if (at === null || at === undefined || at === "") return "—";
   const d = typeof at === "number" ? new Date(at * 1000) : new Date(at);
   if (Number.isNaN(d.getTime())) return String(at);
-  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeStyle: "short" }).format(d);
+  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeStyle: "short", hourCycle: "h23" }).format(d);
 }
 
 /** A YYYY-MM-DD claim (issuedOn) as a date only, no time zone shift. */
