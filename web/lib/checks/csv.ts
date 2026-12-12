@@ -29,8 +29,8 @@ export function parseCsv(text: string): string[][] {
 export function tableColumns(header: string[]) {
   const keys = header.map(s => s.toLowerCase().replace(/[^a-z0-9]/g, ""));
   return {
-    code: keys.findIndex(k => ["code", "uracode", "certificatecode", "verificationcode", "verifyurl", "verificationlink"].includes(k)),
-    name: keys.findIndex(k => ["holdername", "name", "fullname", "candidatename", "studentname"].includes(k)),
+    code: keys.findIndex(k => ["code", "kodi", "uracode", "kodiura", "certificatecode", "verificationcode", "kodiiverifikimit", "verifyurl", "verificationlink"].includes(k)),
+    name: keys.findIndex(k => ["holdername", "name", "fullname", "candidatename", "studentname", "emri", "emrimbajtesit"].includes(k)),
   };
 }
 

@@ -35,3 +35,10 @@ describe("CSV without a code column / duplicates (N9, N10)", () => {
     expect(duplicateCodes([{ code: "URA-7K2M-9QXD" }, { code: "ura 7k2m 9qxd" }, { code: "ura-7k2m-9qxd" }, { code: "URA-AAAA-BBBB" }])).toEqual(["ura 7k2m 9qxd"]);
   });
 });
+
+describe("Albanian column headers", () => {
+  it("accepts Kodi / Emri as the code and name columns", () => {
+    expect(csvProblem("Kodi,Emri\nURA-7K2M-9QXD,Arta\n")).toBeNull();
+    expect(dataRows("Kodi,Emri\nURA-7K2M-9QXD,Arta\n")).toEqual([{ code: "URA-7K2M-9QXD", holderName: "Arta" }]);
+  });
+});
