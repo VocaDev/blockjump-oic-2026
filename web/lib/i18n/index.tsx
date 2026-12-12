@@ -3,7 +3,8 @@
 // v3: one source of truth for the language in the whole app. The state lives in app/issuer/_ui/lang-core
 // (localStorage "ura_lang", ?lang= in the URL wins, <html lang> follows), so the switch in the sidebar, the
 // landing page, the login page and here are always the same and change every page at once.
-// The product is bilingual (Albanian default, English). de.json stays for the dictionary tests; "de" maps to English.
+// The product is bilingual (Albanian, English). A first visit follows the browser language (sq, en; de reads English; else English).
+// de.json stays for the dictionary tests; "de" maps to English.
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { getLang, setLang as setCoreLang, subscribe } from "@/app/issuer/_ui/lang-core";
 import { DEFAULT_LANG, LANGS, DICTS, formatDay, formatTime, isLang, translate, type Key, type Lang, type Params } from "./dict";
