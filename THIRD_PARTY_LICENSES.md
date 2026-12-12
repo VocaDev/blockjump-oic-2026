@@ -19,7 +19,7 @@ Fonts, committed in `web/app/fonts/` and loaded with `next/font/local` (no downl
 
 | Font | Source | Licence file |
 |---|---|---|
-| Plus Jakarta Sans (variable) | github.com/tokotype/PlusJakartaSans | `OFL-PlusJakartaSans.txt` |
+| Geist (variable) | github.com/vercel/geist-font | `OFL-Geist.txt` |
 | Source Serif 4 (variable) | github.com/adobe-fonts/source-serif (release 4.005R) | `OFL-SourceSerif4.txt` |
 | JetBrains Mono (400, 500, 600) | github.com/JetBrains/JetBrainsMono (release v2.304) | `OFL-JetBrainsMono.txt` |
 
