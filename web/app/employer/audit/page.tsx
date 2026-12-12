@@ -6,13 +6,14 @@ import { api } from "@/lib/api/client";
 import type { AuditEntry } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../../issuer/_ui/hooks";
+import { APP_NAME } from "@/lib/brand";
 
 export default function AuditPage() {
   const { t, time } = useI18n();
   const [list, setList] = useState<AuditEntry[] | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    document.title = `${t("emp.nav.audit")} · Ura`;
+    document.title = `${t("emp.nav.audit")} · ${APP_NAME}`;
   }, [t]);
   useEffect(() => {
     api.audit().then(setList, (e) => setErr(errorText(e)));
