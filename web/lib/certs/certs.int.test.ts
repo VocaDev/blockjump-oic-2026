@@ -18,6 +18,7 @@ import { certPdf, HttpError, issueCert, listCerts, listIssuers, publicRecord, se
 import { buildCertTar, buildIssuerTar } from "./tar";
 import { currentKey, decryptPrivate, getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
 import { orgKeyOf, signTar } from "@/lib/tar/sig";
+import { personalDataIn } from "@/lib/tar/leaks";
 import { rpcReader } from "@/lib/verify/chain";
 import { verifyCertificate } from "@/lib/verify/verify";
 
@@ -92,7 +93,7 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     const rec = await publicRecord(d, code, { audit: false });
     const v1 = rec.cert.versions[0];
     expect(await getChecksum(chain, contract, 0)).toBe(`0x${sha(v1.raw)}`);
-    for (const secret of ["Krasniq", "1999", "9.1", "Arben"]) expect(v1.raw).not.toContain(secret);
+    expect(personalDataIn(v1.raw, ["Krasniq", "Arben", body.holderDob, "1999", "9.1"])).toEqual([]);
     expect(v1.raw).toContain('"holderHash":"sha256:');
     const tar = JSON.parse(v1.raw);
     expect(tar.expiresOn).toBe(body.expiresOn);
