@@ -13,6 +13,7 @@ import { ProofPanel } from "../../_ui/ProofPanel";
 import { useLang } from "../../_ui/lang";
 import { Diploma } from "../../_ui/Diploma";
 import { useIssuerMe } from "../../_ui/me-context";
+import { ShareCard } from "./ShareCard";
 
 type Mode = "revoke" | "correct" | null;
 
@@ -81,6 +82,7 @@ export default function CertDetail() {
               <CopyButton text={cert.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} />
             </div>
           </div>
+          {!revoked && cert.readBack && <ShareCard cert={cert} issuerName={me?.orgName ?? ""} />}
           {revoked ? (
             <div className="u-alert info">{L("E revokuar. Versionet e mëparshme mbeten të lexueshme për verifikuesit.", "Revoked. Earlier versions stay readable for verifiers.")}</div>
           ) : (

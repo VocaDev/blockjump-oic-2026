@@ -203,3 +203,14 @@
 .vr-f4-label svg { color: var(--blue-600); }
 .vr-f4 .vr-badge { justify-self: start; white-space: normal; }
 .vr-f4 small { color: var(--muted); font-size: 13px; }
+
+/* "Try to fake it" demonstration */
+.vr-fake-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .vr-fake-grid { grid-template-columns: 1fr 1fr; } }
+.vr-fake-side { border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 14px; background: var(--surface); }
+.vr-fake-side.ok { border-color: var(--ok); }
+.vr-fake-side.bad { border-color: var(--err); }
+.vr-fake-side b { display: flex; gap: 8px; align-items: flex-start; }
+.vr-fake-side dl { margin: 10px 0 0; font-size: 12.5px; }
+.vr-fake-side dt { color: var(--text-2); margin-top: 6px; }
+.vr-fake-side dd { margin: 2px 0 0; word-break: break-all; }
