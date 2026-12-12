@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { api } from "@/lib/api/client";
-import { Ban, BadgeCheck, FileBadge, FileSpreadsheet, Files, PencilLine, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Ban, BadgeCheck, FileBadge, FileSpreadsheet, Files, Globe, PencilLine, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, Skeleton, useStatusLabel, useTitle } from "./_ui/components";
 import { errorText } from "./_ui/hooks";
@@ -90,6 +90,7 @@ export default function IssuerDashboard() {
           <div className="u-row">
             <Link href="/issuer/issue" className="u-btn cyan"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
             <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Certifikatat e klasës", "Class certificates")}</Link>
+            {issuer && <Link href={`/s/${issuer.issuerId}`} className="u-btn ghost"><Globe size={16} aria-hidden /> {L("Faqja publike e shkollës", "Public school page")}</Link>}
           </div>
         </div>
         <svg className="u-welcome-art" viewBox="0 0 340 220" aria-hidden>
