@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 import { isHttpsRequest, withSession } from "./server";
 import type { Me } from "./types";
@@ -22,5 +22,29 @@ describe("session cookie (S5)", () => {
   });
   it("a proxy saying http keeps it off", () => {
     expect(cookie(req("https://x/api", { "x-forwarded-proto": "http" }))).not.toMatch(/secure/i);
+  });
+});
+
+describe("session cookie in production (fail closed)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("is Secure on a public host even when the proxy sends no x-forwarded-proto", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(cookie(req("http://web:3000/api/auth/login", { host: "ura.example.com" }))).toMatch(/Secure/i);
+    expect(cookie(req("http://web:3000/api/auth/login", { host: "192.168.1.20:3000" }))).toMatch(/Secure/i);
+  });
+  it("stays plain on localhost, 127.0.0.1 and ::1 (the local http demo)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"])
+      expect(cookie(req("http://web:3000/api/auth/login", { host }))).not.toMatch(/secure/i);
+  });
+  it("follows the forwarded host behind a proxy, and COOKIE_SECURE overrides", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(cookie(req("http://web:3000/x", { host: "localhost:3000", "x-forwarded-host": "ura.example.com" }))).toMatch(/Secure/i);
+    vi.stubEnv("COOKIE_SECURE", "0");
+    expect(cookie(req("http://web:3000/x", { host: "ura.example.com" }))).not.toMatch(/secure/i);
+  });
+  it("outside production only https makes it Secure", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(cookie(req("http://web:3000/x", { host: "ura.example.com" }))).not.toMatch(/secure/i);
   });
 });
