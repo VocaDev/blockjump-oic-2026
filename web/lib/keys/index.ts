@@ -9,6 +9,7 @@ import { generateKeyPair, importPrivateKey, SIG_ALG, type OrgKey } from "@/lib/t
 /** Demo only: docker-compose.yml passes the same value. Production MUST set its own URA_KEY_ENCRYPTION_KEY. */
 export const DEMO_KEY_ENCRYPTION_KEY = "ura-demo-only-key-encryption-key-set-your-own-in-production";
 
+let warned = false;
 function kek(): Buffer {
   let v = process.env.URA_KEY_ENCRYPTION_KEY;
   if (!v) {
@@ -16,6 +17,10 @@ function kek(): Buffer {
     v = DEMO_KEY_ENCRYPTION_KEY;
   }
   if (v.length < 32) throw new Error("URA_KEY_ENCRYPTION_KEY must be at least 32 characters");
+  if (v === DEMO_KEY_ENCRYPTION_KEY && process.env.NODE_ENV === "production" && !warned) {
+    warned = true;
+    console.warn("URA_KEY_ENCRYPTION_KEY is the public demo default: fine for docker compose, never for a real deployment");
+  }
   return createHash("sha256").update(v, "utf8").digest();
 }
 

@@ -60,3 +60,19 @@ describe("school signatures (ES256 over the canonical CERT payload)", () => {
     expect(await keyFingerprint(kp.publicSpki)).toMatch(/^[0-9a-f]{4}( [0-9a-f]{4}){3}$/);
   });
 });
+
+describe("non-ASCII programmes and reasons (Albanian, German)", () => {
+  it("sign and verify round trip with ë ç ü ß, also through the exact Registry bytes", async () => {
+    const { canonicalJson } = await import("./canonical");
+    const kp = await generateKeyPair();
+    const key = await importPrivateKey(kp.privatePkcs8);
+    const tar = { ...cert, programme: "Ndihmës Infermier për Fëmijë (Niveli 4)", reason: "Prüfung bestanden, Straße geändert, çka" };
+    const signed = await signTar(tar, key, 1);
+    expect(await verifyTarSig(signed, kp.publicSpki)).toBe(true);
+    const stored = canonicalJson(signed); // what the Registry hashes and the verify page reads back
+    expect(stored).toMatch(/^[\x20-\x7e]*$/);
+    expect(stored).toContain("Ndihm\\u00ebs");
+    expect(await verifyTarSig(JSON.parse(stored), kp.publicSpki)).toBe(true);
+    expect(await verifyTarSig({ ...JSON.parse(stored), programme: "Ndihmes Infermier per Femije (Niveli 4)" }, kp.publicSpki)).toBe(false);
+  });
+});

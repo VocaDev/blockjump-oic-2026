@@ -103,6 +103,7 @@ export function AdvancedPanel({ r, bundleUrl, open = false }: { r: VerifyOutcome
                   ? t("adv.sig.v", { v: r.signature.keyVersion, fp: r.signature.fingerprint ?? t("adv.none"), iv: r.signature.issuerVersion ?? t("adv.none") })
                   : t("adv.sig.none")}
               </span>
+              {r.signature.keyChanged && <><br /><span className="vr-hint" style={{ fontSize: 12 }}>{t("adv.sig.changed")}</span></>}
             </Row>
           )}
           <Row label={t("adv.chainId")}><span className="vr-mono">{r.chain.chainId || t("adv.none")}</span></Row>

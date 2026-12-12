@@ -1,6 +1,6 @@
 "use client";
-// Four separate facts, each with its own state, so one check is never mistaken for another:
-// issuer (when recorded), award status, the file, the name. Built from what the engine already returned.
+// Five separate facts, each with its own state, so one check is never mistaken for another:
+// issuer (when recorded), award status, the file, the name, the school's signature. Built from what the engine already returned.
 import { Building2, FileCheck2, ListChecks, PenLine, ShieldCheck, UserCheck } from "lucide-react";
 import { hasExpired } from "@/lib/certs/dates";
 import { useI18n } from "@/lib/i18n";

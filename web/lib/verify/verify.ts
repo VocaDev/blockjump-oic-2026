@@ -56,13 +56,19 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
  * never breaks older versions: they are checked with the key that was valid when they were recorded.
  */
 export async function checkSignatures(cert: TarFacts, issuer: TarFacts): Promise<void> {
-  for (const v of cert.versions) {
+  let earlierSigned = false;
+  for (const v of [...cert.versions].sort((a, b) => a.n - b.n)) {
     if (!v.data) continue;
-    const inForce = issuer.versions.filter((x) => x.blockNumber <= v.blockNumber).at(-1);
-    const key = orgKeyOf(inForce?.data);
+    const upTo = issuer.versions.filter((x) => x.blockNumber <= v.blockNumber);
+    const key = orgKeyOf(upTo.at(-1)?.data);
     const signed = v.data.issuerSig !== undefined;
+    // "legacy" only if this certificate was never signed before AND the school had never published a key by then:
+    // otherwise an unsigned version (e.g. after a placeholder ISSUER version) is a downgrade, not an old record
+    const keyEver = upTo.some((x) => orgKeyOf(x.data) !== null);
+    const mustSign = keyEver || earlierSigned;
+    earlierSigned ||= signed;
     if (!key) {
-      v.sig = { state: signed ? "invalid" : "unsigned" };
+      v.sig = { state: signed ? "invalid" : mustSign ? "missing" : "unsigned" };
       continue;
     }
     const base = {

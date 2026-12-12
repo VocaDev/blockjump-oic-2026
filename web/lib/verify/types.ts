@@ -77,7 +77,11 @@ export type SigCheck = {
 };
 
 /** The fifth fact "Signed by the school" (the latest version, or the first bad one). */
-export type SignatureFact = { state: "valid" | "invalid" | "unsigned"; keyVersion?: number; fingerprint?: string; issuerVersion?: number };
+export type SignatureFact = {
+  state: "valid" | "invalid" | "unsigned"; keyVersion?: number; fingerprint?: string; issuerVersion?: number;
+  /** the certificate's versions were checked against more than one school key (a key change happened in between) */
+  keyChanged?: boolean;
+};
 
 export type TarFacts = { tarId: string; contract: string; owner: string; total: number; versions: VersionFacts[] };
 

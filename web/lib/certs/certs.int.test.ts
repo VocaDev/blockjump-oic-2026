@@ -237,6 +237,13 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     expect(bad.ok && bad.result.reasons[0]).toMatch(/signature does not match the school's key/);
   }, 90_000);
 
+  it("an Albanian programme issues, revokes and verifies as signed (non-ASCII is escaped, not refused)", async () => {
+    const c = await issueCert(d, adminA, { ...body, programme: "Ndihmës Infermier (Niveli 4)" });
+    await updateCert(d, adminA, c.code, { action: "revoke", reason: "lëshuar gabimisht" });
+    const r = await verifyCertificate(c.code, { fetchRecord: async () => publicRecord(d, c.code, { audit: false }), chainFor: async () => rpcReader(RPC_URL) });
+    expect(r.ok && r.result).toMatchObject({ verdict: "revoked", programme: "Ndihmës Infermier (Niveli 4)", signature: { state: "valid" } });
+  }, 90_000);
+
   it("the private keys appear in no TAR version and no public record", async () => {
     const { rows } = await pool.query("SELECT org_id, private_enc FROM issuer_keys");
     expect(rows.length).toBeGreaterThan(0);

@@ -1,8 +1,8 @@
 // School signatures on CERT TARs: ECDSA P-256 + SHA-256 (ES256) with Web Crypto, so the same code
 // signs on the server (Node >= 20) and verifies in the browser. No Node imports here.
-// Signed text = canonical JSON of the CERT payload WITHOUT `issuerSig` (it includes `keyVersion`).
+// Signed text = the Registry's canonical JSON (non-ASCII as \uXXXX) of the CERT payload WITHOUT `issuerSig` (it includes `keyVersion`).
 // The public key is published in the ISSUER TAR's `organization_key`; a new key = a new ISSUER version.
-import { canonical } from "./canonical";
+import { canonicalJson } from "./canonical";
 
 export const SIG_ALG = "ES256" as const;
 
@@ -34,11 +34,11 @@ export function fromB64(b64: string): Uint8Array {
   return u;
 }
 
-/** The exact text a signature covers. Throws if the payload cannot be canonical (non-ASCII, floats). */
+/** The exact text a signature covers (the bytes the Registry stores, minus `issuerSig`). Throws on floats. */
 export function signedText(tar: Record<string, unknown>): string {
   const { issuerSig: _drop, ...rest } = tar;
   void _drop;
-  return canonical(rest);
+  return canonicalJson(rest);
 }
 
 /** Returns the payload with `keyVersion` and `issuerSig` set (any old `issuerSig` is replaced). */

@@ -22,3 +22,32 @@ export function canonical(value: unknown, path = "$"): string {
   }
   throw new Error(`${path}: cannot put a ${typeof value} in a TAR`);
 }
+
+/**
+ * The Registry's canonical JSON: same ordering, but non-ASCII is escaped as \uXXXX instead of throwing.
+ * These are the exact bytes we POST/PUT, so signatures are made and checked over this text too
+ * (programmes and reasons may be Albanian or German: "Ndihmës Infermier", "Straße").
+ */
+export function canonicalJson(value: unknown): string {
+  if (value === null || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value)) throw new Error("TARs hold integers only, no floats");
+    return String(value);
+  }
+  if (typeof value === "string")
+    return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    return (
+      "{" +
+      Object.keys(o)
+        .filter((k) => o[k] !== undefined)
+        .sort()
+        .map((k) => canonicalJson(k) + ":" + canonicalJson(o[k]))
+        .join(",") +
+      "}"
+    );
+  }
+  throw new Error(`Cannot serialise ${typeof value} into a TAR`);
+}

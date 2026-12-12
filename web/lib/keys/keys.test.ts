@@ -47,8 +47,11 @@ describe("private key never leaves lib/keys", () => {
     expect(users).toEqual(["lib/keys/index.ts", "lib/tar/sig.ts"]);
   });
 
-  it("no log line in the key or signing code", () => {
-    for (const f of ["lib/keys/index.ts", "lib/tar/sig.ts"]) expect(readFileSync(join(root, f), "utf8")).not.toMatch(/console\.|log\(/);
+  it("no log line in the key or signing code, except one fixed-text warning about the demo key", () => {
+    const keys = readFileSync(join(root, "lib/keys/index.ts"), "utf8");
+    expect(readFileSync(join(root, "lib/tar/sig.ts"), "utf8")).not.toMatch(/console\.|log\(/);
+    expect(keys.match(/console\.\w+\(/g)).toEqual(["console.warn("]);
+    expect(keys).toMatch(/console\.warn\("[^"$`]*"\)/); // a string literal only: no key material can reach it
   });
 
   it("the signing key is imported non-extractable", () => {

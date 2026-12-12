@@ -29,7 +29,7 @@ export function noteText(n: Note): string {
     case "checked_record": return "checked: the record (QR or code)";
     case "checked_pdf": return "checked: the record and the file";
     case "sig_invalid": return `signature does not match the school's key (version ${p.n ?? "?"})`;
-    case "sig_missing": return `not signed by the school although its key was published (version ${p.n ?? "?"})`;
+    case "sig_missing": return `not signed by the school, although it had published a key or signed an earlier version (version ${p.n ?? "?"})`;
   }
 }
 
@@ -100,6 +100,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     ...(sigOf?.keyVersion !== undefined ? { keyVersion: sigOf.keyVersion } : {}),
     ...(sigOf?.fingerprint ? { fingerprint: sigOf.fingerprint } : {}),
     ...(sigOf?.publishedIn !== undefined ? { issuerVersion: sigOf.publishedIn } : {}),
+    ...(new Set(cert.versions.map((v) => v.sig?.fingerprint).filter(Boolean)).size > 1 ? { keyChanged: true } : {}),
   } : undefined;
 
   let verdict: Verdict;
