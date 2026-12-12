@@ -99,6 +99,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
   const signature: SignatureFact | undefined = cert && latest ? {
     state: sigOf?.state === "valid" ? "valid" : sigOf && sigOf.state !== "unsigned" ? "invalid" : "unsigned",
     ...(sigOf?.keyVersion !== undefined ? { keyVersion: sigOf.keyVersion } : {}),
+    ...(sigOf?.custody ? { custody: sigOf.custody } : {}),
     ...(sigOf?.fingerprint ? { fingerprint: sigOf.fingerprint } : {}),
     ...(sigOf?.publishedIn !== undefined ? { issuerVersion: sigOf.publishedIn } : {}),
     ...(new Set(cert.versions.map((v) => v.sig?.fingerprint).filter(Boolean)).size > 1 ? { keyChanged: true } : {}),

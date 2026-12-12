@@ -255,7 +255,7 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
   }, 90_000);
 
   it("the private keys appear in no TAR version and no public record", async () => {
-    const { rows } = await pool.query("SELECT org_id, private_enc FROM issuer_keys");
+    const { rows } = await pool.query("SELECT org_id, private_enc FROM issuer_keys WHERE private_enc IS NOT NULL"); // school-held keys have none
     expect(rows.length).toBeGreaterThan(0);
     const rec = JSON.stringify(await publicRecord(d, code, { audit: false }));
     for (const r of rows) {

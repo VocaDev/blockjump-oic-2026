@@ -71,6 +71,7 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
         </div>
         {school.nui && <p className="sc-note">{t("school.registeredBusiness", { nui: school.nui })}</p>}
         {ok && school.nui && !school.accreditation && <p className="sc-note">{t("school.noAccreditation")}</p>}
+        {school.keyCustody && <p className="sc-note" data-testid="key-custody">{t(`custody.${school.keyCustody}`)}</p>}
         <p className="sc-note">{x.publicNote}</p>
       </section>
 

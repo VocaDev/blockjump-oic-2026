@@ -5,7 +5,7 @@ import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord, VersionBytes } from "@/lib/api/types";
 import { decideVerdict } from "./decide";
 import { sha256Hex } from "./hash";
-import { keyFingerprint, orgKeyOf, verifyTarSig } from "@/lib/tar/sig";
+import { custodyOf, keyFingerprint, orgKeyOf, verifyTarSig } from "@/lib/tar/sig";
 import type { ChainReader, Facts, RecordSource, TarFacts, VerifyResponse, VersionFacts } from "./types";
 
 export class ChainUnreachable extends Error {
@@ -73,6 +73,7 @@ export async function checkSignatures(cert: TarFacts, issuer: TarFacts): Promise
     }
     const base = {
       keyVersion: key.keyVersion,
+      custody: custodyOf(key),
       fingerprint: await keyFingerprint(key.public_key).catch(() => undefined),
       publishedIn: issuer.versions.find((x) => orgKeyOf(x.data)?.public_key === key.public_key)?.n,
     };

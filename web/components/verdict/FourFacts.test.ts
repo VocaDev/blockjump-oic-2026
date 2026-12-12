@@ -32,6 +32,14 @@ describe("FourFacts under a red verdict", () => {
     expect(tone(h, "file")).toBe("red");
   });
 
+  it("the key holder is shown as plain text, and a revoked record's valid signature is not green", () => {
+    const signature = { state: "valid" as const, keyVersion: 2, fingerprint: "ab12 cd34", custody: "school" as const };
+    expect(html({ signature })).toContain(sq["custody.school"]);
+    const revoked = html({ verdict: "revoked", signature, versions: [{ n: 1, status: "revoked", recordedAt: "2026-12-12T09:00:00.000Z", chainOk: true }] } as Partial<VerifyOutcome>);
+    expect(tone(revoked, "sig")).toBe("grey");
+    expect(revoked).toContain(sq["custody.school"]);
+  });
+
   it("a normal valid record is unchanged", () => {
     const h = html({ pdf: "match_latest" }, "match");
     expect([tone(h, "issuer"), tone(h, "award"), tone(h, "file"), tone(h, "name")]).toEqual(["green", "green", "green", "green"]);

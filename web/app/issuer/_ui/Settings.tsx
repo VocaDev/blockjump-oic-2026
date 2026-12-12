@@ -1,11 +1,13 @@
 "use client";
 // Profile and settings, shared by every role.
-import { Building2, Globe2, KeyRound, LogOut, Mail, ShieldCheck } from "lucide-react";
+import { Building2, Globe2, KeyRound, LogOut, Mail, PenLine, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api/client";
 import type { IssuerSummary, Me } from "@/lib/api/types";
 import { isNui, isVerified } from "@/lib/issuers/details";
+import { createDeviceKey, hasDeviceKey } from "@/lib/keys/device";
+import { keyFingerprint } from "@/lib/tar/sig";
 import { CopyButton, IssuerStatusBadge, Spinner, useTitle } from "./components";
 import { errorText } from "./hooks";
 import { PageHeader } from "./kit";
@@ -48,6 +50,7 @@ export function SettingsPage() {
         <div className="u-set-row"><div><b><KeyRound size={14} aria-hidden style={{ verticalAlign: -2, marginRight: 6 }} />{L("Fjalëkalimi", "Password")}</b><small>{L("Menaxhohet nga organizata juaj", "Managed by your organisation")}</small></div><div className="u-muted">{L("Për një fjalëkalim të ri, kontaktoni administratorin e organizatës suaj. Sesioni mbyllet vetë pas 12 orësh.", "For a new password, contact your organisation's administrator. The session ends by itself after 12 hours.")}</div></div>
       </section>
       {me.role === "issuer_admin" && <SchoolProfile />}
+      {(me.role === "issuer_admin" || me.role === "issuer_staff") && <SigningKey admin={me.role === "issuer_admin"} />}
       <section className="u-card u-enter-3" aria-labelledby="pref-h">
         <div className="u-section-title"><b id="pref-h">{L("Preferencat", "Preferences")}</b></div>
         <div className="u-set-row">
@@ -116,6 +119,66 @@ function SchoolProfile() {
           {saved && <span className="u-muted" role="status">{t("school.nuiSaved")}</span>}
         </div>
       </form>}
+    </section>
+  );
+}
+
+/** Who holds the school's signing key; an admin can move it to this browser (a new key version, non-extractable). */
+function SigningKey({ admin }: { admin: boolean }) {
+  const { L } = useLang();
+  const [school, setSchool] = useState<IssuerSummary | null>(null);
+  const [fp, setFp] = useState("");
+  const [here, setHere] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function show(s: IssuerSummary) {
+    setSchool(s);
+    const k = s.signingKey;
+    setFp(k ? await keyFingerprint(k.publicKey).catch(() => "") : "");
+    setHere(!!k && k.custody === "school" && await hasDeviceKey(s.issuerId, k.publicKey));
+  }
+  useEffect(() => { api.issuerProfile().then(show, (e) => setErr(errorText(e))); }, []);
+
+  async function hold() {
+    if (busy || !school) return;
+    if (!window.confirm(L(
+      "Krijohet një çelës i ri në këtë shfletues. Çelësi privat nuk mund të eksportohet dhe nuk shkon kurrë te serveri: certifikatat do të lëshohen dhe korrigjohen vetëm nga ky shfletues. Certifikatat e vjetra mbeten të vlefshme. Vazhdo?",
+      "A new key is made in this browser. The private key cannot be exported and never reaches the server: certificates can then be issued and corrected only from this browser. Older certificates stay valid. Continue?"))) return;
+    setBusy(true);
+    setErr("");
+    try {
+      await show(await api.publishSchoolKey(await createDeviceKey(school.issuerId)));
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const k = school?.signingKey;
+  return (
+    <section className="u-card u-enter-2" aria-labelledby="sig-key-h">
+      <div className="u-section-title"><b id="sig-key-h">{L("Çelësi i nënshkrimit", "Signing key")}</b></div>
+      {err && <div className="u-alert err" role="alert">{err}</div>}
+      {school && <>
+        <div className="u-set-row">
+          <div><b><PenLine size={14} aria-hidden style={{ verticalAlign: -2, marginRight: 6 }} />{L("Kush e mban çelësin", "Who holds the key")}</b><small>{L("Çdo certifikatë nënshkruhet me këtë çelës", "Every certificate is signed with this key")}</small></div>
+          <div data-testid="key-custody">
+            {!k ? <span className="u-muted">{L("Ende pa çelës: krijohet në lëshimin e parë", "No key yet: made at the first issue")}</span> : <>
+              <span className="u-badge grey">{k.custody === "school" ? L("I mbajtur nga shkolla", "Held by the school") : L("I mbajtur nga platforma (pilot)", "Held by the platform (pilot)")}</span>
+              <div className="u-muted u-mono" style={{ fontSize: 13, marginTop: 6 }}>v{k.keyVersion}{fp && ` · ${fp}`}</div>
+              {k.custody === "school" && <div className={here ? "u-muted" : "u-alert"} style={{ marginTop: 8 }}>{here
+                ? L("Çelësi privat është në këtë pajisje.", "The private key is on this device.")
+                : L("Çelësi i kësaj shkolle është në një pajisje tjetër.", "This school's key is on another device.")}</div>}
+            </>}
+          </div>
+        </div>
+        {admin && !here && <div className="u-set-row">
+          <div><b>{L("Mbaje çelësin në këtë pajisje", "Hold the key on this device")}</b><small>{L("Platforma nuk mund të nënshkruajë më në emër të shkollës", "The platform can no longer sign for the school")}</small></div>
+          <div><button className="u-btn" type="button" onClick={hold} disabled={busy}>{busy ? <Spinner /> : <KeyRound size={16} aria-hidden />}{L("Mbaje çelësin në këtë pajisje", "Hold the key on this device")}</button></div>
+        </div>}
+      </>}
     </section>
   );
 }
