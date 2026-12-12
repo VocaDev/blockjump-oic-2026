@@ -21,12 +21,12 @@ describe("no green under a red record", () => {
     expect(h).not.toContain("vr-badge green");
     expect(h).not.toContain("vr-ok");
     expect(h).toContain("vr-badge grey");
-    expect(render(VersionsCard, fileOnly)).toContain("vr-badge green"); // record intact: as today
+    expect(render(VersionsCard, fileOnly)).not.toContain("vr-badge green"); // red verdict: no green badge, even though the record is intact
   });
   it("ProofStrip: the record-found row is green only when the record passed", () => {
     expect(render(ProofStrip, base)).toContain('class="ok"');
     expect(render(ProofStrip, forged)).not.toContain('class="ok"');
-    expect(render(ProofStrip, fileOnly)).toContain('class="ok"');
+    expect(render(ProofStrip, fileOnly)).toContain('class="neutral"'); // true, but a red verdict has no green tick
   });
 });
 

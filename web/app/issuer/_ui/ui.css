@@ -547,3 +547,5 @@
 .u-field input[type="file"]:focus-visible { outline: 2px solid var(--blue-600); outline-offset: 2px; }
 .u-field input[type="file"]::file-selector-button { font: inherit; font-weight: 650; font-size: 13.5px; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 0 14px; min-height: 36px; margin-right: 12px; cursor: pointer; transition: border-color var(--t-fast); }
 .u-field input[type="file"]::file-selector-button:hover { border-color: var(--text-2); }
+.u-adv-fold { border-top: 1px solid var(--line); padding-top: 10px; }
+.u-adv-fold > summary { cursor: pointer; font-weight: 650; font-size: 14px; color: var(--text-2); padding: 6px 0 10px; }

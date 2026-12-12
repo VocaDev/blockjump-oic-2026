@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { TONE, isFileOnly, isTrusted, isUnknown, noteLine, statusText, verdictKey, type Tone } from "./labels";
+import { TONE, isFileOnly, isRed, isTrusted, isUnknown, noteLine, statusText, verdictKey, type Tone } from "./labels";
 import "./verdict.css";
 
 const VERDICT_ICON: Record<Tone, ReactNode> = {
@@ -57,18 +57,20 @@ export function ProofStrip({ r }: { r: VerifyOutcome }) {
   const failed = r.verdict === "forged" && !isFileOnly(r);
   // only the dropped file differs: the record is intact, but a red verdict gets no green tick, and the file step failed
   const fileOnly = isFileOnly(r);
-  const chainState = !found ? "na" : failed || !allOk ? "bad" : fileOnly ? "neutral" : "ok";
+  const red = isRed(r);
+  const chainState = !found ? "na" : failed || !allOk ? "bad" : red ? "neutral" : "ok";
+  const passed = red ? "neutral" : "ok"; // true steps stay visible under a red verdict, never as a green tick
   const icon = (s: string) => (s === "ok" ? <Check size={16} strokeWidth={3} /> : s === "bad" ? <X size={16} strokeWidth={3} /> : <Minus size={16} strokeWidth={3} />);
   return (
     <ul className="vr-proof" aria-label={t("adv.title")}>
-      <li className={found && !failed ? "ok" : "na"}>
+      <li className={found && !failed ? passed : "na"}>
         <span className="ic" aria-hidden>{found ? <Database size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
           <b>{found ? t("proof.record") : t("proof.record.none")}</b>
           {found && <small>{t("proof.record.d", { n: versions.length })}</small>}
         </span>
       </li>
-      <li className={fileOnly ? "bad" : found && !failed ? "ok" : "na"}>
+      <li className={fileOnly ? "bad" : found && !failed ? passed : "na"}>
         <span className="ic" aria-hidden>{fileOnly ? icon("bad") : found && !failed ? <Fingerprint size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
           <b>{fileOnly ? t("proof.hash.bad") : found ? t("proof.hash") : t("proof.hash.na")}</b>
@@ -147,22 +149,23 @@ export function FactsCard({ r, issuerId }: { r: VerifyOutcome; issuerId?: string
 }
 
 const STATUS_TONE: Record<string, string> = { active: "#079455", revoked: "#d92d20" };
+const NEUTRAL_DOT = "#8a93ad";
 
 export function VersionsCard({ r }: { r: VerifyOutcome }) {
   const { t, time } = useI18n();
   if (r.versions.length === 0) return null;
-  const neutral = !isTrusted(r); // a record that failed the check shows no green here
+  const neutral = !isTrusted(r) || isRed(r); // a red verdict (or a record that failed the check) shows no green here
 
   return (
     <section className="vr-card">
       <h2><Clock size={18} aria-hidden /> {t("history.title")}</h2>
       <ol className="vr-timeline">
         {[...r.versions].reverse().map((v) => (
-          <li key={v.n} style={{ ["--tone" as string]: STATUS_TONE[v.status] ?? "#dc6803" }}>
+          <li key={v.n} style={{ ["--tone" as string]: v.status === "revoked" ? STATUS_TONE.revoked : neutral ? NEUTRAL_DOT : (STATUS_TONE[v.status] ?? "#dc6803") }}>
             <span className="dot" aria-hidden />
             <div className="head">
               <strong>{t("history.v", { n: v.n })}</strong>
-              <span className={`vr-badge ${neutral ? "grey" : v.status === "revoked" ? "red" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
+              <span className={`vr-badge ${v.status === "revoked" ? "red" : neutral ? "grey" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
               {v.reason ? <span>{v.reason}</span> : null}
             </div>
             <div className="meta">

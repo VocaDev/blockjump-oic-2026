@@ -220,10 +220,10 @@ export default function IssuePage() {
           <div className="u-note">
             <h3><Lock size={15} aria-hidden /> {L("Çfarë del në regjistrimin publik", "What goes in the public record")}</h3>
             <ul>
-              <li><CircleCheck size={15} className="on" aria-hidden />{L("Gjurma (SHA-256) e PDF-së", "The PDF fingerprint (SHA-256)")}</li>
-              <li><CircleCheck size={15} className="on" aria-hidden />{L("Zinxhiri ruan checksum-in e çdo versioni", "The chain keeps each version's checksum")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Gjurma e PDF-së (një kod unik i skedarit)", "A fingerprint of the PDF (a unique code for the file)")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Regjistri ruan një gjurmë të çdo versioni", "The register keeps a fingerprint of every version")}</li>
               <li><CircleCheck size={15} className="on" aria-hidden />{L("Programi, data dhe institucioni", "Programme, date and institution")}</li>
-              <li><CircleCheck size={15} className="on" aria-hidden />{L("Një hash me kripë i mbajtësit", "A salted hash of the holder")}</li>
+              <li><CircleCheck size={15} className="on" aria-hidden />{L("Një kod i mbrojtur i mbajtësit, jo emri", "A protected code for the holder, not the name")}</li>
               <li><EyeOff size={15} className="off" aria-hidden />{L("Emri, data e lindjes dhe nota nuk dalin", "Name, date of birth and grade are not included")}</li>
             </ul>
           </div>
