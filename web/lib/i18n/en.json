@@ -249,7 +249,7 @@
   "name.button": "Check name",
   "name.checking": "Checking the name…",
   "name.match": "Name matches the registered holder",
-  "name.mismatch": "Name does NOT match the registered holder: this certificate belongs to someone else",
+  "name.mismatch": "The name does not match the registered holder. Check the spelling or ask for ID.",
   "name.limit": "Too many attempts for this certificate. Try again in a few minutes.",
   "name.error": "The name check did not work. Try again.",
   "f4.title": "What this check tells you",

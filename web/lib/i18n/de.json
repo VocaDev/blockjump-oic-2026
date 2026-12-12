@@ -249,7 +249,7 @@
   "name.button": "Namen prüfen",
   "name.checking": "Name wird geprüft…",
   "name.match": "Der Name stimmt mit dem registrierten Inhaber überein",
-  "name.mismatch": "Der Name stimmt NICHT mit dem registrierten Inhaber überein: Dieses Zertifikat gehört jemand anderem",
+  "name.mismatch": "Der Name stimmt nicht mit dem registrierten Inhaber überein. Prüfen Sie die Schreibweise oder lassen Sie sich einen Ausweis zeigen.",
   "name.limit": "Zu viele Versuche für dieses Zertifikat. Bitte in ein paar Minuten erneut versuchen.",
   "name.error": "Die Namensprüfung hat nicht funktioniert. Bitte erneut versuchen.",
   "f4.title": "Was diese Prüfung aussagt",

@@ -249,7 +249,7 @@
   "name.button": "Kontrollo emrin",
   "name.checking": "Duke kontrolluar emrin…",
   "name.match": "Emri përputhet me mbajtësin e regjistruar",
-  "name.mismatch": "Emri NUK përputhet me mbajtësin e regjistruar: kjo certifikatë i përket dikujt tjetër",
+  "name.mismatch": "Emri nuk përputhet me mbajtësin e regjistruar. Kontrolloni drejtshkrimin ose kërkoni një dokument identifikimi.",
   "name.limit": "Shumë përpjekje për këtë certifikatë. Provoni përsëri pas disa minutash.",
   "name.error": "Kontrolli i emrit nuk funksionoi. Provoni përsëri.",
   "f4.title": "Çfarë tregon ky kontroll",

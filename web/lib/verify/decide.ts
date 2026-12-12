@@ -176,7 +176,8 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     code: f.code,
     programme: str(latestData.programme) ?? str(firstData.programme),
     issuedOn: str(latestData.issuedOn) ?? str(firstData.issuedOn),
-    ...(expiresOn && !forged ? { expiresOn } : {}),
+    // shown for a file-only mismatch too (the record itself is intact); a record that failed the check shows none
+    ...(expiresOn && (!forged || forged.key === "pdf_no_match") ? { expiresOn } : {}),
     recordedAt: first?.blockTime != null ? iso(first.blockTime) : undefined,
     issuerName,
     issuerStatusOnDay: statusOnDay,
