@@ -385,7 +385,7 @@ describe("mock mode", () => {
   it("MOCK-* samples give all 5 verdicts", () => {
     expect(MOCK_CODES.map((c) => mockOutcome(c)!.verdict)).toEqual(["valid", "changed", "revoked", "forged", "not_accredited_on_day"]);
     expect(mockOutcome("URA-7K2M-9QXD")).toBeNull();
-    expect(mockOutcome("MOCK-VALID")!.reasons).toContain(`issuer today: suspended since 2026-12-13T09:10:00.000Z`);
+    expect(mockOutcome("MOCK-VALID")!.reasons).toContain(`issuer today: suspended since 2026-12-01T09:10:00.000Z`);
   });
 
   it("the demo chain agrees with the record, and is labelled as mock", async () => {

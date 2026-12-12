@@ -299,5 +299,9 @@
   "notice.school.other": "Status der Einrichtung heute: {status}. Dieses Zertifikat wurde erfasst, als sie akkreditiert war.",
   "unknown.again.title": "Code noch einmal prüfen",
   "unknown.again.body": "Stellen Sie sicher, dass jedes Zeichen mit dem gedruckten Code übereinstimmt, oder scannen Sie den QR-Code auf dem Zertifikat erneut.",
-  "unknown.again.btn": "Code erneut eingeben"
+  "unknown.again.btn": "Code erneut eingeben",
+  "landing.shot.laptop": "Echter Screenshot der App auf einem Laptop: Die Prüfseite zeigt ein gültiges Demo-Zertifikat des Demo College A.",
+  "landing.shot.phone": "Echter Screenshot der App auf einem Handy: dasselbe Demo-Zertifikat, gültig.",
+  "landing.shot.dashboard": "Echter Screenshot des Schul-Dashboards mit den ausgestellten Demo-Zertifikaten.",
+  "landing.shot.share": "Echter Screenshot auf einem Handy: das geprüfte Zertifikat mit dem Link, den Absolventen in ihren Lebenslauf setzen."
 }

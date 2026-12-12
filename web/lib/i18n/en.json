@@ -299,5 +299,9 @@
   "notice.school.other": "The school's status today: {status}. This certificate was recorded while it was accredited.",
   "unknown.again.title": "Check the code again",
   "unknown.again.body": "Make sure every character matches the printed code, or scan the QR code on the certificate again.",
-  "unknown.again.btn": "Enter the code again"
+  "unknown.again.btn": "Enter the code again",
+  "landing.shot.laptop": "Real screenshot of the app on a laptop: the verify page shows a valid demo certificate from Demo College A.",
+  "landing.shot.phone": "Real screenshot of the app on a phone: the same demo certificate, valid.",
+  "landing.shot.dashboard": "Real screenshot of the school dashboard with the issued demo certificates.",
+  "landing.shot.share": "Real screenshot on a phone: the verified certificate, with the link a graduate puts on their CV."
 }

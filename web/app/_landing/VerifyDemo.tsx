@@ -4,11 +4,11 @@
 // Clearly labelled as demo data; the full result opens on /v/MOCK-…
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Blocks, Check, Database, Fingerprint, Minus, ShieldAlert, ShieldCheck, ShieldX, X } from "lucide-react";
+import { ArrowRight, Blocks, Check, Database, Fingerprint, Minus, ShieldAlert, ShieldCheck, ShieldX, TriangleAlert, X } from "lucide-react";
 import { mockOutcome, SAMPLES_ENABLED } from "@/lib/verify/mock";
 import type { VerifyOutcome } from "@/lib/verify/types";
 import { useI18n } from "@/lib/i18n";
-import { noteLine, TONE } from "@/components/verdict/labels";
+import { noteLine, statusText, TONE } from "@/components/verdict/labels";
 
 const SAMPLES = ["MOCK-VALID", "MOCK-CHANGED", "MOCK-REVOKED", "MOCK-FORGED"] as const;
 
@@ -43,7 +43,13 @@ export function VerifyDemo() {
     { icon: Blocks, t: t("verify.step.chain") },
   ];
   const stateOf = (i: number) => (step <= i ? (step === i ? "run" : "wait") : i === 2 && res && (!found || !chainOk) ? "bad" : "ok");
-  const lines = res ? res.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf") : [];
+  // "School today" is not part of the verdict: like SchoolNotice on /v (#82), it goes in an amber notice above it,
+  // never as a plain line under a green result.
+  const lines = res ? res.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf" && n.key !== "issuer_today") : [];
+  const today = res?.issuerStatusToday;
+  const schoolNotice = res && res.verdict === "valid" && res.issuerStatusOnDay === "accredited" && today && today !== "accredited"
+    ? (today === "suspended" ? t("notice.school.suspended") : t("notice.school.other", { status: statusText(t, today) }))
+    : null;
   const Icon = tone === "green" ? ShieldCheck : tone === "amber" ? ShieldAlert : ShieldX;
 
   return (
@@ -74,6 +80,7 @@ export function VerifyDemo() {
         <div className={`d-result tone-${tone} ${res ? "show" : ""}`} aria-live="polite">
           {res ? (
             <>
+              {schoolNotice && <p className="d-notice" role="note"><TriangleAlert size={16} aria-hidden /><span>{schoolNotice}</span></p>}
               <span className="d-ico"><Icon size={30} /></span>
               <h3>{t(`verdict.${res.verdict}`)}</h3>
               <p>{t(`verdict.${res.verdict}.line`, { issuer: res.issuerName ?? "—" })}</p>

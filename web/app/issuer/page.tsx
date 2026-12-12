@@ -132,7 +132,7 @@ export default function IssuerDashboard() {
               centerLabel={L("gjithsej", "total")}
               label={L("Shpërndarja sipas gjendjes", "Distribution by status")}
               parts={[
-                { label: L("Aktive", "Active"), value: counts.active - counts.corrected, color: "#0a9b6c" },
+                { label: L("Aktive, pa korrigjime", "Active, never corrected"), value: counts.active - counts.corrected, color: "#0a9b6c" },
                 { label: L("Të korrigjuara", "Corrected"), value: counts.corrected, color: "#e6a23c" },
                 { label: L("Të revokuara", "Revoked"), value: counts.revoked, color: "#d92a4b" },
               ]}

@@ -1,24 +1,27 @@
 "use client";
-// Public landing page (v3 "Midnight Registry"). Every action on it is real: the code field opens /v/<code>,
-// the demo runs the real verdict engine on the bundled demo samples, sign-in goes to /login.
-// No invented statistics, partners or chain data: illustrations are labelled as such.
+// Public landing page. Every action on it is real: the code field opens /v/<code>, the demo runs the real verdict
+// engine on the bundled demo samples, sign-in goes to /login. The phone and laptop show real screenshots of the
+// running app with seed data (Devices.tsx). No invented statistics, partners or chain data; the one drawing left
+// (the version chain in the security section) is labelled as an illustration.
+// Motion (#87): a soft fade-in when a section appears and short hover changes only; no endless loops.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
-  ArrowRight, BadgeCheck, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
+  ArrowRight, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
   GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Sparkles, Users,
 } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
-import { HeroVisual } from "./HeroVisual";
+import { HeroDevices, Laptop, Phone } from "./Devices";
 import { VerifyDemo } from "./VerifyDemo";
 import { PublicFooter, PublicNav, useReveal } from "./PublicChrome";
 import "../issuer/_ui/ui.css";
 import "./landing.css";
-import { APP_NAME } from "@/lib/brand";
+import { useI18n } from "@/lib/i18n";
 
 export function Landing() {
   const { L } = useLang();
+  const { t } = useI18n();
   const router = useRouter();
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
@@ -34,18 +37,17 @@ export function Landing() {
   return (
     <div className="p-page">
       <a href="#main" className="u-skip">{L("Kalo te përmbajtja", "Skip to content")}</a>
-      <PublicNav />
+      <PublicNav tone="light" />
 
       <main id="main">
         {/* 1 · HERO */}
         <section className="h-hero" aria-labelledby="hero-title">
-          <div className="h-bg" aria-hidden><span className="g1" /><span className="g2" /><span className="grid" /></div>
           <div className="h-in">
             <div className="h-copy">
-              <span className="h-pill"><span className="dot" />{L("Ndërtuar mbi Compellio Registry", "Built on the Compellio Registry")}<ArrowRight size={13} aria-hidden /></span>
+              <span className="h-pill">{L("Ndërtuar mbi Compellio Registry", "Built on the Compellio Registry")}</span>
               <h1 id="hero-title">
                 {L("Çdo diplomë,", "Every diploma,")}<br />
-                <span className="h-grad">{L("e vërtetë në një skanim.", "proven in one scan.")}</span>
+                <span className="h-accent">{L("e vërtetë në një skanim.", "proven in one scan.")}</span>
               </h1>
               <p className="h-lead">{L(
                 "Institucionet lëshojnë diploma dixhitale me kod QR. Kushdo, kudo, e verifikon në pak sekonda: nëse është e vlefshme, kush e lëshoi dhe nëse ishte i akredituar atë ditë.",
@@ -57,7 +59,7 @@ export function Landing() {
                   <Search size={18} aria-hidden />
                   <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder={L("Shkruani kodin, p.sh. URA-7K2M-9QXD", "Enter the code, e.g. URA-7K2M-9QXD")} autoComplete="off" spellCheck={false} aria-invalid={err ? true : undefined} aria-describedby="code-hint" />
                 </div>
-                <button className="u-btn cyan lg" type="submit">{L("Verifiko", "Verify")}<ArrowRight size={17} className="arrow" aria-hidden /></button>
+                <button className="u-btn primary lg" type="submit">{L("Verifiko", "Verify")}<ArrowRight size={17} className="arrow" aria-hidden /></button>
               </form>
               <p className={`h-hint ${err ? "err" : ""}`} id="code-hint" role={err ? "alert" : undefined}>
                 {err || <>{L("Falas dhe pa llogari.", "Free, no account.")} <a href="/v"><ScanLine size={14} aria-hidden />{L("Ose skanoni kodin QR", "Or scan the QR code")}</a></>}
@@ -68,9 +70,8 @@ export function Landing() {
                 <li><EyeOff size={15} aria-hidden />{L("Emri i mbajtësit nuk publikohet", "The holder's name is never published")}</li>
               </ul>
             </div>
-            <HeroVisual />
+            <HeroDevices />
           </div>
-          <a className="h-scroll" href="#demo" aria-label={L("Shko te demonstrimi", "Go to the demo")}><span /></a>
         </section>
 
         {/* 2 · INTERACTIVE DEMO */}
@@ -94,19 +95,19 @@ export function Landing() {
             </div>
             <ol className="w-steps">
               <li data-reveal>
-                <span className="w-n">01</span>
+                <span className="w-n">{L("Hapi 1", "Step 1")}</span>
                 <span className="w-ic"><Building2 size={22} aria-hidden /></span>
                 <h3>{L("Institucioni lëshon", "The institution issues")}</h3>
                 <p>{L("Një nga një ose me CSV. Ura e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or by CSV. Ura registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
               </li>
               <li data-reveal>
-                <span className="w-n">02</span>
+                <span className="w-n">{L("Hapi 2", "Step 2")}</span>
                 <span className="w-ic"><FileText size={22} aria-hidden /></span>
                 <h3>{L("Studenti merr PDF-në", "The graduate gets the PDF")}</h3>
                 <p>{L("Një PDF gati për printim me kod QR unik. E njëjta diplomë punon në letër, në email ose në LinkedIn.", "A print-ready PDF with a unique QR code. The same diploma works on paper, by email or on LinkedIn.")}</p>
               </li>
               <li data-reveal>
-                <span className="w-n">03</span>
+                <span className="w-n">{L("Hapi 3", "Step 3")}</span>
                 <span className="w-ic"><ScanLine size={22} aria-hidden /></span>
                 <h3>{L("Kushdo e verifikon", "Anyone verifies it")}</h3>
                 <p>{L("Skanimi hap faqen publike. Shfletuesi rillogarit gjurmën e çdo versioni dhe e krahason me zinxhirin. Pa telefonata, pa pritje.", "The scan opens the public page. The browser recomputes each version's fingerprint and compares it with the chain. No calls, no waiting.")}</p>
@@ -116,22 +117,21 @@ export function Landing() {
         </section>
 
         {/* 4 · SECURITY */}
-        <section className="p-sec dark" id="siguria" aria-labelledby="sec-title">
-          <div className="p-glow" aria-hidden />
+        <section className="p-sec light" id="siguria" aria-labelledby="sec-title">
           <div className="p-in">
             <div className="p-head" data-reveal>
-              <span className="u-eyebrow cyan"><ShieldCheck size={13} aria-hidden />{L("Siguria dhe autenticiteti", "Security and authenticity")}</span>
+              <span className="u-eyebrow"><ShieldCheck size={13} aria-hidden />{L("Siguria dhe autenticiteti", "Security and authenticity")}</span>
               <h2 id="sec-title">{L("Besimi nuk vjen nga serveri ynë. Vjen nga matematika.", "Trust does not come from our server. It comes from mathematics.")}</h2>
               <p>{L("Çdo certifikatë ka një gjurmë kriptografike (SHA-256) të shkruar në zinxhir. Nëse ndryshon edhe një shkronjë, gjurma nuk përputhet më, dhe kushdo e sheh.", "Every certificate has a cryptographic fingerprint (SHA-256) written on the chain. Change a single letter and the fingerprint no longer matches, and anyone can see it.")}</p>
             </div>
             <div className="s-bento">
               <article className="s-card wide" data-reveal>
                 <div className="s-chain" aria-hidden>
-                  <div className="blk ok"><small>v1</small><b>{L("Lëshuar", "Issued")}</b><span><Check />SHA-256</span></div>
+                  <div className="blk ok"><small>v1</small><b>{L("Lëshuar", "Issued")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
                   <i />
-                  <div className="blk warn"><small>v2</small><b>{L("Korrigjuar", "Corrected")}</b><span><Check />SHA-256</span></div>
+                  <div className="blk warn"><small>v2</small><b>{L("Korrigjuar", "Corrected")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
                   <i />
-                  <div className="blk bad"><small>v3</small><b>{L("Revokuar", "Revoked")}</b><span><Check />SHA-256</span></div>
+                  <div className="blk bad"><small>v3</small><b>{L("Revokuar", "Revoked")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
                 </div>
                 <h3><History size={18} aria-hidden />{L("Historia nuk fshihet kurrë", "History is never erased")}</h3>
                 <p>{L("Korrigjimet dhe revokimet janë versione të reja me arsye publike, jo fshirje. Verifikuesi sheh çdo version dhe kur u regjistrua.", "Corrections and revocations are new versions with a public reason, not deletions. The verifier sees every version and when it was recorded.")}</p>
@@ -181,20 +181,8 @@ export function Landing() {
                 <Link className="u-btn primary lg" href="/login">{L("Hyni në panel", "Open the dashboard")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
               </div>
             </div>
-            <div className="i-mock" data-reveal aria-hidden>
-              <div className="i-win">
-                <div className="i-bar"><i /><i /><i /><span>ura / {L("lësho", "issue")}</span></div>
-                <div className="i-body">
-                  <div className="i-steps"><span className="done">1</span><em /><span className="done">2</span><em /><span className="now">3</span></div>
-                  <div className="i-ok"><BadgeCheck size={26} /><div><b>{L("Certifikata u lëshua", "Certificate issued")}</b><small>{L("E regjistruar dhe e konfirmuar nga zinxhiri", "Registered and confirmed by the chain")}</small></div></div>
-                  <div className="i-rows">
-                    {[["Arta K.", "Nursing Assistant", "ok"], ["Blend M.", "Web Development", "ok"], ["Drita H.", "Accounting", "warn"]].map(([n, p, s]) => (
-                      <div key={n} className="i-row"><span className="av">{n.slice(0, 1)}</span><div><b>{n}</b><small>{p}</small></div><em className={s}>{s === "ok" ? L("Aktive", "Active") : L("Korrigjuar", "Corrected")}</em></div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <span className="s-tag light">{L("Pamje ilustruese, të dhëna demo", "Illustrative view, demo data")}</span>
+            <div className="i-shot" data-reveal>
+              <Laptop name="laptop-dashboard" alt={t("landing.shot.dashboard")} />
             </div>
           </div>
         </section>
@@ -202,19 +190,8 @@ export function Landing() {
         {/* 6 · STUDENTS */}
         <section className="p-sec tint" id="studentet" aria-labelledby="stu-title">
           <div className="p-in st-grid">
-            <div className="st-phone" data-reveal aria-hidden>
-              <div className="st-screen">
-                <div className="st-notch" />
-                <div className="st-top"><span>{APP_NAME}</span><span className="u-lang"><button aria-pressed="true">SQ</button><button>EN</button></span></div>
-                <div className="st-verdict"><span><ShieldCheck size={26} /></span><b>{L("E vlefshme", "Valid")}</b><small>{L("Demo College A ishte i akredituar atë ditë.", "Demo College A was accredited that day.")}</small></div>
-                <div className="st-facts">
-                  <div><small>{L("Programi", "Programme")}</small><b>Nursing Assistant</b></div>
-                  <div><small>{L("Lëshuar", "Issued")}</small><b>12.12.2026</b></div>
-                  <div><small>{L("Kodi", "Code")}</small><b className="u-mono">URA-7K2M-9QXD</b></div>
-                </div>
-                <div className="st-steps"><span><Check />{L("Regjistri", "Record")}</span><span><Check />SHA-256</span><span><Check />{L("Zinxhiri", "Chain")}</span></div>
-              </div>
-              <span className="s-tag light">{L("Ilustrim", "Illustration")}</span>
+            <div className="st-shot" data-reveal>
+              <Phone name="phone-share" alt={t("landing.shot.share")} />
             </div>
             <div data-reveal>
               <span className="u-eyebrow"><Smartphone size={13} aria-hidden />{L("Për studentët dhe të diplomuarit", "For students and graduates")}</span>
@@ -232,12 +209,11 @@ export function Landing() {
         {/* 7 · CTA */}
         <section className="p-cta" aria-labelledby="cta-title">
           <div className="p-cta-in" data-reveal>
-            <div className="p-cta-orb" aria-hidden />
             <h2 id="cta-title">{L("Keni një certifikatë përpara jush?", "Have a certificate in front of you?")}</h2>
             <p>{L("Verifikojeni tani, falas. Ose hyni për të lëshuar diploma për institucionin tuaj.", "Verify it now, for free. Or sign in to issue diplomas for your institution.")}</p>
             <div className="u-row" style={{ justifyContent: "center" }}>
-              <Link className="u-btn cyan lg" href="/v"><ScanLine size={18} aria-hidden />{L("Verifiko një certifikatë", "Verify a certificate")}</Link>
-              <Link className="u-btn glass lg" href="/login">{L("Hyr në panel", "Sign in")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
+              <Link className="u-btn primary lg" href="/v"><ScanLine size={18} aria-hidden />{L("Verifiko një certifikatë", "Verify a certificate")}</Link>
+              <Link className="u-btn ghost lg" href="/login">{L("Hyr në panel", "Sign in")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
             </div>
           </div>
         </section>
@@ -248,6 +224,3 @@ export function Landing() {
   );
 }
 
-function Check() {
-  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>;
-}
