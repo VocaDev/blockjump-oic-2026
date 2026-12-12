@@ -329,7 +329,7 @@ async function writeIssuer(d: Deps, user: Me, issuerId: string, change: IssuerCh
       await d.pool.query("UPDATE orgs SET nui_needs_verification = false WHERE id = $1", [org.id]);
       current.needsVerification = false;
     }
-    await audit(d.pool, user.id, "status", issuerId);
+    await audit(d.pool, user.id, "status", "accreditation" in change ? `${issuerId}:accreditation` : issuerId);
     return issuerSummary({ ...current, tarId: w.tarId }, { status: next.status as IssuerStatus, data: next, version: w.version });
   });
 }

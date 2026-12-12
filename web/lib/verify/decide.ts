@@ -22,8 +22,8 @@ export function noteText(n: Note): string {
     case "pdf_no_match": return "file does not match the record";
     case "expired": return `Last valid day: ${p.date} (UTC)`;
     case "revoked": return `revoked on ${p.at}${p.reason ? `: ${p.reason}` : ""}`;
-    case "not_accredited_on_day":
-    case "no_issuer_on_day": return `School was suspended when this was recorded (${p.at})`;
+    case "not_accredited_on_day": return p.status === "suspended" ? `School was suspended when this was recorded (${p.at})` : `School was not verified when this was recorded (${p.at})`;
+    case "no_issuer_on_day": return `School was not verified when this was recorded (${p.at})`;
     case "changed": return `changed on ${p.at}${p.reason ? `: ${p.reason}` : ""}; earlier version readable`;
     case "pdf_older": return "the file matches an earlier version, not the latest";
     case "issuer_today": return `issuer today: ${p.status} since ${p.since}`;
