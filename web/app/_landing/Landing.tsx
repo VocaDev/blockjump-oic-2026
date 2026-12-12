@@ -15,6 +15,7 @@ import { VerifyDemo } from "./VerifyDemo";
 import { PublicFooter, PublicNav, useReveal } from "./PublicChrome";
 import "../issuer/_ui/ui.css";
 import "./landing.css";
+import { APP_NAME } from "@/lib/brand";
 
 export function Landing() {
   const { L } = useLang();
@@ -199,7 +200,7 @@ export function Landing() {
             <div className="st-phone" data-reveal aria-hidden>
               <div className="st-screen">
                 <div className="st-notch" />
-                <div className="st-top"><span>Ura</span><span className="u-lang"><button aria-pressed="true">SQ</button><button>EN</button></span></div>
+                <div className="st-top"><span>{APP_NAME}</span><span className="u-lang"><button aria-pressed="true">SQ</button><button>EN</button></span></div>
                 <div className="st-verdict"><span><ShieldCheck size={26} /></span><b>{L("E vlefshme", "Valid")}</b><small>{L("Demo College A ishte i akredituar atë ditë.", "Demo College A was accredited that day.")}</small></div>
                 <div className="st-facts">
                   <div><small>{L("Programi", "Programme")}</small><b>Nursing Assistant</b></div>

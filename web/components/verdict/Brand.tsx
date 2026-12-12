@@ -1,14 +1,15 @@
 // Logo + footer shared by the verify pages and the employer area.
 import Link from "next/link";
 import { Lock, ShieldCheck } from "lucide-react";
+import { APP_NAME } from "@/lib/brand";
 
 export function Logo({ href }: { href: string }) {
   return (
-    <Link href={href} className="vr-logo" aria-label="Ura">
+    <Link href={href} className="vr-logo" aria-label={APP_NAME}>
       <span className="vr-mark" aria-hidden>
         <ShieldCheck size={18} strokeWidth={2.4} />
       </span>
-      Ura
+      {APP_NAME}
     </Link>
   );
 }

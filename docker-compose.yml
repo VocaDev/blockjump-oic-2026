@@ -12,7 +12,7 @@ services:
     stop_grace_period: 30s
     user: root
     ports:
-      - "127.0.0.1:8545:8545"
+      - "127.0.0.1:${URA_CHAIN_PORT:-8545}:8545"
     volumes:
       - anvil-state:/state
 
@@ -21,7 +21,7 @@ services:
     image: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
     depends_on: [chain]
     ports:
-      - "127.0.0.1:6060:8080"
+      - "127.0.0.1:${URA_REGISTRY_PORT:-6060}:8080"
     environment:
       # Anvil's account 0: a publicly known test key from DCAP.Web's own compose file.
       # Never send real funds to it. The Shadownet key lives only in .env (A9).
@@ -53,23 +53,24 @@ services:
       args:
         NEXT_PUBLIC_API_MOCK: "0"
         NEXT_PUBLIC_DEMO_MODE: "${DEMO_MODE:-1}"
-        NEXT_PUBLIC_VERIFY_BASE: "${NEXT_PUBLIC_VERIFY_BASE:-http://localhost:3000}"
-        NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:8545}"
+        NEXT_PUBLIC_VERIFY_BASE: "${NEXT_PUBLIC_VERIFY_BASE:-http://localhost:${URA_WEB_PORT:-3000}}"
+        NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:${URA_CHAIN_PORT:-8545}}"
         NEXT_PUBLIC_CHAIN_ID: "${NEXT_PUBLIC_CHAIN_ID:-31337}"
         NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
     depends_on:
       seed:
         condition: service_completed_successfully
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${URA_WEB_PORT:-3000}:3000"
     environment: &app-env
       DATABASE_URL: postgres://ura:ura@db:5432/ura
       REGISTRY_URL: http://registry:8080
       RPC_URL: http://chain:8545
       NEXT_PUBLIC_API_MOCK: "0"
       DEMO_MODE: "${DEMO_MODE:-1}"
-      NEXT_PUBLIC_VERIFY_BASE: "${NEXT_PUBLIC_VERIFY_BASE:-http://localhost:3000}"
-      NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:8545}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-}"
+      NEXT_PUBLIC_VERIFY_BASE: "${NEXT_PUBLIC_VERIFY_BASE:-http://localhost:${URA_WEB_PORT:-3000}}"
+      NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:${URA_CHAIN_PORT:-8545}}"
       NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
       # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"

@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { errorText } from "../../../issuer/_ui/hooks";
 import { download, toCsv } from "../../csv";
 import { RowsTable, summary } from "../../RowsTable";
+import { APP_NAME } from "@/lib/brand";
 
 export default function SavedCheckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -15,7 +16,7 @@ export default function SavedCheckPage({ params }: { params: Promise<{ id: strin
   const [c, setC] = useState<SavedCheck | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    document.title = `${id} · Ura`;
+    document.title = `${id} · ${APP_NAME}`;
     api.getCheck(id).then(setC, (e) => setErr(e instanceof ApiError && e.status === 404 ? t("emp.history.notFound") : errorText(e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);

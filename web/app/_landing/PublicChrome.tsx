@@ -6,6 +6,7 @@ import { ArrowRight, LogIn, Menu, ScanLine, X } from "lucide-react";
 import { UraMark } from "@/components/brand/Mark";
 import { LangToggle, useLang } from "../issuer/_ui/lang";
 import { InstallButton } from "../_pwa/InstallButton";
+import { APP_NAME } from "@/lib/brand";
 
 export function PublicNav({ tone = "dark", links = true }: { tone?: "dark" | "light"; links?: boolean }) {
   const { L } = useLang();
@@ -32,7 +33,7 @@ export function PublicNav({ tone = "dark", links = true }: { tone?: "dark" | "li
   return (
     <div className={`p-nav-wrap ${tone} ${scrolled ? "scrolled" : ""} ${open ? "open" : ""}`}>
       <header className="p-nav">
-        <Link href="/" className="u-logo" aria-label={L("Ura, faqja kryesore", "Ura, home page")}><UraMark size={34} />Ura</Link>
+        <Link href="/" className="u-logo" aria-label={L(`${APP_NAME}, faqja kryesore`, `${APP_NAME}, home page`)}><UraMark size={34} />{APP_NAME}</Link>
         {links && (
           <nav className="p-nav-links" aria-label={L("Seksionet", "Sections")}>
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
@@ -69,7 +70,7 @@ export function PublicFooter() {
     <footer className="p-foot">
       <div className="p-foot-in">
         <div className="p-foot-brand">
-          <Link href="/" className="u-logo dark" aria-label="Ura"><UraMark size={36} />Ura</Link>
+          <Link href="/" className="u-logo dark" aria-label={APP_NAME}><UraMark size={36} />{APP_NAME}</Link>
           <p>{L("Diploma dhe certifikata që kushdo i verifikon me një skanim. Çdo version regjistrohet në Compellio Registry dhe lexohet përsëri nga zinxhiri.", "Diplomas and certificates anyone can verify with one scan. Every version is registered on the Compellio Registry and read back from the chain.")}</p>
           <LangToggle dark />
         </div>
@@ -95,7 +96,7 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="p-foot-base">
-        <span>© 2026 Ura · BlockJump Open Innovation Challenges</span>
+        <span>© 2026 {APP_NAME} · BlockJump Open Innovation Challenges</span>
         <span>{L("Të dhënat në demo janë sintetike.", "Demo data is synthetic.")}</span>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { VerifyView } from "@/components/verdict/VerifyView";
 import { useI18n } from "@/lib/i18n";
 import { normCode } from "@/lib/verify/code";
+import { APP_NAME } from "@/lib/brand";
 
 export function CodePage({ raw }: { raw: string }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function CodePage({ raw }: { raw: string }) {
     if (code !== raw) router.replace(`/v/${encodeURIComponent(code)}${window.location.search}`);
   }, [code, raw, router]);
   useEffect(() => {
-    document.title = `${code} · ${t("verify.title")} · Ura`;
+    document.title = `${code} · ${t("verify.title")} · ${APP_NAME}`;
   }, [code, t]);
   return <VerifyView key={code} code={code} />;
 }

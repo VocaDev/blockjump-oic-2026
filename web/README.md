@@ -9,7 +9,7 @@ Plan, API contract and task owners: [`docs/PLAN-MVP.md`](../docs/PLAN-MVP.md). T
 Needs Node 20+.
 
 ```bash
-cp .env.example web/.env.local     # from the repo root: NEXT_PUBLIC_API_MOCK=1, DEMO_MODE=1
+cp .env.example web/.env.local     # from the repo root: NEXT_PUBLIC_API_MOCK=0 (real stack: run `docker compose up -d` first), DEMO_MODE=1; for UI work without the stack set NEXT_PUBLIC_API_MOCK=1 in web/.env.local
 cd web
 npm ci
 npm run dev                        # http://localhost:3000

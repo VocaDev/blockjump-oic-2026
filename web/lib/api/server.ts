@@ -46,16 +46,33 @@ export function isHttpsRequest(req: NextRequest): boolean {
   return (fwd || req.nextUrl.protocol.replace(":", "")) === "https";
 }
 
+/** Host the browser used, without port, lower case. `x-forwarded-host` is ignored: a client could send it to switch Secure off. */
+function requestHost(req: NextRequest): string {
+  const raw = (req.headers.get("host") ?? req.nextUrl.host).split(",")[0].trim().toLowerCase();
+  return raw.startsWith("[") ? raw.slice(0, raw.indexOf("]") + 1) : raw.replace(/:\d+$/, "");
+}
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 /**
- * Sets the session cookie: `token` is the real session token (real mode); mock mode derives "mock:<id>".
- * `Secure` only on HTTPS: Safari drops a Secure cookie on plain http://localhost, and login would silently fail.
+ * `Secure` when the request is HTTPS, or in production on any host except localhost: a proxy that forgets
+ * `x-forwarded-proto` must not make the cookie travel over plain http. Not Secure on the local http demo
+ * (Safari drops a Secure cookie on http://localhost and login would silently fail).
+ * COOKIE_SECURE=0 / 1 forces it, e.g. for a demo served over plain http on a LAN address.
  */
+export function cookieSecure(req: NextRequest): boolean {
+  if (process.env.COOKIE_SECURE === "1") return true;
+  if (process.env.COOKIE_SECURE === "0") return false;
+  if (isHttpsRequest(req)) return true;
+  return process.env.NODE_ENV === "production" && !LOCAL_HOSTS.has(requestHost(req));
+}
+
+/** Sets the session cookie: `token` is the real session token (real mode); mock mode derives "mock:<id>". */
 export function withSession(req: NextRequest, res: NextResponse, user: Me, token?: string) {
   res.cookies.set(SESSION_COOKIE, token ?? "mock:" + user.id, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: isHttpsRequest(req),
+    secure: cookieSecure(req),
     maxAge: SESSION_TTL_SECONDS,
   });
   return res;

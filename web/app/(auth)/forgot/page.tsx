@@ -6,6 +6,7 @@ import { ArrowLeft, KeyRound, ScanLine } from "lucide-react";
 import { useTitle } from "../../issuer/_ui/components";
 import { useLang } from "../../issuer/_ui/lang";
 import { AuthLayout } from "../AuthLayout";
+import { APP_NAME } from "@/lib/brand";
 
 export default function ForgotPage() {
   const { L } = useLang();
@@ -15,7 +16,7 @@ export default function ForgotPage() {
       <div className="a-card">
         <span className="u-eyebrow"><KeyRound size={12} aria-hidden />{L("Rikuperimi i fjalëkalimit", "Password recovery")}</span>
         <h1>{L("Keni harruar fjalëkalimin?", "Forgot your password?")}</h1>
-        <p className="a-lead">{L("Llogaritë në Ura menaxhohen nga organizata juaj, prandaj fjalëkalimi rivendoset nga ata, jo me email automatik.", "Ura accounts are managed by your organisation, so a password is reset by them, not by an automatic email.")}</p>
+        <p className="a-lead">{L(`Llogaritë në ${APP_NAME} menaxhohen nga organizata juaj, prandaj fjalëkalimi rivendoset nga ata, jo me email automatik.`, `${APP_NAME} accounts are managed by your organisation, so a password is reset by them, not by an automatic email.`)}</p>
         <ol className="a-steps">
           <li><span><b>{L("Stafi i institucionit:", "Institution staff:")}</b> {L("kërkojini administratorit të institucionit tuaj një fjalëkalim të ri.", "ask your institution's administrator for a new password.")}</span></li>
           <li><span><b>{L("Administratori i institucionit:", "Institution administrator:")}</b> {L("kontaktoni operatorin e Ura për institucionin tuaj.", "contact the Ura operator for your institution.")}</span></li>
