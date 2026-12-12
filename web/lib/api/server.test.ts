@@ -37,9 +37,9 @@ describe("session cookie in production (fail closed)", () => {
     for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"])
       expect(cookie(req("http://web:3000/api/auth/login", { host }))).not.toMatch(/secure/i);
   });
-  it("follows the forwarded host behind a proxy, and COOKIE_SECURE overrides", () => {
+  it("ignores x-forwarded-host, and COOKIE_SECURE overrides", () => {
     vi.stubEnv("NODE_ENV", "production");
-    expect(cookie(req("http://web:3000/x", { host: "localhost:3000", "x-forwarded-host": "ura.example.com" }))).toMatch(/Secure/i);
+    expect(cookie(req("http://web:3000/x", { host: "ura.example.com", "x-forwarded-host": "localhost" }))).toMatch(/Secure/i);
     vi.stubEnv("COOKIE_SECURE", "0");
     expect(cookie(req("http://web:3000/x", { host: "ura.example.com" }))).not.toMatch(/secure/i);
   });

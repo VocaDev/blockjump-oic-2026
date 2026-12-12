@@ -46,9 +46,9 @@ export function isHttpsRequest(req: NextRequest): boolean {
   return (fwd || req.nextUrl.protocol.replace(":", "")) === "https";
 }
 
-/** Host the browser used (behind a proxy: the forwarded host), without port, lower case. */
+/** Host the browser used, without port, lower case. `x-forwarded-host` is ignored: a client could send it to switch Secure off. */
 function requestHost(req: NextRequest): string {
-  const raw = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host).split(",")[0].trim().toLowerCase();
+  const raw = (req.headers.get("host") ?? req.nextUrl.host).split(",")[0].trim().toLowerCase();
   return raw.startsWith("[") ? raw.slice(0, raw.indexOf("]") + 1) : raw.replace(/:\d+$/, "");
 }
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
