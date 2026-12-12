@@ -34,6 +34,9 @@ const certProfile = {
   organization_key: { public_key: "not-used-in-poc", issued: ISSUED_AT },
 };
 
+// Seed day (UTC): no demo certificate or status may be dated in the future.
+const TODAY = new Date().toISOString().slice(0, 10);
+
 // The six demo certificates. `expected` is what the verify page must show for each.
 const CERTS = [
   { key: "a-valid-1", user: "u-a-admin", holder: "Arbën Krasniqi", dob: "1999-04-17", programme: "Nursing Assistant (Level 4)", grade: "9.1", issuedOn: "2026-12-12", expected: "valid", note: "issued while accredited" },
@@ -41,7 +44,7 @@ const CERTS = [
   { key: "a-corrected", user: "u-a-staff", holder: "Dren Gashi", dob: "1998-01-25", programme: "IT Support Specialist (Level 4)", grade: "8.0", issuedOn: "2026-12-12", expected: "changed", note: "grade corrected (v2, new PDF)", after: { action: "correct", reason: "grade corrected", grade: "8.5" } },
   { key: "b-valid", user: "u-b-admin", holder: "Elira Shala", dob: "2000-06-11", programme: "Practical Electrician (Level 3)", grade: "9.0", issuedOn: "2026-12-12", expected: "valid", note: "issued while accredited; issuer suspended today" },
   // ---- ISS-B is suspended here ----
-  { key: "b-suspended", user: "u-b-staff", holder: "Fatmir Berisha", dob: "1997-12-02", programme: "Welding Technician (Level 3)", grade: "7.8", issuedOn: "2026-12-14", expected: "not_accredited_on_day", note: "issued while the issuer was suspended" },
+  { key: "b-suspended", user: "u-b-staff", holder: "Fatmir Berisha", dob: "1997-12-02", programme: "Welding Technician (Level 3)", grade: "7.8", issuedOn: TODAY, expected: "not_accredited_on_day", note: "issued while the issuer was suspended" },
   { key: "a-valid-2", user: "u-a-staff", holder: "Gentiana Rexhepi", dob: "2002-03-30", programme: "Pharmacy Assistant (Level 4)", grade: "9.5", issuedOn: "2026-12-12", expected: "valid", note: "issued while accredited" },
 ] as const;
 
@@ -89,7 +92,7 @@ export async function runSeed(cfg: SeedConfig): Promise<SeedResult> {
   for (const c of CERTS) {
     if (c.key === "b-suspended")
       await step("suspend-ISS-B", "ISS-B suspended (ISSUER TAR v2)", async () => {
-        const s = await setIssuerStatus(d, me("u-acc"), "ISS-B", { status: "suspended", effectiveFrom: "2026-12-13", accreditationRef: ACC_REF, reason: "accreditation lapsed" });
+        const s = await setIssuerStatus(d, me("u-acc"), "ISS-B", { status: "suspended", effectiveFrom: TODAY, accreditationRef: ACC_REF, reason: "accreditation lapsed" });
         return `v${s.version}`;
       });
     const code = await step(`cert-${c.key}`, `certificate ${c.key}`, async () => {

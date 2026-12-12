@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
+import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
 
 // Installable on phones (Android "Add to Home screen", iOS Share > Add to Home Screen).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ura: diploma të verifikueshme",
-    short_name: "Ura",
+    name: APP_FULL_NAME,
+    short_name: APP_NAME,
     description: "Lëshoni dhe verifikoni certifikata të regjistruara në Compellio Registry. Issue and verify certificates recorded on the Compellio Registry.",
     lang: "sq",
-    start_url: "/?source=pwa",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

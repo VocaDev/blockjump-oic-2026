@@ -1,3 +1,5 @@
+import { looksLikeCode } from "@/lib/verify/code";
+
 // CSV parsing shared by the employer page (T6) and the bulk-check API (A8). RFC 4180 quoting, `,` or `;`.
 /** Splits CSV text into rows of cells; handles quotes, "" escapes, CRLF and a UTF-8 BOM. */
 export function parseCsv(text: string): string[][] {
@@ -30,6 +32,29 @@ export function tableColumns(header: string[]) {
     code: keys.findIndex(k => ["code", "uracode", "certificatecode", "verificationcode", "verifyurl", "verificationlink"].includes(k)),
     name: keys.findIndex(k => ["holdername", "name", "fullname", "candidatename", "studentname"].includes(k)),
   };
+}
+
+/**
+ * A CSV with no `code` column in its header, whose first row is not itself a code, would otherwise be read with the
+ * header as a "code". Callers show one clear error instead.
+ */
+export function csvProblem(text: string): "no_code_column" | null {
+  const rows = parseCsv(text);
+  if (!rows.length) return null;
+  if (tableColumns(rows[0]).code >= 0) return null;
+  return looksLikeCode((rows[0][0] ?? "").trim()) ? null : "no_code_column";
+}
+
+/** Rows that repeat an earlier row's code (same code, ignoring case, spaces and dashes). */
+export function duplicateCodes(rows: { code: string }[]): string[] {
+  const seen = new Set<string>();
+  const dup = new Map<string, string>(); // one entry per code, however often it repeats
+  for (const r of rows) {
+    const k = r.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!k) continue;
+    if (seen.has(k)) { if (!dup.has(k)) dup.set(k, r.code.trim()); } else seen.add(k);
+  }
+  return [...dup.values()];
 }
 
 export function dataRows(text: string): { code: string; holderName: string }[] {

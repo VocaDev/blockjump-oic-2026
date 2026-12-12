@@ -6,8 +6,6 @@ and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
 ## Run it (judges)
 
-For the hosted demo on Tringa’s Render and Supabase accounts, follow [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render. Every QR points to the live verification page.
-
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash
@@ -15,6 +13,7 @@ git clone <this repo> ura && cd ura
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the six demo codes and the verdict each must show
 ```
+**Port already taken?** Postgres uses 5432 on the host: if you already run one, start with `URA_DB_PORT=5433 docker compose up -d --build` (PowerShell: `$env:URA_DB_PORT=5433` first) and, for the tests below, set `DATABASE_URL=postgres://ura:ura@localhost:5433/ura`. The web app (3000), Registry (6060) and chain (8545) ports must be free too. `vitest` prints a loud `INTEGRATION TESTS SKIPPED` warning when the stack is not reachable; `npm run test:int` fails instead.
 Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
 
 | Account | Role | Lands on |
@@ -40,6 +39,8 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 > **Production: set `URA_KEY_ENCRYPTION_KEY`** (a random value of at least 32 characters). It encrypts every school's signing key.
 > `docker compose` uses a public demo default; a production build without the variable refuses to sign.
 
+**Hosted demo** (Tringa’s Render and Supabase accounts): see [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render, and every QR points to the live verification page.
+
 **Shadownet** (Etherlink testnet, chain 127823) instead of the local chain: put a funded key in `.env` as `SHADOWNET_PRIVATE_KEY`, then
 `docker compose -f docker-compose.yml -f docker-compose.shadownet.yml up -d --build`. The demo video is filmed there.
 
@@ -58,8 +59,9 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | Evidence bundle download (`/api/bundle/:code`) and its check on `/v`; public index export for a hosted page (`scripts/export-public.mjs`) | **Works** (A11) |
 | Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Ura proxy") | **Works** |
 | `NEXT_PUBLIC_API_MOCK=1`: the UI runs on JSON mocks with a pretend chain (yellow banner says so) | **Mocked**: development only, never in the demo |
+| Accreditor identity: the demo regulator is us; one wallet signs all writes | **Mocked** (stated limit) |
 | School signatures: each school has its own ECDSA P-256 key; its public key is published (versioned) in the ISSUER TAR's `organization_key`, every certificate version carries `issuerSig`, and `/v` checks it in the browser against the key in force when it was recorded ("Signed by the school") | **Works** |
-| Key custody: the platform holds each school's private key, encrypted at rest; one Registry wallet writes all TARs | **Mocked** (stated limit: a production school holds its own key in the browser or an HSM) |
+| Key custody: the platform holds each school's private key, encrypted at rest; one Registry wallet writes all TARs | **Mocked** (stated limit: for the proof of concept, the platform holds school keys; a school-held key (browser/HSM) would stop a compromised platform from rotating it) |
 | Key rotation UI (the verify side already handles a new key = a new ISSUER version) | **Not built** |
 | Registry DELETE and `/sd` (broken in v0.0.9) | **Not built** |
 | Email delivery, SSO, API keys, webhooks, LMS connectors | **Not built** |
