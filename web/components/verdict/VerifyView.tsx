@@ -5,19 +5,22 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link";
 import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { browserChain, mockChainFromRecord } from "@/lib/verify/chain";
 import { sha256Hex } from "@/lib/verify/hash";
-import { mockOutcome } from "@/lib/verify/mock";
-import { RECORD_SOURCE, recordFetcher } from "@/lib/verify/source";
+import { mockOutcome, SAMPLES_ENABLED } from "@/lib/verify/mock";
+import { pdfCandidates, RECORD_SOURCE, recordFetcher } from "@/lib/verify/source";
 import type { RecordSource, VerifyResponse } from "@/lib/verify/types";
 import { verifyCertificate } from "@/lib/verify/verify";
 import { AdvancedPanel } from "./Advanced";
+import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
-import { TONE, type Tone } from "./labels";
+import { TONE, verdictKey, type Tone } from "./labels";
+import { FourFacts } from "./FourFacts";
 import "./verdict.css";
 
 const DIP_TONE: Record<Tone, DiplomaTone> = { green: "ok", amber: "warn", red: "bad", grey: "pending" };
@@ -28,7 +31,8 @@ const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
 type CheckResult = VerifyResponse | { ok: false; error: "absent"; code: string };
 
 async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean): Promise<CheckResult> {
-  const sample = code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
+  const nameInput = RECORD_SOURCE === "api" && !bundle;
+  const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
   if (sample) return { ok: true, result: sample };
   const source: RecordSource = bundle ? "bundle" : RECORD_SOURCE;
   let fetchRecord = bundle ? async () => bundle : recordFetcher(source);
@@ -38,7 +42,7 @@ async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRe
       if (!record) return { ok: false, error: "absent", code };
       fetchRecord = async () => record;
     } catch (e) {
-      return { ok: false, error: "record_unavailable", code, message: e instanceof Error ? e.message : String(e) };
+      return { ok: false, error: "record_unavailable", code, message: safeMessage(e, "The record service did not answer") };
     }
   }
   return verifyCertificate(code, {
@@ -56,6 +60,9 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   const [res, setRes] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(true);
   const [file, setFile] = useState<DroppedFile | null>(initialFile ?? null);
+  const [nameState, setNameState] = useState<NameState>("unchecked");
+  const [nameText, setNameText] = useState("");
+  const [fileOther, setFileOther] = useState(false);
   const distinguishAbsent = !!initialFile;
   const run = useRef(0);
 
@@ -65,9 +72,15 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       setBusy(true);
       setRes(null);
       const r = await check(code, f?.bytes, bundle, distinguishAbsent).catch(
-        (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: String(e), code }),
+        (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: safeMessage(e), code }),
       );
+      // a file that differs: is it registered for ANOTHER certificate? (only a yes/no is shown, never whose)
+      let other = false;
+      if (r.ok && r.result.pdf === "no_match" && f) {
+        try { other = (await pdfCandidates(await sha256Hex(f.bytes))).some((c) => c !== code); } catch { /* no hint, the verdict stands */ }
+      }
       if (mine === run.current) {
+        setFileOther(other);
         setRes(r);
         setBusy(false);
       }
@@ -81,7 +94,8 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go, file]);
 
-  const sample = code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
+  const nameInput = RECORD_SOURCE === "api" && !bundle;
+  const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
   const bundleUrl =
     res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
 
@@ -122,7 +136,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
 
       {res?.ok && (
         <>
-          <VerdictCard r={res.result} />
+          <VerdictCard r={res.result} fileOther={fileOther} />
           <div className="vr-layout">
             <div className="vr-col">
               <Diploma
@@ -134,13 +148,15 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
                 verifyUrl={typeof window !== "undefined" ? `${window.location.origin}/v/${res.result.code}` : undefined}
                 version={res.result.versions.length || undefined}
                 tone={DIP_TONE[TONE[res.result.verdict]]}
-                statusLabel={t(`verdict.${res.result.verdict}`)}
-                stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${res.result.verdict}`) : undefined}
+                statusLabel={t(`verdict.${verdictKey(res.result, fileOther)}`)}
+                stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${verdictKey(res.result, fileOther)}`) : undefined}
               />
-              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
+              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} other={fileOther} />
+              {!sample && nameInput && res.result.versions.length > 0 && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />
+              {res.result.versions.length > 0 && <FourFacts r={res.result} name={nameState} nameInput={nameInput} fileOther={fileOther} />}
               <FactsCard r={res.result} />
               <VersionsCard r={res.result} />
             </div>

@@ -30,3 +30,16 @@ export function noteLine(n: Note, t: T, time: Time): string {
 }
 
 export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${s}`) : "—");
+
+/** The record is intact and only the dropped file differs: same red verdict, but the card says what happened. */
+export function isFileOnly(r: { verdict: Verdict; notes: Note[] }): boolean {
+  return r.verdict === "forged" && r.notes.some((n) => n.key === "pdf_no_match");
+}
+/** Unknown code: nothing was registered under it (forged only because there is no record). */
+export const isUnknown = (r: { verdict: Verdict; notes: Note[] }) => r.verdict === "forged" && r.notes.some((n) => n.key === "not_registered");
+/** i18n key suffix for the headline: its own text for "file differs", "file belongs to another certificate" and "no such code". */
+export function verdictKey(r: { verdict: Verdict; notes: Note[] }, fileOther = false): string {
+  if (isUnknown(r)) return "not_found";
+  if (isFileOnly(r)) return fileOther ? "forged_other" : "forged_file";
+  return r.verdict;
+}

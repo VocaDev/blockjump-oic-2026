@@ -37,8 +37,9 @@ function viemReader(client: PublicClient, label: string, viaProxy: boolean): Cha
   };
 }
 
-export function rpcReader(rpcUrl: string, viaProxy = false): ChainReader {
-  const client = createPublicClient({ transport: http(rpcUrl, { retryCount: 1, retryDelay: 250, timeout: 15_000 }) });
+/** ~4 s per call, at most one retry; probes (is the chain there at all?) use retryCount 0 so a dead chain answers in ~8 s at worst. */
+export function rpcReader(rpcUrl: string, viaProxy = false, retryCount = 1): ChainReader {
+  const client = createPublicClient({ transport: http(rpcUrl, { retryCount, retryDelay: 250, timeout: 4_000 }) });
   return viemReader(client, viaProxy ? `${rpcUrl} (Ura proxy)` : rpcUrl, viaProxy);
 }
 
@@ -48,17 +49,16 @@ export function rpcReader(rpcUrl: string, viaProxy = false): ChainReader {
  */
 export async function browserChain(_record: PublicRecord | null, opts: { rpcUrl?: string; proxyUrl?: string | null } = {}): Promise<ChainReader> {
   const url = opts.rpcUrl || process.env.NEXT_PUBLIC_RPC_URL || "http://localhost:8545";
-  const direct = rpcReader(url);
   try {
-    await direct.chainId();
-    return direct;
+    await rpcReader(url, false, 0).chainId();
+    return rpcReader(url);
   } catch (first) {
     const proxy = opts.proxyUrl === undefined ? "/api/rpc" : opts.proxyUrl;
     if (!proxy) throw first;
-    const viaProxy = rpcReader(typeof window === "undefined" ? proxy : new URL(proxy, window.location.origin).toString(), true);
+    const proxyUrl = typeof window === "undefined" ? proxy : new URL(proxy, window.location.origin).toString();
     try {
-      await viaProxy.chainId();
-      return viaProxy;
+      await rpcReader(proxyUrl, true, 0).chainId();
+      return rpcReader(proxyUrl, true);
     } catch {
       throw first;
     }

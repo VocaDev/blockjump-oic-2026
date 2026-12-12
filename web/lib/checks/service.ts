@@ -9,7 +9,7 @@ import { normCode } from "@/lib/verify/code";
 import { rpcReader } from "@/lib/verify/chain";
 import { verifyCertificate } from "@/lib/verify/verify";
 import type { ChainReader } from "@/lib/verify/types";
-import { norm } from "@/lib/tar";
+import { sameName } from "@/lib/tar";
 import { dataRows } from "./csv";
 import { inputCsv, inputProblem, MAX_ROWS, savedRow } from "./input";
 
@@ -62,7 +62,7 @@ export async function checkRow(
   let nameMatch: boolean | null = null;
   if (holderName.trim()) {
     const found = await d.pool.query("SELECT holder_name FROM certificates WHERE code = $1", [code]);
-    if (found.rows[0]?.holder_name) nameMatch = norm(found.rows[0].holder_name) === norm(holderName);
+    if (found.rows[0]?.holder_name) nameMatch = sameName(found.rows[0].holder_name, holderName);
   }
   // the "checked: ..." line says nothing per row
   const reasons = r.result.reasons.filter((x) => !x.startsWith("checked:"));
@@ -118,7 +118,7 @@ export async function listAudit(pool: Pool, user: Me): Promise<AuditEntry[]> {
     `SELECT a.at, COALESCE(u.email, '') AS actor, a.action, a.target
        FROM audit_log a
        LEFT JOIN users u ON u.id = a.user_id
-       LEFT JOIN certificates c ON a.user_id IS NULL AND a.action = 'public_verify' AND c.code = a.target
+       LEFT JOIN certificates c ON a.user_id IS NULL AND a.action = 'public_verify' AND c.code = split_part(a.target, '#', 1)
       WHERE u.org_id = $1 OR c.org_id = $1
       ORDER BY a.at DESC, a.id DESC
       LIMIT 500`,
