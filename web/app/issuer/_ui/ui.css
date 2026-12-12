@@ -156,7 +156,7 @@
 .u-menu-pop button.item.danger { color: var(--err); }
 
 /* ---------- typography in pages ---------- */
-.u-h1 { font-size: var(--fs-2xl); line-height: 1.12; font-weight: 750; letter-spacing: -.02em; margin: 0 0 6px; color: var(--text); }
+.u-h1 { font-size: var(--fs-2xl); line-height: 1.12; font-weight: 750; letter-spacing: -.035em; margin: 0 0 6px; color: var(--text); }
 .u-h2 { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.02em; margin: 0; }
 .u-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-600); margin: 0 0 8px; }
 .u-sub { color: var(--muted); margin: 0 0 20px; font-size: var(--fs-sm); max-width: 70ch; line-height: 1.6; }
@@ -224,7 +224,7 @@
 @media (min-width: 768px) { .u-welcome { padding: 34px 36px; } }
 .u-welcome::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(70% 90% at 80% 20%, #000, transparent); }
 .u-welcome .u-eyebrow { color: var(--cyan-300); }
-.u-welcome h1 { font-size: var(--fs-2xl); font-weight: 750; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 8px; }
+.u-welcome h1 { font-size: var(--fs-2xl); font-weight: 750; letter-spacing: -.035em; line-height: 1.1; margin: 0 0 8px; }
 .u-welcome p { margin: 0; color: rgba(255, 255, 255, .7); font-size: 14.5px; max-width: 60ch; }
 .u-welcome .u-row { margin-top: 20px; }
 .u-welcome .u-btn.ghost { --bg: rgba(255, 255, 255, .08); --fg: #fff; --bd: rgba(255, 255, 255, .18); box-shadow: none; }
