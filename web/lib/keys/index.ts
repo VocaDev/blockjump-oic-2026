@@ -100,11 +100,6 @@ export async function addSchoolKey(pool: Pool, orgId: string, publicSpki: string
   return (await currentKey(pool, orgId))!;
 }
 
-/** Removes a key version that never got published (its ISSUER TAR write failed). */
-export async function dropUnpublishedKey(pool: Pool, orgId: string, keyVersion: number): Promise<void> {
-  await pool.query("DELETE FROM issuer_keys WHERE org_id = $1 AND key_version = $2 AND custody = 'school'", [orgId, keyVersion]);
-}
-
 /** Non-extractable signing key for one platform-held key version. A school-held key has no private part here. */
 export async function signingKey(pool: Pool, orgId: string, keyVersion: number): Promise<CryptoKey> {
   await ensureKeyTable(pool);

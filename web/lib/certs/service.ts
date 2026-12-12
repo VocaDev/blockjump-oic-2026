@@ -137,6 +137,8 @@ type Draft = {
 };
 const DRAFT_TTL_MS = 10 * 60_000;
 const MAX_DRAFTS = 5;
+/** across all users: the oldest open draft is dropped beyond this (memory bound: each may hold a 10 MB PDF) */
+const MAX_DRAFTS_TOTAL = 200;
 const drafts = ((globalThis as typeof globalThis & { uraSignDrafts?: Map<string, Draft> }).uraSignDrafts ??= new Map());
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -153,6 +155,8 @@ async function signOrAsk(user: Me, org: IssuerOrg, signer: Signer, payload: Reco
   const mine: string[] = [];
   for (const [id, x] of drafts) if (x.expires < now) drafts.delete(id); else if (x.userId === user.id) mine.push(id);
   for (const id of mine.slice(0, Math.max(0, mine.length - MAX_DRAFTS + 1))) drafts.delete(id);
+  // same TTL for all, so insertion order is expiry order: the first keys are the oldest
+  for (const id of drafts.keys()) { if (drafts.size < MAX_DRAFTS_TOTAL) break; drafts.delete(id); }
   const draftId = randomBytes(18).toString("base64url");
   drafts.set(draftId, { userId: user.id, orgId: org.id, payload: unsigned, expires: now + DRAFT_TTL_MS, finish });
   return {
