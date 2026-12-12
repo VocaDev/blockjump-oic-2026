@@ -289,3 +289,7 @@
 .p-foot-col a { color: rgba(255, 255, 255, .62); text-decoration: none; font-size: 14px; transition: color var(--t-fast); }
 .p-foot-col a:hover { color: var(--cyan-300); }
 .p-foot-base { max-width: 1240px; margin: 56px auto 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .08); display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 12.5px; color: rgba(255, 255, 255, .4); }
+
+/* institutions: price line and the two objection answers */
+.i-free { margin: 22px 0 0; font-size: 15px; color: var(--text); }
+.i-answers { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: 14.5px; line-height: 1.5; }

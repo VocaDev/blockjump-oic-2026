@@ -171,6 +171,11 @@ export function Landing() {
                 <li><span><GitBranch size={18} aria-hidden /></span><div><b>{L("Korrigjim dhe revokim transparent", "Transparent correction and revocation")}</b><p>{L("Një gabim në notë? Version i ri me arsye publike. Versioni i vjetër mbetet i lexueshëm.", "A wrong grade? A new version with a public reason. The old one stays readable.")}</p></div></li>
                 <li><span><Users size={18} aria-hidden /></span><div><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh akreditimin dhe stafin; stafi lëshon dhe revokon. Akreditori mbikëqyr institucionet.", "Admins see accreditation and staff; staff issue and revoke. The accreditor oversees institutions.")}</p></div></li>
               </ul>
+              <p className="i-free"><b>{L("Falas për punëdhënësit dhe të diplomuarit · shkollat: 250 certifikatat e para në vit falas", "Free for employers and graduates · schools: first 250 certificates a year free")}</b></p>
+              <ul className="i-answers">
+                <li>{L("Mbani dizajnin dhe kërkimin tuaj: ngarkoni vetëm PDF-të që i dërgoni tashmë.", "Keep your design and your own lookup: just upload the PDFs you already send.")}</li>
+                <li>{L("Pa portofol, pa monedha, pa llogari për studentët apo punëdhënësit; zinxhiri është një noter publik që as ne nuk mund ta ndryshojmë.", "No wallet, no coins, no accounts for students or employers; the chain is a public notary even we cannot edit.")}</li>
+              </ul>
               <div className="u-row" style={{ marginTop: 28 }}>
                 <Link className="u-btn primary lg" href="/login">{L("Hyni në panel", "Open the dashboard")}<ArrowRight size={17} className="arrow" aria-hidden /></Link>
               </div>
