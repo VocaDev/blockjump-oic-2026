@@ -1,0 +1,118 @@
+// S1: an RPC blip after a successful Registry write must not leave our index behind the chain,
+// and a PUT must never be written blindly when the chain is ahead of the index.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sha256Hex } from "./canonical";
+import { MemoryTarIndex } from "./index-store";
+
+const TAR = "urn:tar:eip155.31337:5fbdb2315678afecb367f032d93f642f64180aa3";
+
+// Fake chain: the Registry "writes" by pushing onto this list. `rpcFailures` makes the next N reads throw.
+const chain = { versions: [] as string[], rpcFailures: 0, dieAfterWrite: false };
+function rpc() {
+  if (chain.rpcFailures > 0) {
+    chain.rpcFailures--;
+    throw new Error("RPC timeout");
+  }
+}
+vi.mock("@/lib/chain/client", async (orig) => {
+  const real = await orig<typeof import("@/lib/chain/client")>();
+  return {
+    ...real,
+    createChainClient: () => ({ getBlockNumber: async () => 100n }),
+    totalVersions: async () => (rpc(), chain.versions.length),
+    getChecksum: async (_c: unknown, _a: unknown, i: number) => (rpc(), `0x${sha256Hex(chain.versions[i])}`),
+    readVersion: async (_c: unknown, _a: unknown, i: number) => (rpc(), {
+      index: i, checksum: `0x${sha256Hex(chain.versions[i])}`, blockNumber: BigInt(200 + i), blockTime: 1_700_000_000 + i,
+    }),
+  };
+});
+
+import { createRegistry } from "./client";
+
+let puts = 0;
+beforeEach(() => {
+  chain.versions = [];
+  chain.rpcFailures = 0;
+  chain.dieAfterWrite = false;
+  puts = 0;
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    if (method === "POST" || method === "PUT") {
+      puts++;
+      chain.versions.push(String(init!.body)); // the Registry writes to the chain
+      if (chain.dieAfterWrite) chain.rpcFailures = 1000; // ...and then the RPC dies
+      return new Response(method === "POST" ? JSON.stringify({ id: TAR }) : "{}", { status: 201 });
+    }
+    const m = /version\/raw\/(.+):(\d+)$/.exec(decodeURIComponent(url));
+    return new Response(m ? chain.versions[Number(m[2]) - 1] : "", { status: m ? 200 : 404 });
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const make = () => {
+  const index = new MemoryTarIndex();
+  return { index, reg: createRegistry({ registryUrl: "http://reg", rpcUrl: "http://rpc", index, readBackDelayMs: 0 }) };
+};
+const confirmed = (index: MemoryTarIndex) => [...index.rows.values()].filter((r) => r.readBackOk).map((r) => r.n).sort();
+
+describe("registry read-back retries", () => {
+  it("(a) read-back fails twice, then succeeds: the write is a success and the index has it", async () => {
+    const { reg, index } = make();
+    chain.rpcFailures = 2;
+    const w = await reg.post({ a: 1 });
+    expect(w.version).toBe(1);
+    expect(w.readBack).toBe(true);
+    expect(confirmed(index)).toEqual([1]);
+    expect(puts).toBe(1);
+  });
+
+  it("(b) read-back never succeeds: an error, and nothing is marked confirmed", async () => {
+    const { reg, index } = make();
+    chain.rpcFailures = 1000;
+    await expect(reg.post({ a: 1 })).rejects.toMatchObject({ code: "chain_unreachable" });
+    expect(confirmed(index)).toEqual([]);
+  });
+});
+
+describe("registry PUT when the chain is ahead of our index", () => {
+  it("(c) reconciles the index from the Registry bytes, refuses the PUT, and the record has no gap", async () => {
+    const { reg, index } = make();
+    await reg.post({ s: "active" }); // v1 confirmed
+    // v2 is written, then the RPC dies for the whole read-back: the write happened, our index does not know
+    chain.dieAfterWrite = true;
+    await expect(reg.put(TAR, { s: "revoked" })).rejects.toMatchObject({ code: "chain_unreachable" });
+    chain.rpcFailures = 0;
+    chain.dieAfterWrite = false;
+    expect(chain.versions).toHaveLength(2);
+    expect(confirmed(index)).toEqual([1]);
+
+    // the retry: must not write a third version blindly
+    const before = puts;
+    await expect(reg.put(TAR, { s: "revoked", again: true })).rejects.toMatchObject({ code: "chain_ahead_of_index" });
+    expect(puts).toBe(before); // no second write
+    expect(chain.versions).toHaveLength(2);
+    // v2 is now in the index, with the chain's block number: nothing for the verifier to call "incomplete"
+    expect(confirmed(index)).toEqual([1, 2]);
+    const v2 = index.rows.get(`${TAR}#2`)!;
+    expect(v2.raw).toBe(chain.versions[1]);
+    expect(v2.blockNumber).toBe(201);
+    expect(v2.sha256).toBe(sha256Hex(chain.versions[1]));
+
+    // and the next PUT, from the now-consistent index, works as version 3
+    const w = await reg.put(TAR, { s: "active", fixed: true });
+    expect(w.version).toBe(3);
+    expect(confirmed(index)).toEqual([1, 2, 3]);
+  });
+
+  it("refuses without writing when the Registry bytes do not match the chain checksum", async () => {
+    const { reg, index } = make();
+    await reg.post({ s: "active" });
+    chain.versions.push("{\"tampered\":1}"); // chain has v2; the Registry serves other bytes for it
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+      /version\/raw\/.+:2$/.test(decodeURIComponent(String(url))) ? new Response("{\"other\":1}", { status: 200 }) : real(url, init));
+    await expect(reg.put(TAR, { s: "revoked" })).rejects.toMatchObject({ code: "chain_ahead_of_index" });
+    expect(confirmed(index)).toEqual([1]);
+    expect(puts).toBe(1);
+  });
+});

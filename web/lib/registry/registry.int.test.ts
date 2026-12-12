@@ -119,7 +119,7 @@ run("Registry client against the real stack", () => {
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     try {
-      const liar = createRegistry({ registryUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, rpcUrl: RPC_URL, index: new MemoryTarIndex() });
+      const liar = createRegistry({ registryUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, rpcUrl: RPC_URL, index: new MemoryTarIndex(), readBackDelayMs: 50 });
       const v1 = await liar.post(cert(1));
       expect(v1.readBack).toBe(true);
       await expect(liar.put(v1.tarId, cert(2))).rejects.toMatchObject({ status: 502, code: "read_back_failed" });

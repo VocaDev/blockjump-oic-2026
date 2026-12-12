@@ -2,7 +2,7 @@
 // and after EVERY write a read-back from the chain. A 201 alone is never success:
 // DCAP.Web v0.0.9 can answer 201 for a PUT whose chain write failed.
 import type { Hex, PublicClient } from "viem";
-import { createChainClient, parseTarId, readVersion, totalVersions } from "@/lib/chain/client";
+import { createChainClient, getChecksum, parseTarId, readVersion, totalVersions } from "@/lib/chain/client";
 import { canonicalJson, sha256Hex } from "./canonical";
 import { RegistryError } from "./errors";
 import { MemoryTarIndex, type TarIndex } from "./index-store";
@@ -14,6 +14,8 @@ export type RegistryConfig = {
   rpcUrl: string;
   index?: TarIndex;
   timeoutMs?: number;
+  /** first pause between read-back attempts (doubles each time); tests use 0 */
+  readBackDelayMs?: number;
 };
 
 export type WriteResult = {
@@ -31,10 +33,13 @@ export type WriteResult = {
 };
 
 const API = "/api/v1/TAR";
+const READ_BACK_ATTEMPTS = 5;
+const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 export function createRegistry(cfg: RegistryConfig) {
   const base = cfg.registryUrl.replace(/\/+$/, "");
   const timeout = cfg.timeoutMs ?? 30_000;
+  const backoff = cfg.readBackDelayMs ?? 250;
   const index = cfg.index ?? new MemoryTarIndex();
   const chain: PublicClient = createChainClient(cfg.rpcUrl);
 
@@ -69,29 +74,77 @@ export function createRegistry(cfg: RegistryConfig) {
     }
   }
 
-  async function readBack(tarId: string, expectedVersion: number, raw: string, fromBlock: bigint): Promise<WriteResult> {
+  /** One read-back attempt. `retry` marks a failure that may just be the chain not caught up yet. */
+  async function readBackOnce(tarId: string, expectedVersion: number, raw: string, fromBlock: bigint): Promise<WriteResult> {
     const sha = sha256Hex(raw);
     const { contract } = parseTarId(tarId);
-    try {
-      const total = await totalVersions(chain, contract);
-      if (total !== expectedVersion)
-        throw new RegistryError("read_back_failed", `Chain has ${total} version(s) of ${tarId}, expected ${expectedVersion}: the chain write did not happen`);
-      const v = await readVersion(chain, contract, expectedVersion - 1, fromBlock);
-      if (v.checksum.toLowerCase() !== (`0x${sha}` as Hex))
-        throw new RegistryError("read_back_failed", `Chain checksum of ${tarId} v${expectedVersion} does not match the bytes we sent`);
-      const served = await http("GET", `${API}/version/raw/${encodeURIComponent(`${tarId}:${expectedVersion}`)}`);
-      if (served.status !== 200 || served.text !== raw)
-        throw new RegistryError("read_back_failed", `Registry does not serve back the bytes we sent for ${tarId} v${expectedVersion}`);
-      const out: WriteResult = { tarId, version: expectedVersion, sha256: sha, raw, blockNumber: Number(v.blockNumber), blockTime: v.blockTime, readBack: true };
-      await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: out.blockNumber, readBackOk: true });
-      return out;
-    } catch (e) {
-      if (e instanceof RegistryError) {
-        if (e.code === "read_back_failed") await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: null, readBackOk: false }).catch(() => undefined);
-        throw e;
+    const total = await totalVersions(chain, contract);
+    if (total < expectedVersion) throw Object.assign(new Error(`Chain has ${total} version(s) of ${tarId}, expected ${expectedVersion}: the chain write did not happen`), { retry: true });
+    if (total !== expectedVersion)
+      throw new RegistryError("read_back_failed", `Chain has ${total} version(s) of ${tarId}, expected ${expectedVersion}`);
+    const v = await readVersion(chain, contract, expectedVersion - 1, fromBlock);
+    if (v.checksum.toLowerCase() !== (`0x${sha}` as Hex))
+      throw new RegistryError("read_back_failed", `Chain checksum of ${tarId} v${expectedVersion} does not match the bytes we sent`);
+    const served = await http("GET", `${API}/version/raw/${encodeURIComponent(`${tarId}:${expectedVersion}`)}`);
+    if (served.status !== 200 || served.text !== raw)
+      throw new RegistryError("read_back_failed", `Registry does not serve back the bytes we sent for ${tarId} v${expectedVersion}`);
+    return { tarId, version: expectedVersion, sha256: sha, raw, blockNumber: Number(v.blockNumber), blockTime: v.blockTime, readBack: true };
+  }
+
+  /**
+   * The read-back: chain version count and checksum must match what we sent. An RPC blip or a slow block
+   * is retried with a short backoff; a wrong checksum or wrong bytes fail at once. If it never succeeds
+   * nothing is recorded: the next PUT notices the chain is ahead of our index (reconcile) and refuses.
+   */
+  async function readBack(tarId: string, expectedVersion: number, raw: string, fromBlock: bigint): Promise<WriteResult> {
+    const sha = sha256Hex(raw);
+    let last: Error = new Error("no attempt");
+    for (let i = 0; i < READ_BACK_ATTEMPTS; i++) {
+      if (i > 0) await sleep(backoff * 2 ** (i - 1));
+      try {
+        const out = await readBackOnce(tarId, expectedVersion, raw, fromBlock);
+        await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: out.blockNumber, readBackOk: true });
+        return out;
+      } catch (e) {
+        if (e instanceof RegistryError) {
+          await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: null, readBackOk: false }).catch(() => undefined);
+          throw e;
+        }
+        last = e as Error;
       }
-      throw new RegistryError("chain_unreachable", `Could not read ${tarId} back from the chain: ${(e as Error).message}`);
     }
+    if ((last as { retry?: boolean }).retry) {
+      // the chain answered every time and never showed our version: the 201 was not a write (DCAP.Web v0.0.9)
+      await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: null, readBackOk: false }).catch(() => undefined);
+      throw new RegistryError("read_back_failed", last.message);
+    }
+    throw new RegistryError("chain_unreachable", `Could not read ${tarId} back from the chain after ${READ_BACK_ATTEMPTS} attempts: ${last.message}`);
+  }
+
+  /**
+   * Chain ahead of our index (an earlier write whose read-back never finished): copy the missing versions
+   * from the Registry, each one checked against the chain checksum, then refuse the write so the caller
+   * looks at the real state first. Never writes a second time blindly.
+   */
+  async function reconcile(tarId: string, contract: `0x${string}`, onChain: number): Promise<void> {
+    const have = new Set((await index.versions(tarId)).filter((r) => r.readBackOk && r.blockNumber !== null).map((r) => r.n));
+    const missing: number[] = [];
+    for (let n = 1; n <= onChain; n++) if (!have.has(n)) missing.push(n);
+    if (missing.length === 0 && have.size === onChain) return;
+    try {
+      for (const n of missing) {
+        const raw = await http("GET", `${API}/version/raw/${encodeURIComponent(`${tarId}:${n}`)}`);
+        if (raw.status !== 200) throw new Error(`Registry answered ${raw.status} for v${n}`);
+        const sha = sha256Hex(raw.text);
+        const v = await readVersion(chain, contract, n - 1, 0n);
+        if (v.checksum.toLowerCase() !== (`0x${sha}` as Hex) || (await getChecksum(chain, contract, n - 1)).toLowerCase() !== v.checksum.toLowerCase())
+          throw new Error(`the Registry's bytes for v${n} do not match the chain checksum`);
+        await index.record({ tarId, n, raw: raw.text, sha256: sha, blockNumber: Number(v.blockNumber), readBackOk: true });
+      }
+    } catch (e) {
+      throw new RegistryError("chain_ahead_of_index", `The chain has ${onChain} version(s) of ${tarId} that our record does not: nothing was written. Could not sync: ${(e as Error).message}`);
+    }
+    throw new RegistryError("chain_ahead_of_index", `The chain already had ${onChain} version(s) of ${tarId} that our record was missing (an earlier write was not confirmed). Our record is now in sync; nothing was written. Check the current status, then try again.`);
   }
 
   return {
@@ -118,6 +171,7 @@ export function createRegistry(cfg: RegistryConfig) {
         } catch (e) {
           throw new RegistryError("chain_unreachable", `Chain not reachable before the write: ${(e as Error).message}`);
         }
+        await reconcile(tarId, contract, before);
         const fromBlock = await writeStartBlock();
         const res = await http("PUT", `${API}/${encodeURIComponent(tarId)}`, raw);
         if (res.status !== 201) throw new RegistryError("registry_error", `Registry PUT answered ${res.status}: ${res.text.slice(0, 200)}`);
