@@ -19,8 +19,8 @@ export function parseTarId(id: string): { chainId: number; contract: Address } {
 }
 
 export function createChainClient(rpcUrl: string): PublicClient {
-  // Fail fast: a down chain must become an error quickly (viem retries 3x by default).
-  return createPublicClient({ transport: http(rpcUrl, { retryCount: 1, retryDelay: 200, timeout: 15_000 }) });
+  // Fail fast: a down chain must become an error in ~4 s (viem retries 3x by default). The read-back retries itself.
+  return createPublicClient({ transport: http(rpcUrl, { retryCount: 0, timeout: 4_000 }) });
 }
 
 export async function totalVersions(c: PublicClient, contract: Address): Promise<number> {

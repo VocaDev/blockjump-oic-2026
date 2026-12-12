@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Briefcase, Building2, Eye, EyeOff, Lock, Mail, ScanLine, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Building2, Eye, EyeOff, Lock, Mail, ScanLine, ShieldCheck, type LucideIcon } from "lucide-react";
 import { api, MOCK } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { errorText, homeFor } from "../../issuer/_ui/hooks";
@@ -27,6 +27,7 @@ export default function LoginPage() {
   const DEMO: { role: Role; label: string; hint: string; icon: LucideIcon }[] = [
     { role: "issuer_admin", label: L("Shkolla ose kursi", "School or course"), hint: L("stafi lëshon dhe menaxhon certifikatat", "staff issue and manage certificates"), icon: Building2 },
     { role: "verifier", label: L("Punëdhënësi", "Employer"), hint: L("kontrollon lista certifikatash", "checks lists of certificates"), icon: Briefcase },
+    { role: "accreditor", label: L("Akreditori", "Accreditor"), hint: L("vendos statusin e akreditimit të institucioneve", "sets each institution's accreditation status"), icon: ShieldCheck },
   ];
 
   async function go(p: Promise<{ role: Role }>, which: string) {

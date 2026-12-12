@@ -1,6 +1,7 @@
 // T2 (Tringa): verifyCertificate = fetch the (untrusted) record, re-hash every version, compare with the chain, decide.
 // Nothing the server says is trusted: bytes are re-hashed here, checksums and block times come from the chain.
 import { parseTarId } from "@/lib/chain/client";
+import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord, VersionBytes } from "@/lib/api/types";
 import { decideVerdict } from "./decide";
 import { sha256Hex } from "./hash";
@@ -69,7 +70,7 @@ export async function gatherFacts(code: string, record: PublicRecord | null, cha
     };
   } catch (e) {
     if (e instanceof ChainUnreachable) throw e;
-    throw new ChainUnreachable(e instanceof Error ? e.message : String(e));
+    throw new ChainUnreachable(safeMessage(e));
   }
 }
 
@@ -100,7 +101,7 @@ export async function verifyCertificate(code: string, opts: VerifyOptions): Prom
   try {
     record = await opts.fetchRecord(code);
   } catch (e) {
-    return { ok: false, error: "record_unavailable", message: e instanceof Error ? e.message : String(e), code };
+    return { ok: false, error: "record_unavailable", message: safeMessage(e, "The record service did not answer"), code };
   }
   if (record && record.code !== code) record = null; // a record for another code is no record for this one
   if (record && !validIds(record)) record = null; // not even a TAR id: nothing on any chain to check against
@@ -122,6 +123,6 @@ export async function verifyCertificate(code: string, opts: VerifyOptions): Prom
     const facts = await gatherFacts(code, record, chain, opts.pdf, opts.pdfSha256);
     return { ok: true, result: decideVerdict(facts, { rpc: chain.label, mockChain: chain.mock, recordSource: opts.recordSource ?? "api" }) };
   } catch (e) {
-    return { ok: false, error: "chain_unreachable", message: e instanceof Error ? e.message : String(e), code };
+    return { ok: false, error: "chain_unreachable", message: safeMessage(e), code };
   }
 }

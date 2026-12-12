@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { TONE, noteLine, statusText, type Tone } from "./labels";
+import { TONE, isFileOnly, noteLine, statusText, verdictKey, type Tone } from "./labels";
 import "./verdict.css";
 
 const VERDICT_ICON: Record<Tone, ReactNode> = {
@@ -18,7 +18,7 @@ const VERDICT_ICON: Record<Tone, ReactNode> = {
   grey: <ShieldQuestion size={30} strokeWidth={2.2} />,
 };
 
-export function VerdictCard({ r }: { r: VerifyOutcome }) {
+export function VerdictCard({ r, fileOther = false }: { r: VerifyOutcome; fileOther?: boolean }) {
   const { t, time } = useI18n();
   const tone = TONE[r.verdict];
   const lines = r.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf");
@@ -28,12 +28,12 @@ export function VerdictCard({ r }: { r: VerifyOutcome }) {
       <span className="vr-icon" aria-hidden>{VERDICT_ICON[tone]}</span>
       <div style={{ minWidth: 0 }}>
         <span className="vr-chip">{r.code}</span>
-        <h1>{t(`verdict.${r.verdict}`)}</h1>
-        <p>{t(`verdict.${r.verdict}.line`, { issuer: r.issuerName ?? "—" })}</p>
+        <h1>{t(`verdict.${verdictKey(r, fileOther)}`)}</h1>
+        <p>{t(`verdict.${verdictKey(r, fileOther)}.line`, { issuer: r.issuerName ?? "—" })}</p>
         {lines.length > 0 && (
           <ul>
             {lines.map((n, i) => (
-              <li key={i}>{noteLine(n, t, time)}</li>
+              <li key={i}>{n.key === "pdf_no_match" && fileOther ? t("note.pdf_other") : noteLine(n, t, time)}</li>
             ))}
           </ul>
         )}
@@ -51,7 +51,9 @@ export function ProofStrip({ r }: { r: VerifyOutcome }) {
   const allOk = found && versions.every((v) => v.chainOk);
   const latest = versions[versions.length - 1];
   const mock = r.advanced.mockChain;
-  const chainState = !found ? "na" : allOk ? "ok" : "bad";
+  // a red record verdict: only what really ran, nothing green that contradicts the headline
+  const failed = r.verdict === "forged" && !isFileOnly(r);
+  const chainState = !found ? "na" : failed || !allOk ? "bad" : "ok";
   const icon = (s: string) => (s === "ok" ? <Check size={16} strokeWidth={3} /> : s === "bad" ? <X size={16} strokeWidth={3} /> : <Minus size={16} strokeWidth={3} />);
   return (
     <ul className="vr-proof" aria-label={t("adv.title")}>
@@ -62,11 +64,11 @@ export function ProofStrip({ r }: { r: VerifyOutcome }) {
           {found && <small>{t("proof.record.d", { n: versions.length })}</small>}
         </span>
       </li>
-      <li className={found ? "ok" : "na"}>
-        <span className="ic" aria-hidden>{found ? <Fingerprint size={16} /> : icon("na")}</span>
+      <li className={found && !failed ? "ok" : "na"}>
+        <span className="ic" aria-hidden>{found && !failed ? <Fingerprint size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
-          <b>{t("proof.hash")}</b>
-          <small>{t("proof.hash.d")}</small>
+          <b>{found ? t("proof.hash") : t("proof.hash.na")}</b>
+          {found && <small>{t("proof.hash.d")}</small>}
         </span>
       </li>
       <li className={chainState}>

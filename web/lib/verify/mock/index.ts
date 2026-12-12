@@ -111,3 +111,6 @@ export function mockOutcome(code: string, pdfSha256?: string): VerifyOutcome | n
   const withPdf = pdfSha256 !== undefined && code !== "MOCK-FORGED" ? { ...f, pdfSha256 } : f;
   return decideVerdict(withPdf, { rpc: "none (demo example)", mockChain: true, recordSource: "mock" });
 }
+
+/** MOCK-* sample pages exist in dev or when NEXT_PUBLIC_API_MOCK=1; a production build without the flag treats them as unknown codes. */
+export const SAMPLES_ENABLED = process.env.NEXT_PUBLIC_API_MOCK === "1" || process.env.NODE_ENV !== "production";

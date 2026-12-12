@@ -2,7 +2,7 @@
 export class RegistryError extends Error {
   readonly status = 502;
   constructor(
-    readonly code: "registry_unreachable" | "registry_error" | "chain_unreachable" | "read_back_failed",
+    readonly code: "registry_unreachable" | "registry_error" | "chain_unreachable" | "read_back_failed" | "chain_ahead_of_index",
     message: string,
   ) {
     super(message);

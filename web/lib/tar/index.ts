@@ -35,6 +35,9 @@ export function norm(name: string): string {
   return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+/** The one name comparison: bulk check and the single-page name check both use it. */
+export const sameName = (a: string, b: string): boolean => norm(a) === norm(b);
+
 /** holderHash = "sha256:" + SHA-256(salt + "|" + norm(name) + "|" + dob). The salt stays in our DB only. */
 export function holderHash(saltHex: string, name: string, dob: string): string {
   if (!/^[0-9a-f]{32}$/.test(saltHex)) throw new Error("salt must be 16 random bytes as 32 lowercase hex characters");

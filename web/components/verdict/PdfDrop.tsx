@@ -16,12 +16,15 @@ export function PdfDrop({
   pdfResult,
   busy,
   lookup = false,
+  other = false,
 }: {
   file: DroppedFile | null;
   onFile: (f: DroppedFile | null) => void;
   pdfResult?: VerifyOutcome["pdf"];
   busy?: boolean;
   lookup?: boolean;
+  /** the dropped file is registered for a different certificate */
+  other?: boolean;
 }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
@@ -96,7 +99,7 @@ export function PdfDrop({
               pdfResult &&
               pdfResult !== "not_given" && (
                 <strong className={pdfResult === "no_match" ? "vr-bad" : pdfResult === "match_older" ? "" : "vr-ok"}>
-                  {t(`pdf.result.${pdfResult}`)}
+                  {t(pdfResult === "no_match" && other ? "pdf.result.other" : `pdf.result.${pdfResult}`)}
                 </strong>
               )
             )}

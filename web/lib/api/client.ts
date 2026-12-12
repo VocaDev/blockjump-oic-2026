@@ -103,6 +103,8 @@ export function createApiClient(opts: ClientOptions = {}) {
 
     // public (no login)
     publicRecord: (code: string) => json<PublicRecord>("GET", `/api/public/records/${seg(code)}`),
+    /** Candidate-name check (no login): only {match}, never the stored name. */
+    checkName: (code: string, name: string) => json<{ match: boolean }>("POST", `/api/public/records/${seg(code)}/name`, { name }),
     publicPdfCodes: (hash: string) => json<{ codes: string[] }>("GET", `/api/public/pdf/${seg(hash)}`),
     bundle: (code: string) => json<PublicRecord>("GET", `/api/bundle/${seg(code)}`),
     bundleUrl: (code: string) => `${base}/api/bundle/${seg(code)}`,
