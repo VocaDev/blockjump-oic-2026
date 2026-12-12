@@ -51,8 +51,8 @@ export function DesignPicker({ selected, onSelect, onEditChange }: { selected: s
     let live = true;
     const timer = setTimeout(() => {
       renderCertificatePdf({
-        code: "URA-DEMO-DEMO", holderName: "Arta K.", programme: "Nursing Assistant (Level 4)",
-        grade: "9", issuedOn: "2026-12-12", expiresOn: "2028-12-12", issuerName: "Demo College",
+        code: "URA-DEMO-DEMO", holderName: "BlockChainers", programme: "Nursing Assistant (Level 4)",
+        grade: "9", issuedOn: "2026-12-12", expiresOn: "2028-12-12", issuerName: "Universiteti Isa Boletini",
         verifyUrl: window.location.origin + "/v/URA-DEMO-DEMO",
       }, { background, layout }).then(bytes => {
         if (live) setPreview({ bytes, version: ++version.current });
