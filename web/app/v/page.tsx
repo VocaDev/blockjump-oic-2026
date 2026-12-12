@@ -10,9 +10,10 @@ import { looksLikeCode, normCode } from "@/lib/verify/code";
 import { MOCK_CODES } from "@/lib/verify/mock";
 import { isRecord } from "@/lib/verify/source";
 import { VerifyView } from "@/components/verdict/VerifyView";
+import { SAMPLES_ENABLED } from "@/lib/verify/mock";
 import { PdfLookup, UnknownPdf, type SelectedPdf } from "@/components/verdict/PdfLookup";
 
-const SHOW_SAMPLES = process.env.NEXT_PUBLIC_VERIFY_SAMPLES !== "0";
+const SHOW_SAMPLES = process.env.NEXT_PUBLIC_VERIFY_SAMPLES !== "0" && SAMPLES_ENABLED;
 
 export default function CheckPage() {
   const { t } = useI18n();

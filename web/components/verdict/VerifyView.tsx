@@ -9,7 +9,7 @@ import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { browserChain, mockChainFromRecord } from "@/lib/verify/chain";
 import { sha256Hex } from "@/lib/verify/hash";
-import { mockOutcome } from "@/lib/verify/mock";
+import { mockOutcome, SAMPLES_ENABLED } from "@/lib/verify/mock";
 import { RECORD_SOURCE, recordFetcher } from "@/lib/verify/source";
 import type { RecordSource, VerifyResponse } from "@/lib/verify/types";
 import { verifyCertificate } from "@/lib/verify/verify";
@@ -31,7 +31,7 @@ type CheckResult = VerifyResponse | { ok: false; error: "absent"; code: string }
 
 async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean): Promise<CheckResult> {
   const nameInput = RECORD_SOURCE === "api" && !bundle;
-  const sample = code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
+  const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
   if (sample) return { ok: true, result: sample };
   const source: RecordSource = bundle ? "bundle" : RECORD_SOURCE;
   let fetchRecord = bundle ? async () => bundle : recordFetcher(source);
@@ -87,7 +87,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   }, [go, file]);
 
   const nameInput = RECORD_SOURCE === "api" && !bundle;
-  const sample = code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
+  const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
   const bundleUrl =
     res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
 

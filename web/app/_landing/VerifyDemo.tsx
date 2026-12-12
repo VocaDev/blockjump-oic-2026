@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Blocks, Check, Database, Fingerprint, Minus, ShieldAlert, ShieldCheck, ShieldX, X } from "lucide-react";
-import { mockOutcome } from "@/lib/verify/mock";
+import { mockOutcome, SAMPLES_ENABLED } from "@/lib/verify/mock";
 import type { VerifyOutcome } from "@/lib/verify/types";
 import { useI18n } from "@/lib/i18n";
 import { noteLine, TONE } from "@/components/verdict/labels";
@@ -83,7 +83,7 @@ export function VerifyDemo() {
                 <dt>{t("field.issuer")}</dt><dd>{res.issuerName ?? "—"}</dd>
                 <dt>{t("history.title")}</dt><dd>{res.versions.length}</dd>
               </dl>
-              <Link className="u-btn ghost small" href={`/v/${code}`}>{L("Hap rezultatin e plotë", "Open the full result")}<ArrowRight size={14} className="arrow" aria-hidden /></Link>
+              {SAMPLES_ENABLED && <Link className="u-btn ghost small" href={`/v/${code}`}>{L("Hap rezultatin e plotë", "Open the full result")}<ArrowRight size={14} className="arrow" aria-hidden /></Link>}
             </>
           ) : (
             <div className="d-wait"><Minus size={20} aria-hidden /><span>{t("verify.checking")}</span></div>
