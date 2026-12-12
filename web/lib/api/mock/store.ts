@@ -10,6 +10,7 @@ import type { IssueCertBody } from "../types";
 import { hasExpired } from "@/lib/certs/dates";
 import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
 import { isNui, isVerified, readAccreditation } from "@/lib/issuers/details";
+import { checkCode, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
 import { HttpError } from "../errors";
 import usersJson from "./users.json";
 import certsJson from "./certs.json";
@@ -47,6 +48,10 @@ type Store = {
   checks: MockCheck[];
   audit: MockAudit[];
   nextBlock: number;
+  /** open email codes by org id (hash only, as in the real service) */
+  emailCodes: Record<string, CodeState>;
+  /** "sent" mails, for tests only: the real service has no such thing */
+  outbox: { to: string; code: string }[];
 };
 
 const g = globalThis as unknown as { __uraMockStore?: Store };
@@ -69,6 +74,8 @@ export function store(): Store {
       checks: clone<MockCheck[]>(checksJson),
       audit: clone<MockAudit[]>(auditJson),
       nextBlock: 100,
+      emailCodes: {},
+      outbox: [],
     };
   }
   return g.__uraMockStore;
@@ -115,13 +122,17 @@ export function issuerOf(orgId: string): IssuerSummary | undefined {
   return store().issuers.find((i) => i.orgId === orgId);
 }
 
+/** The address itself is the school's own: everyone else gets the domain once it is verified. */
+const withoutAddress = ({ contactEmail: _address, ...rest }: IssuerSummary): IssuerSummary => rest;
+
 export function listIssuers(user: Me): IssuerSummary[] {
   const { issuers, issuerVersions } = store();
   return issuers.map((issuer) => {
-    if (user.role === "accreditor" || issuer.orgId === user.orgId) return issuer;
+    if (issuer.orgId === user.orgId) return issuer;
+    if (user.role === "accreditor") return withoutAddress(issuer);
     const latest = issuerVersions[issuer.tarId]?.at(-1);
     const nui: unknown = latest && JSON.parse(latest.raw).nui;
-    return { ...issuer, nui: isNui(nui) ? nui : null };
+    return { ...withoutAddress(issuer), nui: isNui(nui) ? nui : null };
   });
 }
 
@@ -130,6 +141,34 @@ export function updateIssuerNui(user: Me, nui: string): IssuerSummary {
   if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
   if (issuer.nui !== nui && isVerified(issuer.status)) issuer.status = "pending";
   issuer.nui = nui;
+  return issuer;
+}
+
+/** Mock of the real flow, same rules (lib/issuers/email.ts). The "mail" lands in store().outbox, nothing is sent. */
+export function sendSchoolEmailCode(user: Me, b: { website?: unknown; email?: unknown }): IssuerSummary {
+  const v = validateSchoolEmail(b.website, b.email);
+  const issuer = issuerOf(user.orgId);
+  if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
+  const s = store();
+  if (issuer.emailVerified && issuer.website === v.website && issuer.contactEmail === v.email) return issuer;
+  const { code, state } = issueCode(s.emailCodes[user.orgId] ?? null, v.email);
+  s.outbox.push({ to: v.email, code });
+  console.log(`[mock mail] code sent to ${v.email} (mock mode: code ${code})`);
+  s.emailCodes[user.orgId] = state;
+  Object.assign(issuer, { website: v.website, contactEmail: v.email, emailVerified: false, emailDomain: null });
+  return issuer;
+}
+
+export function confirmSchoolEmail(user: Me, code: unknown): IssuerSummary {
+  const issuer = issuerOf(user.orgId);
+  if (!issuer) throw new HttpError(403, "forbidden", "Your organisation is not an issuer.");
+  if (!issuer.contactEmail) throw new HttpError(400, "no_code", "Ask for a code first.");
+  if (issuer.emailVerified) return issuer;
+  const s = store();
+  const r = checkCode(s.emailCodes[user.orgId] ?? null, issuer.contactEmail, code);
+  if (r.state) s.emailCodes[user.orgId] = r.state;
+  if (!r.ok) throw r.error;
+  Object.assign(issuer, { emailVerified: true, emailDomain: emailDomainOf(issuer.contactEmail) });
   return issuer;
 }
 
@@ -215,13 +254,13 @@ export function changeIssuer(user: Me, issuerId: string, change: IssuerChange): 
   if (!issuer) throw new HttpError(404, "not_found", `No issuer ${issuerId}`);
   const versions = s.issuerVersions[issuer.tarId];
   const previous = JSON.parse(versions.at(-1)!.raw) as Record<string, unknown>;
-  const next = applyIssuerChange(previous, issuer.nui, change);
+  const next = applyIssuerChange(previous, issuer.nui, change, Boolean(issuer.emailVerified));
   versions.push({ n: versions.length + 1, raw: canonical(next), blockNumber: s.nextBlock++ });
   if ("status" in change) issuer.status = next.status as IssuerSummary["status"];
   issuer.accreditation = readAccreditation(next.accreditation);
   issuer.version = versions.length;
   addAudit(user, "status", issuer.issuerId);
-  return issuer;
+  return withoutAddress(issuer);
 }
 
 /** Rough mock of decideVerdict from the record alone (no chain, no PDF). The real one is T2's. */

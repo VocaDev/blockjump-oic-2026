@@ -11,7 +11,11 @@
       "body": "AKK",
       "reference": "DEMO-ACC-2024-17",
       "validUntil": "2029-12-31"
-    }
+    },
+    "website": "https://college-a.demo",
+    "contactEmail": "registrar@college-a.demo",
+    "emailVerified": true,
+    "emailDomain": "college-a.demo"
   },
   {
     "issuerId": "ISS-B",
@@ -20,7 +24,11 @@
     "orgId": "org-b",
     "nui": "810000002",
     "status": "suspended",
-    "version": 2
+    "version": 2,
+    "website": "https://college-b.demo",
+    "contactEmail": "registrar@college-b.demo",
+    "emailVerified": true,
+    "emailDomain": "college-b.demo"
   },
   {
     "issuerId": "ISS-C",
@@ -29,6 +37,10 @@
     "orgId": "org-c",
     "nui": "810000003",
     "status": "verified",
-    "version": 1
+    "version": 1,
+    "website": "https://college-c.demo",
+    "contactEmail": "registrar@college-c.demo",
+    "emailVerified": true,
+    "emailDomain": "college-c.demo"
   }
 ]

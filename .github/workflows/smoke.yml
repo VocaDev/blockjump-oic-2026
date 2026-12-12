@@ -47,6 +47,8 @@ jobs:
         run: node scripts/smoke.mjs
       - name: story (6 steps of PLAN-MVP §1)
         run: node scripts/story.test.mjs
+      - name: school email verification (code read from the Mailpit inbox)
+        run: node scripts/mail.test.mjs
       - name: export the demo and verify the evidence using only the chain
         run: |
           node scripts/export-public.mjs "/tmp/ura demo.json"

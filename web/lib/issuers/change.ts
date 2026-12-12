@@ -5,7 +5,7 @@ import { isAsciiText, isNui, isVerified, readAccreditation, type Accreditation }
 
 export type IssuerChange = { status: IssuerStatusBody } | { accreditation: Accreditation | null };
 
-export function applyIssuerChange(previous: Record<string, unknown>, nui: unknown, change: IssuerChange): Record<string, unknown> {
+export function applyIssuerChange(previous: Record<string, unknown>, nui: unknown, change: IssuerChange, emailVerified: boolean): Record<string, unknown> {
   const next = { ...previous };
   if ("status" in change) {
     const { status, effectiveFrom, reason } = change.status;
@@ -15,6 +15,7 @@ export function applyIssuerChange(previous: Record<string, unknown>, nui: unknow
       throw new HttpError(400, "invalid_reason", "Enter a suspension reason using ASCII characters (up to 200 characters).");
     if (isVerified(status)) {
       if (!isNui(nui)) throw new HttpError(400, "invalid_nui", "The school needs a 9-digit NUI before it can be verified.");
+      if (!emailVerified) throw new HttpError(409, "email_not_verified", "The school has not verified an email on its own website domain yet.");
       next.nui = nui;
     }
     next.status = isVerified(status) ? "verified" : status;

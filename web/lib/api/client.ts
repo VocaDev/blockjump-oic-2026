@@ -101,6 +101,8 @@ export function createApiClient(opts: ClientOptions = {}) {
     listIssuers: () => json<IssuerSummary[]>("GET", "/api/issuers"),
     issuerProfile: () => json<IssuerSummary>("GET", "/api/issuers/profile"),
     updateIssuerNui: (nui: string) => json<IssuerSummary>("PUT", "/api/issuers/profile", { nui }),
+    sendSchoolEmailCode: (website: string, email: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email", { website, email }),
+    confirmSchoolEmail: (code: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email/verify", { code }),
     setIssuerStatus: (issuerId: string, body: IssuerStatusBody) =>
       json<IssuerSummary>("PUT", `/api/issuers/${seg(issuerId)}/status`, body),
     setIssuerAccreditation: (issuerId: string, body: Accreditation) =>

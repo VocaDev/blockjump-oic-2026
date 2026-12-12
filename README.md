@@ -23,6 +23,8 @@ Open [local sign-in](http://localhost:3000/login) and choose **School or course*
 | `accreditor@demo.ura` | accreditor | `/accreditor`: suspend / re-accredit an issuer |
 | `hr@employer.demo` | employer (verifier) | `/employer`: bulk CSV check, saved checks, activity log |
 
+**School email verification.** A school proves it controls its website's domain with a code mailed to an address on that domain. The compose stack includes [Mailpit](https://mailpit.axllent.org), a local inbox: **open http://localhost:8025 to see the verification email** (nothing leaves your machine). Try it: sign in as `admin@college-b.demo` → Profile and settings → Website and email → enter `https://college-b.demo` and `office@college-b.demo` → *Send code* → read the code in Mailpit → type it in. The Verifier (`accreditor@demo.ura`) cannot verify or reinstate a school until its email is verified (the three demo colleges start verified). The domain rules are real: the email must be on the website's own domain or a subdomain, and Gmail, Outlook, Yahoo and other free mailboxes are refused. Elsewhere, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`; with no `SMTP_HOST` the app only logs that a code was sent. Move the inbox with `URA_MAIL_PORT`.
+
 The public check needs no login: **http://localhost:3000/v** (type a code; `ura 7k2m 9qxd` works) or scan a certificate's QR.
 Registry Swagger: http://localhost:6060/swagger.
 

@@ -16,7 +16,7 @@ function mockSchool(rawId: string): SchoolPublic | null {
   const times = new Map(versions.map((v) => [v.blockNumber, new Date((MOCK_T0 + v.blockNumber * 12) * 1000).toISOString()] as const));
   const certs = s.certs.filter((c) => c.orgId === issuer.orgId);
   return toSchoolPublic(
-    { name: issuer.name, issuerId: issuer.issuerId },
+    { name: issuer.name, issuerId: issuer.issuerId, emailDomain: issuer.emailVerified ? issuer.emailDomain : undefined },
     versions,
     times,
     { total: certs.length, active: certs.filter((c) => c.summary.status === "active").length },

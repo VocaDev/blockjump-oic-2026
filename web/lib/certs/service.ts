@@ -15,6 +15,9 @@ import { orgKeyOf, signTar } from "@/lib/tar/sig";
 import { applyIssuerChange, requireVerifiedSchool, type IssuerChange } from "@/lib/issuers/change";
 import { isNui, isVerified, readAccreditation, type Accreditation } from "@/lib/issuers/details";
 import { ensureNuiColumns } from "@/lib/issuers/schema";
+import { ensureEmailColumns } from "@/lib/issuers/email-schema";
+import { checkCode, codeEmail, emailDomainOf, issueCode, validateSchoolEmail, type CodeState } from "@/lib/issuers/email";
+import { sendMail } from "@/lib/mail/send";
 import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
 
 export { HttpError };
@@ -48,17 +51,22 @@ async function withLock<T>(key: string, job: () => Promise<T>): Promise<T> {
   }
 }
 
-type IssuerOrg = { id: string; name: string; issuerId: string; tarId: string | null; colour: string | null; nui: string | null; needsVerification: boolean };
+type IssuerOrg = {
+  id: string; name: string; issuerId: string; tarId: string | null; colour: string | null; nui: string | null; needsVerification: boolean;
+  website: string | null; contactEmail: string | null; emailVerified: boolean;
+};
 
 async function issuerOrgBy(pool: Pool, col: "id" | "issuer_id", value: string): Promise<IssuerOrg | null> {
   await ensureNuiColumns(pool);
+  await ensureEmailColumns(pool);
   const { rows } = await pool.query(
-    `SELECT id, name, issuer_id, issuer_tar_id, colour, nui, nui_needs_verification FROM orgs WHERE ${col} = $1 AND kind = 'issuer'`,
+    `SELECT id, name, issuer_id, issuer_tar_id, colour, nui, nui_needs_verification, website, contact_email, email_verified_at FROM orgs WHERE ${col} = $1 AND kind = 'issuer'`,
     [value],
   );
   const r = rows[0];
   if (!r) return null;
-  return { id: r.id, name: r.name, issuerId: r.issuer_id, tarId: r.issuer_tar_id, colour: r.colour, nui: r.nui, needsVerification: r.nui_needs_verification };
+  return { id: r.id, name: r.name, issuerId: r.issuer_id, tarId: r.issuer_tar_id, colour: r.colour, nui: r.nui, needsVerification: r.nui_needs_verification,
+    website: r.website ?? null, contactEmail: r.contact_email ?? null, emailVerified: Boolean(r.email_verified_at && r.contact_email) };
 }
 
 type IssuerFacts = { status: IssuerStatus; version: number; data: Record<string, unknown> };
@@ -79,8 +87,12 @@ function currentStatus(org: IssuerOrg, facts: IssuerFacts): IssuerStatus {
 function issuerSummary(org: IssuerOrg, facts: IssuerFacts): IssuerSummary {
   const accreditation = readAccreditation(facts.data.accreditation);
   return { issuerId: org.issuerId, tarId: org.tarId ?? "", name: org.name, orgId: org.id, nui: org.nui,
-    status: currentStatus(org, facts), version: facts.version, ...(accreditation ? { accreditation } : {}) };
+    status: currentStatus(org, facts), version: facts.version, ...(accreditation ? { accreditation } : {}),
+    website: org.website, emailVerified: org.emailVerified, emailDomain: org.emailVerified && org.contactEmail ? emailDomainOf(org.contactEmail) : null };
 }
+
+/** The school's own view: the same plus the address itself (never public). */
+const ownSummary = (org: IssuerOrg, facts: IssuerFacts): IssuerSummary => ({ ...issuerSummary(org, facts), contactEmail: org.contactEmail });
 
 async function ownIssuer(d: Deps, user: Me): Promise<IssuerOrg> {
   const org = await issuerOrgBy(d.pool, "id", user.orgId);
@@ -285,7 +297,51 @@ export async function listIssuers(d: Deps, user?: Me): Promise<IssuerSummary[]> 
 
 export async function getIssuerProfile(d: Deps, user: Me): Promise<IssuerSummary> {
   const org = await ownIssuer(d, user);
-  return issuerSummary(org, await issuerFacts(d, org.tarId));
+  return ownSummary(org, await issuerFacts(d, org.tarId));
+}
+
+type CodeRow = { state: CodeState } | undefined;
+const loadCode = async (d: Deps, orgId: string): Promise<CodeState | null> =>
+  ((await d.pool.query("SELECT state FROM school_email_codes WHERE org_id = $1", [orgId])).rows[0] as CodeRow)?.state ?? null;
+const saveCode = (d: Deps, orgId: string, state: CodeState) =>
+  d.pool.query("INSERT INTO school_email_codes (org_id, state) VALUES ($1, $2) ON CONFLICT (org_id) DO UPDATE SET state = $2", [orgId, JSON.stringify(state)]);
+
+/**
+ * Website + contact email in, a 6-digit code out (by email). Only a salted hash of the code is stored.
+ * A new address or website resets the verification; asking again for the same unverified address sends a fresh code.
+ */
+export async function sendSchoolEmailCode(d: Deps, user: Me, b: { website?: unknown; email?: unknown }): Promise<IssuerSummary> {
+  const v = validateSchoolEmail(b.website, b.email);
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = await issuerFacts(d, org.tarId);
+    if (org.emailVerified && org.website === v.website && org.contactEmail === v.email) return ownSummary(org, facts);
+    const { code, state } = issueCode(await loadCode(d, org.id), v.email);
+    try {
+      await sendMail({ to: v.email, ...codeEmail(code, org.name) });
+    } catch (e) {
+      console.error("[mail] send failed:", e instanceof Error ? e.message : e);
+      throw new HttpError(502, "mail_failed", "We could not send the email. Check the address and try again in a minute.");
+    }
+    await d.pool.query("UPDATE orgs SET website = $2, contact_email = $3, email_verified_at = NULL WHERE id = $1", [org.id, v.website, v.email]);
+    await saveCode(d, org.id, state);
+    return ownSummary({ ...org, website: v.website, contactEmail: v.email, emailVerified: false }, facts);
+  });
+}
+
+/** The school types the code from the email. 5 wrong tries or 15 minutes end that code. */
+export async function confirmSchoolEmail(d: Deps, user: Me, code: unknown): Promise<IssuerSummary> {
+  return withLock(`issuer:${user.orgId}`, async () => {
+    const org = await ownIssuer(d, user);
+    const facts = await issuerFacts(d, org.tarId);
+    if (!org.contactEmail) throw new HttpError(400, "no_code", "Ask for a code first.");
+    if (org.emailVerified) return ownSummary(org, facts);
+    const r = checkCode(await loadCode(d, org.id), org.contactEmail, code);
+    if (r.state) await saveCode(d, org.id, r.state);
+    if (!r.ok) throw r.error;
+    await d.pool.query("UPDATE orgs SET email_verified_at = now() WHERE id = $1", [org.id]);
+    return ownSummary({ ...org, emailVerified: true }, facts);
+  });
 }
 
 export async function updateIssuerNui(d: Deps, user: Me, nui: string): Promise<IssuerSummary> {
@@ -296,9 +352,9 @@ export async function updateIssuerNui(d: Deps, user: Me, nui: string): Promise<I
     if (org.nui !== nui) {
       const needsVerification = org.needsVerification || isVerified(facts.status);
       await d.pool.query("UPDATE orgs SET nui = $2, nui_needs_verification = $3 WHERE id = $1", [org.id, nui, needsVerification]);
-      return issuerSummary({ ...org, nui, needsVerification }, facts);
+      return ownSummary({ ...org, nui, needsVerification }, facts);
     }
-    return issuerSummary(org, facts);
+    return ownSummary(org, facts);
   });
 }
 
@@ -321,7 +377,7 @@ async function writeIssuer(d: Deps, user: Me, issuerId: string, change: IssuerCh
       profileTar: d.issuerProfileTar, issuerId, name: current.name.normalize("NFKD").replace(/[^\x20-\x7e]/g, ""),
       accreditationRef: "", status: "pending", effectiveFrom: today, issuedAt: `${today}T00:00:00Z`,
     });
-    const next = applyIssuerChange(previous, current.nui, change);
+    const next = applyIssuerChange(previous, current.nui, change, current.emailVerified);
     const tarId = current.tarId;
     const w = tarId ? await withLock(tarId, () => d.registry.put(tarId, next)) : await d.registry.post(next);
     if (!tarId) await d.pool.query("UPDATE orgs SET issuer_tar_id = $2 WHERE id = $1", [org.id, w.tarId]);

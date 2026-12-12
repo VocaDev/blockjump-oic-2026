@@ -31,3 +31,18 @@ it("verifies College C from its mock TAR bytes without accreditation", async () 
   expect(result).toMatchObject({ ok: true, result: { verdict: "valid", issuerNui: "810000003", issuerStatusOnDay: "verified" } });
   if (result.ok) expect(result.result.issuerAccreditation).toBeUndefined();
 });
+
+it("mock: the school email flow works like the real one, and the Verifier waits for it", async () => {
+  const { sendSchoolEmailCode, confirmSchoolEmail, changeIssuer } = await import("./store");
+  const s = store();
+  const admin = s.users.find((u) => u.orgId === "org-b" && u.role === "issuer_admin")!;
+  const verifier = s.users.find((u) => u.role === "accreditor")!;
+  const today = "2026-12-12";
+  expect(() => sendSchoolEmailCode(admin, { website: "https://college-b.demo", email: "x@gmail.com" })).toThrow(expect.objectContaining({ code: "free_mail" }));
+  expect(sendSchoolEmailCode(admin, { website: "https://college-b.demo", email: "office@college-b.demo" })).toMatchObject({ emailVerified: false, emailDomain: null });
+  expect(() => changeIssuer(verifier, "ISS-B", { status: { status: "verified", effectiveFrom: today } })).toThrow(expect.objectContaining({ status: 409 }));
+  const { code } = s.outbox.at(-1)!;
+  expect(() => confirmSchoolEmail(admin, code === "000000" ? "111111" : "000000")).toThrow(expect.objectContaining({ code: "wrong_code" }));
+  expect(confirmSchoolEmail(admin, code)).toMatchObject({ emailVerified: true, emailDomain: "college-b.demo" });
+  expect(changeIssuer(verifier, "ISS-B", { status: { status: "verified", effectiveFrom: today } })).toMatchObject({ status: "verified" });
+});

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Me } from "@/lib/api/types";
-import { issueCert, setIssuerAccreditation, setIssuerStatus, updateCert, updateIssuerNui, type Deps } from "./service";
+import { confirmSchoolEmail, issueCert, sendSchoolEmailCode, setIssuerAccreditation, setIssuerStatus, updateCert, updateIssuerNui, type Deps } from "./service";
+
+const sent = vi.hoisted(() => [] as { to: string; text: string }[]);
+vi.mock("@/lib/mail/send", () => ({ sendMail: async (m: { to: string; text: string }) => { sent.push(m); } }));
 
 const school: Me = { id: "admin", role: "issuer_admin", orgId: "org", email: "admin@school.test", orgName: "School" };
 const verifier: Me = { ...school, id: "verifier", role: "accreditor" };
@@ -8,14 +11,23 @@ const issue = { holderName: "Student", holderDob: "2000-01-01", programme: "Elec
 const orgKey = { issued: "2024-01-01T00:00:00Z", public_key: "published-key" };
 const badge = { body: "AKK", reference: "X-1", validUntil: "2029-12-31" };
 
-function setup(status = "verified", nui: string | null = "810000001") {
+function setup(status = "verified", nui: string | null = "810000001", emailVerified = true) {
   const tarId = "issuer-tar";
   const versions = [{ n: 1, readBackOk: true, raw: JSON.stringify({ status, ...(nui ? { nui } : {}), organization_key: orgKey, keyVersion: 4 }) }];
-  const org = { id: school.orgId, issuer_id: "ISS-X", issuer_tar_id: tarId, name: school.orgName, nui, nui_needs_verification: false };
-  const query = vi.fn(async (sql: string, values?: string[]) => {
+  const org = {
+    id: school.orgId, issuer_id: "ISS-X", issuer_tar_id: tarId, name: school.orgName, nui, nui_needs_verification: false,
+    website: emailVerified ? "https://school.test" : null, contact_email: emailVerified ? "registrar@school.test" : null,
+    email_verified_at: emailVerified ? new Date() : null,
+  };
+  let codeState: unknown = null;
+  const query = vi.fn(async (sql: string, values?: unknown[]) => {
     if (sql.startsWith("SELECT id, name,")) return { rows: [{ ...org }] };
+    if (sql.startsWith("SELECT state FROM school_email_codes")) return { rows: codeState ? [{ state: codeState }] : [] };
+    if (sql.startsWith("INSERT INTO school_email_codes")) codeState = JSON.parse(values![1] as string);
+    if (sql.startsWith("UPDATE orgs SET website")) Object.assign(org, { website: values![1], contact_email: values![2], email_verified_at: null });
+    if (sql.startsWith("UPDATE orgs SET email_verified_at = now()")) org.email_verified_at = new Date();
     if (sql.startsWith("UPDATE orgs SET nui =")) {
-      org.nui = values![1];
+      org.nui = values![1] as string;
       org.nui_needs_verification = Boolean(values![2]);
     }
     if (sql.includes("SET nui_needs_verification = false")) org.nui_needs_verification = false;
@@ -58,6 +70,29 @@ describe("school verification", () => {
     const { d, put } = setup("pending", null);
     await expect(setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" })).rejects.toMatchObject({ status: 400, code: "invalid_nui" });
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it("refuses to verify a school whose email is not verified", async () => {
+    const { d, put } = setup("pending", "810000001", false);
+    await expect(setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" })).rejects.toMatchObject({ status: 409, code: "email_not_verified" });
+    expect(put).not.toHaveBeenCalled();
+    expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "suspended", effectiveFrom: "2026-12-12", reason: "Review" })).toMatchObject({ status: "suspended" });
+  });
+
+  it("sends a code to an address on the website's domain, then verifies the school's email", async () => {
+    const { d } = setup("pending", "810000001", false);
+    sent.length = 0;
+    await expect(sendSchoolEmailCode(d, school, { website: "https://school.test", email: "someone@gmail.com" })).rejects.toMatchObject({ code: "free_mail" });
+    expect(sent).toHaveLength(0);
+    const profile = await sendSchoolEmailCode(d, school, { website: "https://www.school.test/en", email: "Registrar@Mail.School.test" });
+    expect(profile).toMatchObject({ website: "https://www.school.test", contactEmail: "registrar@mail.school.test", emailVerified: false, emailDomain: null });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe("registrar@mail.school.test");
+    const code = /\b(\d{6})\b/.exec(sent[0].text)![1];
+    await expect(sendSchoolEmailCode(d, school, { website: "https://www.school.test", email: "registrar@mail.school.test" })).rejects.toMatchObject({ status: 429 });
+    await expect(confirmSchoolEmail(d, school, code === "123456" ? "654321" : "123456")).rejects.toMatchObject({ code: "wrong_code" });
+    expect(await confirmSchoolEmail(d, school, code)).toMatchObject({ emailVerified: true, emailDomain: "mail.school.test" });
+    expect(await setIssuerStatus(d, verifier, "ISS-X", { status: "verified", effectiveFrom: "2026-12-12" })).toMatchObject({ status: "verified" });
   });
 
   it("writes and audits exactly one version per status or accreditation action", async () => {

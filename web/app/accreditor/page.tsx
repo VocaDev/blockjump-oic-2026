@@ -82,6 +82,7 @@ export default function VerifierPanel() {
               <dl className="u-dl" style={{ fontSize: 13 }}>
                 <dt>{t("school.status")}</dt><dd><IssuerStatusBadge s={i.status} /></dd>
                 <dt>NUI</dt><dd><span className="u-mono">{i.nui ?? "—"}</span>{" "}<a href="https://arbk.rks-gov.net/" target="_blank" rel="noopener">{t("verifier.arbk")}</a></dd>
+                <dt>{t("school.email.label")}</dt><dd>{i.emailVerified ? <span className="u-badge green">{t("school.email.verifiedDomain", { domain: i.emailDomain ?? "" })}</span> : <span className="u-badge amber">{t("school.email.notVerified")}</span>}</dd>
                 <dt>{L("Versioni", "Version")}</dt><dd>v{i.version}</dd>
               </dl>
               {i.accreditation && <div><span className="u-badge grey">{t(hasExpired(i.accreditation.validUntil) ? "school.accreditationExpired" : "school.accreditation", i.accreditation)}</span></div>}
@@ -113,11 +114,13 @@ function ActionDialog({ issuer, action, onClose, onDone }: { issuer: IssuerSumma
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const needsNui = (action === "mark" || action === "reinstate") && !isNui(issuer.nui);
+  const verifies = action === "mark" || action === "reinstate";
+  const needsNui = verifies && !isNui(issuer.nui);
+  const needsEmail = verifies && !issuer.emailVerified;
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (busy || needsNui) return;
+    if (busy || needsNui || needsEmail) return;
     setBusy(true);
     setErr("");
     try {
@@ -140,6 +143,7 @@ function ActionDialog({ issuer, action, onClose, onDone }: { issuer: IssuerSumma
     <Dialog icon={<Settings2 size={22} />} title={t(`verifier.${action}`)} onClose={busy ? () => {} : onClose}>
       <p className="u-muted">{issuer.name}</p>
       {needsNui && <p className="u-alert warn">{t("verifier.needsNui")}</p>}
+      {needsEmail && <p className="u-alert warn">{t("verifier.needsEmail")}</p>}
       {err && <div className="u-alert err" role="alert">{err}</div>}
       <form onSubmit={save}>
         {action === "suspend" && <label className="u-field"><span>{t("verifier.reason")}</span>
@@ -154,7 +158,7 @@ function ActionDialog({ issuer, action, onClose, onDone }: { issuer: IssuerSumma
         )}
         <div className="u-row" style={{ marginTop: 16, justifyContent: "flex-end" }}>
           <button className="u-btn ghost" type="button" onClick={onClose} disabled={busy}>{t("school.cancel")}</button>
-          <button className={`u-btn ${action === "suspend" || action === "removeAccreditation" ? "danger" : ""}`} type="submit" disabled={busy || needsNui}>{busy && <Spinner />}{t(`verifier.${action}`)}</button>
+          <button className={`u-btn ${action === "suspend" || action === "removeAccreditation" ? "danger" : ""}`} type="submit" disabled={busy || needsNui || needsEmail}>{busy && <Spinner />}{t(`verifier.${action}`)}</button>
         </div>
       </form>
     </Dialog>

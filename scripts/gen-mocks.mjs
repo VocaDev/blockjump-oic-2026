@@ -87,7 +87,9 @@ const issuerVersions = {
 const issuers = [orgA, orgB, orgC].map((o) => {
   const vs = issuerVersions[o.issuerId];
   const latest = vs.at(-1).obj;
-  return { issuerId: o.issuerId, tarId: o.issuerTarId, name: o.name, orgId: o.id, nui: o.nui, status: latest.status, version: vs.length, accreditation: latest.accreditation };
+  return { issuerId: o.issuerId, tarId: o.issuerTarId, name: o.name, orgId: o.id, nui: o.nui, status: latest.status, version: vs.length, accreditation: latest.accreditation,
+    // demo schools start with a verified email on their own (demo) domain; the real flow is in lib/issuers/email.ts
+    website: `https://${o.id.replace("org-", "college-")}.demo`, contactEmail: `registrar@${o.id.replace("org-", "college-")}.demo`, emailVerified: true, emailDomain: `${o.id.replace("org-", "college-")}.demo` };
 });
 
 // ---------- certificates (CERT TAR versions) ----------

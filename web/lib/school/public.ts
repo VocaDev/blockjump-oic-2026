@@ -4,6 +4,7 @@
 import { createPublicClient, http } from "viem";
 import type { Pool } from "pg";
 import type { TarVersionRow } from "@/lib/registry/index-store";
+import { ensureEmailColumns } from "@/lib/issuers/email-schema";
 import { ISSUER_STATUSES, isNui, readAccreditation, type Accreditation, type IssuerStatus } from "@/lib/issuers/details";
 
 export type SchoolHistoryItem = {
@@ -21,6 +22,8 @@ export type SchoolPublic = {
   colour: string | null;
   logoUrl: string | null;
   nui?: string;
+  /** domain only (never the address), shown once the school proved an email on it */
+  emailDomain?: string;
   accreditation?: Accreditation;
   status: IssuerStatus;
   /** newest first */
@@ -30,6 +33,7 @@ export type SchoolPublic = {
 
 const STATUSES: readonly string[] = ISSUER_STATUSES;
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
+const DOMAIN = /^[a-z0-9.-]{3,253}$/;
 const ISSUER_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
 
 export const cleanIssuerId = (raw: string): string | null => {
@@ -60,7 +64,7 @@ export function historyItem(v: { n: number; raw: string; blockNumber: number }, 
   };
 }
 
-type Org = { name: unknown; colour?: unknown; logo_url?: unknown; issuerId: string };
+type Org = { name: unknown; colour?: unknown; logo_url?: unknown; issuerId: string; emailDomain?: unknown };
 
 /** The only place page props are assembled. */
 export function toSchoolPublic(org: Org, versions: { n: number; raw: string; blockNumber: number }[], times: Map<number, string | null>, counts: { total: number; active: number }): SchoolPublic | null {
@@ -78,6 +82,7 @@ export function toSchoolPublic(org: Org, versions: { n: number; raw: string; blo
     colour: cleanColour(org.colour),
     logoUrl: cleanLogo(org.logo_url),
     ...(isNui(nui) ? { nui } : {}),
+    ...(typeof org.emailDomain === "string" && DOMAIN.test(org.emailDomain) ? { emailDomain: org.emailDomain } : {}),
     ...(badge ? { accreditation: badge } : {}),
     status: history[0].status,
     history,
@@ -112,8 +117,11 @@ export type SchoolDeps = {
 export async function loadSchool(d: SchoolDeps, rawIssuerId: string, blockTime: (rpcUrl: string, block: number) => Promise<string | null> = blockTimeIso): Promise<SchoolPublic | null> {
   const issuerId = cleanIssuerId(rawIssuerId);
   if (!issuerId) return null;
+  await ensureEmailColumns(d.pool as Pool);
   const { rows } = await d.pool.query(
-    `SELECT id, name, issuer_id, issuer_tar_id, colour, logo_url FROM orgs WHERE upper(issuer_id) = $1 AND kind = 'issuer'`,
+    `SELECT id, name, issuer_id, issuer_tar_id, colour, logo_url,
+       CASE WHEN email_verified_at IS NOT NULL THEN lower(split_part(contact_email, '@', 2)) END AS email_domain
+     FROM orgs WHERE upper(issuer_id) = $1 AND kind = 'issuer'`,
     [issuerId],
   );
   const org = rows[0];
@@ -129,7 +137,7 @@ export async function loadSchool(d: SchoolDeps, rawIssuerId: string, blockTime: 
     [org.id],
   );
   return toSchoolPublic(
-    { name: org.name, colour: org.colour, logo_url: org.logo_url, issuerId: org.issuer_id },
+    { name: org.name, colour: org.colour, logo_url: org.logo_url, issuerId: org.issuer_id, emailDomain: org.email_domain },
     recent,
     times,
     { total: Number(c.rows[0]?.total ?? 0), active: Number(c.rows[0]?.active ?? 0) },
