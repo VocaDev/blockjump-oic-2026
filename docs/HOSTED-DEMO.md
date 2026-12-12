@@ -6,7 +6,7 @@ Use a dedicated Supabase project and a Render Blueprint. Render runs the Next.js
 
 Render's free plan has no private services and no disks, so `render.yaml` runs **one free web service** built from
 [deploy/render-free](../deploy/render-free): the Compellio Registry runs inside the same container on `127.0.0.1` only (never
-reachable from the internet), its files are copied to Supabase after every write and restored on each start, and the demo
+reachable from the internet), its files are copied to Supabase after every write (a write is confirmed to the app only once they are saved) and restored on each start, `db/migrations` run on every start (a database made from an older `db/init.sql` catches up), and the demo
 data is **seeded by itself on the first start** (free services have no Shell). CI (`render-free.yml`) tests this under the free
 limits (512 MB, 0.1 CPU), including a restart with an empty filesystem followed by a revocation of a record made before it.
 
@@ -16,9 +16,12 @@ limits (512 MB, 0.1 CPU), including a restart with an empty filesystem followed 
 3. Enter `DATABASE_URL`, `URA_STAFF_PASSWORD` (16+ characters) and `DCAP__PrivateKey` (wallet custodian). `URA_KEY_ENCRYPTION_KEY` is
    generated; never change it. **Apply.**
 4. The first start builds the image (about 10 minutes), then seeds Shadownet (a few minutes). In **Logs**, wait for
-   `[start] seed finished and saved`; the six demo codes and the employer CSV are printed just above it, and again after every
+   `[start] seed finished and saved`; the demo codes and the employer CSV are printed just above it, and again after every
    later start. The QR links use the service's own URL (`RENDER_EXTERNAL_URL`), so post that URL in #72.
-5. Limits: the service sleeps after 15 minutes without visits; the first visit afterwards takes about a minute. Open the
+5. Email codes: school email verification (Mailpit) works in the local demo only (Mailpit at http://localhost:8025). The
+   free container has no mail server: on the hosted demo the seeded schools are already verified, and sending codes to new
+   schools needs an email provider later.
+6. Limits: the service sleeps after 15 minutes without visits; the first visit afterwards takes about a minute. Open the
    site a few minutes before a demo. Free instance hours are limited per month, which is enough for one service.
 
 ## Paid plan (`render.paid.yaml`)
@@ -29,7 +32,7 @@ limits (512 MB, 0.1 CPU), including a restart with an empty filesystem followed 
 
 3. **Enter the three private values in Render.** Set `DATABASE_URL` to the Supabase URI and `URA_STAFF_PASSWORD` to a private password of at least 16 characters. On the private Registry service, have the wallet custodian set `DCAP__PrivateKey` for the team’s funded Shadownet address, `0xde9B246E61F417510BB05A3F2D5c9013645Fd4C8`. The Blueprint generates `URA_KEY_ENCRYPTION_KEY` (it encrypts each platform-held school signing key; a school that holds its own key keeps it in its browser); never change it afterwards, or the pilot schools can no longer sign. Use Render's secure configuration fields. Keep these values out of GitHub, screenshots and chat. The Blueprint supplies the chain ID, RPC, private routing, real API mode and storage mount. [Organizer’s Registry guide](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Getting_Started_Guide_Registry_API_BCBCTI_v1.1.pdf)
 
-4. **Fix the QR destination, then seed once.** The agreed public URL is `https://ura-certificates.onrender.com` (the Render name of the web service; issue #72). If that subdomain is already taken, Render adds a short suffix (for example `ura-certificates-x1y2.onrender.com`): use the URL shown on the service page, post it in #72, and seed only then (Ura reads it from `RENDER_EXTERNAL_URL`). Never change it after seeding: the URL is inside every hashed PDF. Wait for both services to be live. Open the web service’s permanent HTTPS URL and check `/v`. By default Ura embeds that Render URL into PDFs. If using a custom domain, set `NEXT_PUBLIC_VERIFY_BASE` on the web service and redeploy before seeding. In the **web service’s Render Shell**, from the repo root, run `node scripts/seed.mjs`. This uses test coins to register the profiles, two issuers and six synthetic certificates. Save the printed codes and employer CSV. The seed records completed steps in Postgres. Record the public wallet balance before and after for the report.
+4. **Fix the QR destination, then seed once.** The agreed public URL is `https://ura-certificates.onrender.com` (the Render name of the web service; issue #72). If that subdomain is already taken, Render adds a short suffix (for example `ura-certificates-x1y2.onrender.com`): use the URL shown on the service page, post it in #72, and seed only then (Ura reads it from `RENDER_EXTERNAL_URL`). Never change it after seeding: the URL is inside every hashed PDF. Wait for both services to be live. Open the web service’s permanent HTTPS URL and check `/v`. By default Ura embeds that Render URL into PDFs. If using a custom domain, set `NEXT_PUBLIC_VERIFY_BASE` on the web service and redeploy before seeding. In the **web service’s Render Shell**, from the repo root, run `node scripts/seed.mjs`. This uses test coins to register the profiles, the demo schools and their synthetic certificates. Save the printed codes and employer CSV. The seed records completed steps in Postgres. Record the public wallet balance before and after for the report.
 
 5. **Give Genti the public URL and one verification code.** Open `/v/CODE` on mobile data. Open Advanced and follow the Shadownet explorer link. Sign in at `/login` with `staff@college-a.demo` and the private staff password, issue a fresh synthetic certificate, download its PDF and scan its QR. Record a valid check, an edited-PDF rejection and a revocation. The employer account is `hr@employer.demo`. Use the seed’s CSV for its bulk check. Credentials for the filming team belong in a private channel.
 

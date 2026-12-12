@@ -48,9 +48,9 @@ jobs:
           docker logs c1 2>&1 | grep -q "seed finished"
           docker logs c1 2>&1 | grep -oE 'URA-[A-Z0-9]{4}-[A-Z0-9]{4}' | sort -u > codes.txt
           docker stats --no-stream c1
-      - name: the Registry is not reachable from outside (listens on 127.0.0.1 only)
+      - name: the Registry is not reachable from outside (listens on 127.0.0.1 only, behind the 127.0.0.1:6060 backup proxy)
         run: |
-          docker logs c1 2>&1 | grep -E "Now listening on: http://127.0.0.1:6060"
+          docker logs c1 2>&1 | grep -E "Now listening on: http://127.0.0.1:6061"
       - name: seeded verdicts in a real browser
         run: |
           mkdir pw && cd pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null

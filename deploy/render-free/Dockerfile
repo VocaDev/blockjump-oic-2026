@@ -33,6 +33,7 @@ WORKDIR /srv
 # Full app folder: the standalone server for the site, node_modules + sources for the one-time seed (tsx).
 COPY --from=builder /app ./web
 COPY deploy/render-free/start.mjs ./start.mjs
+COPY db/migrations ./db/migrations
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=10000
 EXPOSE 10000
 ENTRYPOINT []
