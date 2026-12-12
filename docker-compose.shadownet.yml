@@ -1,0 +1,30 @@
+# A9: the same stack on Etherlink Shadownet (chain 127823) instead of the local chain.
+#   cp .env.example .env   # then put the funded wallet's key in SHADOWNET_PRIVATE_KEY (never commit .env)
+#   docker compose -f docker-compose.yml -f docker-compose.shadownet.yml up -d --build
+# Own project name, so its database and Registry index never mix with the local-chain run.
+# Film the video on this run: these block times are public and can be checked by anyone.
+name: ura-shadownet
+services:
+  chain:
+    profiles: ["local-chain"]   # not started: the Registry talks to Shadownet
+
+  registry:
+    depends_on: !reset []
+    environment:
+      DCAP__PrivateKey: "${SHADOWNET_PRIVATE_KEY:?set SHADOWNET_PRIVATE_KEY in .env}"
+      DCAP__BlockchainUrl: "${SHADOWNET_RPC_URL:-https://node.shadownet.etherlink.com}/"
+      DCAP__BlockchainId: "127823"
+
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_RPC_URL: "${SHADOWNET_RPC_URL:-https://node.shadownet.etherlink.com}"
+        NEXT_PUBLIC_CHAIN_ID: "127823"
+        NEXT_PUBLIC_EXPLORER_BASE: "https://shadownet.explorer.etherlink.com"
+    environment: &shadow-env
+      RPC_URL: "${SHADOWNET_RPC_URL:-https://node.shadownet.etherlink.com}"
+      NEXT_PUBLIC_RPC_URL: "${SHADOWNET_RPC_URL:-https://node.shadownet.etherlink.com}"
+      NEXT_PUBLIC_EXPLORER_BASE: "https://shadownet.explorer.etherlink.com"
+
+  seed:
+    environment: *shadow-env

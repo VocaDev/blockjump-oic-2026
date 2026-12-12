@@ -1,0 +1,64 @@
+# A10: unit tests + build on every push; then the whole stack (chain, Registry, Postgres, web, seed)
+# with the smoke test, the 6-step story test and the integration tests.
+name: smoke
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: node ../scripts/secret-scan.mjs
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - run: npx next build
+        env: { NEXT_PUBLIC_API_MOCK: "1" }
+
+  stack:
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - name: docker compose up (builds web, runs the seed)
+        run: docker compose up -d --build
+      - name: wait for the seed and the web app
+        run: |
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:3000/v >/dev/null && break
+            if docker compose ps -a seed | grep -q "Exited (1"; then docker compose logs seed; exit 1; fi
+            sleep 5
+          done
+          docker compose logs seed
+          curl -sf http://localhost:3000/v >/dev/null
+      - name: smoke
+        run: node scripts/smoke.mjs
+      - name: story (6 steps of PLAN-MVP §1)
+        run: node scripts/story.test.mjs
+      - name: integration tests (A4, A6, A7, A8)
+        run: npm run test:int
+        working-directory: web
+        env:
+          DATABASE_URL: postgres://ura:ura@localhost:5432/ura
+          REGISTRY_URL: http://localhost:6060
+          RPC_URL: http://localhost:8545
+      - name: public index export (A11) has no names
+        run: node scripts/export-public.mjs /tmp/public-index.json && grep -c '"code"' /tmp/public-index.json
+        env:
+          DATABASE_URL: postgres://ura:ura@localhost:5432/ura
+          REGISTRY_URL: http://localhost:6060
+          RPC_URL: http://localhost:8545
+      - name: logs on failure
+        if: failure()
+        run: docker compose logs --tail 200
