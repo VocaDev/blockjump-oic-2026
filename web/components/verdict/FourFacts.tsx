@@ -1,11 +1,12 @@
 "use client";
 // Four separate facts, each with its own state, so one check is never mistaken for another:
 // issuer (when recorded), award status, the file, the name. Built from what the engine already returned.
-import { Building2, FileCheck2, ListChecks, ShieldCheck, UserCheck } from "lucide-react";
+import { Building2, FileCheck2, ListChecks, PenLine, ShieldCheck, UserCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
 import { isFileOnly, statusText } from "./labels";
 import type { NameState } from "./NameCheck";
+import { signatureFact } from "./signature-fact";
 import "./verdict.css";
 
 type Tone = "green" | "amber" | "red" | "grey";
@@ -60,6 +61,7 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
     { id: "award", icon: <ShieldCheck size={16} aria-hidden />, ...award },
     { id: "file", icon: <FileCheck2 size={16} aria-hidden />, ...file },
     { id: "name", icon: <UserCheck size={16} aria-hidden />, ...nm },
+    ...(r.signature ? [{ id: "sig", icon: <PenLine size={16} aria-hidden />, ...(signatureFact(r, t) ?? na) }] : []),
   ];
   return (
     <section className="vr-card" data-testid="four-facts">
