@@ -16,7 +16,9 @@ jobs:
           echo "T0=$(date +%s)" >> "$GITHUB_ENV"
           { echo "## Judge run"; echo; echo "- OS: $(. /etc/os-release; echo $PRETTY_NAME)"; echo "- $(docker --version)"; echo "- $(docker compose version)"; echo "- Node $(node --version)"; echo "- Commit: ${GITHUB_SHA}"; echo; } >> "$GITHUB_STEP_SUMMARY"
       - name: "README: git clone <this repo> ura && cd ura"
-        run: git clone --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" ura
+        # The repo is private: a judge needs access first (#39). CI clones with the workflow's own read token.
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: git clone --branch "${GITHUB_REF_NAME}" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ura
       - name: "README: docker compose up -d --build"
         working-directory: ura
         run: |
