@@ -31,6 +31,7 @@ export default function BulkIssuePage() {
   const [editingDesign, setEditingDesign] = useState(false);
   const [mode, setMode] = useState<"roster" | "csv">("roster");
   const [batch, setBatch] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
   useTitle(L("Certifikatat e klasës", "Class certificates"));
 
   function preview(src: string) {
@@ -51,6 +52,7 @@ export default function BulkIssuePage() {
   async function issueAll() {
     if (!rows) return;
     setRunning(true);
+    setStartedAt(Date.now());
     const next: Record<number, Result> = {};
     for (const r of rows) next[r.row] = { state: r.errors.length ? "skipped" : "waiting", message: r.errors.join(", ") || undefined };
     setResults({ ...next });
@@ -75,6 +77,9 @@ export default function BulkIssuePage() {
 
   const processed = vals.filter((r) => r.state === "done" || r.state === "error").length;
   const at = finished ? 4 : running ? 2 : rows ? 1 : 0;
+  // Registry writes are one at a time (about 4 s each), so the time left is the average so far times what remains.
+  const secsLeft = running && processed > 0 ? Math.max(1, Math.round(((Date.now() - startedAt) / processed) * (valid - processed) / 1000)) : null;
+  const span = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`);
 
   return (
     <>
@@ -141,7 +146,7 @@ export default function BulkIssuePage() {
               }}><RotateCcw size={14} aria-hidden /> {finished ? L("Klasë tjetër", "Another class") : L("Ndrysho listën", "Edit list")}</button>}
               {!finished && (
                 <button className="u-btn" onClick={issueAll} disabled={running || valid === 0}>
-                  {running && <Spinner />}{running ? L(`Duke lëshuar ${processed}/${valid}…`, `Issuing ${processed}/${valid}…`) : L(`Lësho ${valid}`, `Issue ${valid}`)}
+                  {running && <Spinner />}{running ? L(`Duke lëshuar ${processed} nga ${valid}${secsLeft ? `, edhe rreth ${span(secsLeft)}` : ""}…`, `Issuing ${processed} of ${valid}${secsLeft ? `, about ${span(secsLeft)} left` : ""}…`) : L(`Lësho ${valid}`, `Issue ${valid}`)}
                 </button>
               )}
             </div>
