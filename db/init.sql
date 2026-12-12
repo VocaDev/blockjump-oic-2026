@@ -11,12 +11,12 @@ CREATE TABLE orgs (
   colour        text,
   nui           text,
   nui_needs_verification boolean NOT NULL DEFAULT false,
-  website       text,                   -- https origin of the school's own site (004)
+  website       text,                   -- https origin of the school's own site (005)
   contact_email text,                   -- must be on the website's domain; never shown publicly
   email_verified_at timestamptz         -- set when the school typed the code mailed to contact_email
 );
 
-CREATE TABLE school_email_codes (       -- one open code per school: salted SHA-256 hash only (004)
+CREATE TABLE school_email_codes (       -- one open code per school: salted SHA-256 hash only (005)
   org_id text PRIMARY KEY REFERENCES orgs (id) ON DELETE CASCADE,
   state  jsonb NOT NULL
 );

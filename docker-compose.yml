@@ -48,7 +48,7 @@ services:
 
   mailpit:
     # Catches every mail the app sends (the school email verification codes); nothing leaves this machine.
-    # Inbox in the browser: http://localhost:8025. Mailpit v1.35.0 (pulled 12 Dec 2026). SMTP is port 1025 inside the compose network.
+    # Inbox in the browser: http://localhost:8025. Mailpit v1.35.0 (pulled 12 Dec 2026). The app sends through Mailpit's HTTP API (port 8025 inside the compose network).
     image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
     ports:
       - "127.0.0.1:${URA_MAIL_PORT:-8025}:8025"
@@ -80,12 +80,9 @@ services:
       NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:${URA_CHAIN_PORT:-8545}}"
       NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
       # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
-      # Outgoing mail goes to the local Mailpit; point these at a real SMTP server in production (README).
-      SMTP_HOST: "${SMTP_HOST:-mailpit}"
-      SMTP_PORT: "${SMTP_PORT:-1025}"
-      SMTP_USER: "${SMTP_USER:-}"
-      SMTP_PASS: "${SMTP_PASS:-}"
-      SMTP_FROM: "${SMTP_FROM:-Ura <no-reply@ura.local>}"
+      # Outgoing mail (school email codes) goes to the local Mailpit over its HTTP send API; production swaps in any email HTTP API.
+      MAIL_API_URL: "${MAIL_API_URL-http://mailpit:8025/api/v1/send}"
+      MAIL_FROM: "${MAIL_FROM:-no-reply@ura.local}"
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 
   seed:

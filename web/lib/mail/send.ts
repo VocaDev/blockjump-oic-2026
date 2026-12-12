@@ -1,26 +1,22 @@
-// Outgoing mail (server only). SMTP_HOST/PORT/USER/PASS/FROM; locally the compose `mailpit` service catches everything
-// (http://localhost:8025). With no SMTP_HOST nothing leaves the machine: the app logs that a code was "sent" (never the code).
-import nodemailer from "nodemailer";
-
+// Outgoing mail (server only), no mail library: one JSON POST. Locally `MAIL_API_URL` is the compose Mailpit service
+// (http://mailpit:8025/api/v1/send; the inbox is http://localhost:8025). Production would point this at any transactional
+// email HTTP API (adapt the body in this one function). With no MAIL_API_URL nothing is sent: the app only logs "code sent".
 export type Mail = { to: string; subject: string; text: string };
 
 export async function sendMail(mail: Mail): Promise<void> {
-  const host = process.env.SMTP_HOST;
-  if (!host) {
-    console.log(`[mail] SMTP_HOST is not set: code sent to ${mail.to} (not really sent)`);
+  const url = process.env.MAIL_API_URL;
+  if (!url) {
+    console.log(`[mail] MAIL_API_URL is not set: code sent to ${mail.to} (not really sent)`);
     return;
   }
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const user = process.env.SMTP_USER;
-  const transport = nodemailer.createTransport({
-    host, port, secure: port === 465,
-    ...(user ? { auth: { user, pass: process.env.SMTP_PASS ?? "" } } : {}),
-    connectionTimeout: 8_000, greetingTimeout: 8_000, socketTimeout: 15_000,
+  const from = process.env.MAIL_FROM || "no-reply@ura.local";
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    // Mailpit's schema: https://mailpit.axllent.org/docs/api-v1/ (POST /api/v1/send)
+    body: JSON.stringify({ From: { Email: from, Name: "Ura" }, To: [{ Email: mail.to }], Subject: mail.subject, Text: mail.text }),
+    signal: AbortSignal.timeout(10_000),
   });
-  try {
-    await transport.sendMail({ from: process.env.SMTP_FROM || "Ura <no-reply@ura.local>", ...mail });
-    console.log(`[mail] code sent to ${mail.to}`);
-  } finally {
-    transport.close();
-  }
+  if (!res.ok) throw new Error(`mail API answered ${res.status}`);
+  console.log(`[mail] code sent to ${mail.to}`);
 }

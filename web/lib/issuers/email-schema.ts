@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 
 const ready = new WeakMap<Pool, Promise<void>>();
 
-/** Same statements as db/migrations/004-school-email.sql, so a database made before 004 catches up on first use. */
+/** Same statements as db/migrations/005-school-email.sql, so a database made before 005 catches up on first use. */
 export function ensureEmailColumns(pool: Pool): Promise<void> {
   const existing = ready.get(pool);
   if (existing) return existing;
