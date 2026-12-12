@@ -6,7 +6,7 @@ import { bulkCheck as realBulkCheck } from "@/lib/checks/service";
 import { bulkCheck } from "@/lib/api/mock/store";
 
 import { isCheckInput, MAX_ROWS } from "@/lib/checks/input";
-import { dataRows } from "@/lib/checks/csv";
+import { csvProblem, dataRows } from "@/lib/checks/csv";
 
 export async function POST(req: NextRequest) {
   const user = await requireRole(req, ["verifier"]);
@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
   let batch: string | CheckInput[];
   if ("csv" in b && typeof b.csv === "string") {
     if (b.csv.length > 200_000) return apiError(400, "too_large", "CSV is too large");
+    if (csvProblem(b.csv)) return apiError(400, "no_code_column", "The CSV needs a `code` column: first line `code,holder_name`.");
     batch = b.csv;
   } else if ("rows" in b && Array.isArray(b.rows)) batch = b.rows;
   else return apiError(400, "bad_request", "Provide CSV or document rows");
