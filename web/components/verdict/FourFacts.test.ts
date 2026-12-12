@@ -35,5 +35,21 @@ describe("FourFacts under a red verdict", () => {
   it("a normal valid record is unchanged", () => {
     const h = html({ pdf: "match_latest" }, "match");
     expect([tone(h, "issuer"), tone(h, "award"), tone(h, "file"), tone(h, "name")]).toEqual(["green", "green", "green", "green"]);
+    expect(h).not.toContain(sq["school.noAccreditation"]);
+  });
+
+  it("shows NUI and neutral optional accreditation text for a verified school", () => {
+    const h = html({ issuerStatusOnDay: "accredited", issuerStatusToday: "verified", issuerNui: "810000003" });
+    expect(tone(h, "issuer")).toBe("green");
+    expect(h).toContain("NUI 810000003");
+    expect(h).toContain(`<small>${sq["school.noAccreditation"]}</small>`);
+    expect(h).not.toContain(sq["f4.issuer.today"].split("{status}")[0]);
+  });
+
+  it("labels an expired accreditation without changing the issuer tone", () => {
+    const h = html({ issuerAccreditation: { body: "AKK", reference: "DEMO-ACC-1", validUntil: "2000-01-01" } });
+    expect(tone(h, "issuer")).toBe("green");
+    expect(h).toContain(`<span class="vr-badge grey">${sq["school.accreditationExpired"].replace("{body}", "AKK").replace("{reference}", "DEMO-ACC-1")}</span>`);
+    expect(h).not.toContain(sq["school.noAccreditation"]);
   });
 });

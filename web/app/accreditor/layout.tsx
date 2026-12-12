@@ -8,10 +8,10 @@ import { useLang } from "../issuer/_ui/lang";
 
 export default function AccreditorLayout({ children }: { children: ReactNode }) {
   const me = useMe(["accreditor"]);
-  const { L } = useLang();
+  const { t } = useLang();
   return (
     <MeCtx.Provider value={me}>
-      <Shell me={me} nav={[{ href: "/accreditor", label: L("Institucionet", "Institutions"), icon: Building2 }]}>{children}</Shell>
+      <Shell me={me} nav={[{ href: "/accreditor", label: t("verifier.schools"), icon: Building2 }]}>{children}</Shell>
     </MeCtx.Provider>
   );
 }

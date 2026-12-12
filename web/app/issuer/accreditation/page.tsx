@@ -5,39 +5,40 @@ import { CopyButton, IssuerStatusBadge, Skeleton, useStatusLabel, useTitle } fro
 import { PageHeader } from "../_ui/kit";
 import { useLang } from "../_ui/lang";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
+import { hasExpired } from "@/lib/certs/dates";
+import { isVerified } from "@/lib/issuers/details";
 
 export default function AccreditationPage() {
   const issuer = useOwnIssuer();
-  const { L } = useLang();
+  const { L, t } = useLang();
   const SL = useStatusLabel();
-  useTitle(L("Akreditimi", "Accreditation"));
-  const LOOK = {
-    accredited: { cls: "ok", icon: CircleCheck, text: L("Certifikatat që lëshoni tani dalin të vlefshme te verifikimi.", "Certificates you issue now show as valid when verified.") },
-    suspended: { cls: "warn", icon: CirclePause, text: L("Certifikatat e reja dalin të kuqe te verifikimi. Ato të lëshuara para pezullimit mbeten të vlefshme.", "New certificates show red when verified. Those issued before the suspension stay valid.") },
-    withdrawn: { cls: "bad", icon: CircleX, text: L("Akreditimi është tërhequr. Certifikatat e reja dalin të kuqe te verifikimi.", "Accreditation has been withdrawn. New certificates show red when verified.") },
-  } as const;
-  const look = issuer ? LOOK[issuer.status] : null;
+  useTitle(t("school.verification"));
+  const verified = isVerified(issuer?.status);
+  const look = verified ? { cls: "ok", icon: CircleCheck }
+    : issuer?.status === "withdrawn" ? { cls: "bad", icon: CircleX } : { cls: "warn", icon: CirclePause };
   return (
     <AdminOnly>
-      <PageHeader title={L("Akreditimi", "Accreditation")} sub={L("Statusi i institucionit tuaj siç e ka regjistruar akreditori. Çdo ndryshim është version i ri në Registry.", "Your institution's status as the accreditor registered it. Every change is a new version in the Registry.")} />
-      {!issuer || !look ? <div className="u-card"><Skeleton rows={4} /></div> : (
+      <PageHeader title={t("school.verification")} sub={t("school.verificationIntro")} />
+      {!issuer ? <div className="u-card"><Skeleton rows={4} /></div> : (
         <>
           <div className={`u-hero-status ${look.cls}`} role="status">
             <span className="u-hs-ico" aria-hidden><look.icon size={26} /></span>
-            <div><b>{SL[issuer.status]}</b><span className="u-muted">{look.text}</span></div>
+            <div><b>{SL[issuer.status]}</b><span className="u-muted">{t(verified ? "school.verifiedHint" : "school.issueBlocked")}</span></div>
           </div>
           <div className="u-card">
             <dl className="u-dl">
               <dt>{L("Institucioni", "Institution")}</dt><dd>{issuer.name}</dd>
-              <dt>{L("Statusi", "Status")}</dt><dd><IssuerStatusBadge s={issuer.status} /></dd>
+              <dt>{t("school.status")}</dt><dd><IssuerStatusBadge s={issuer.status} /></dd>
+              <dt>NUI</dt><dd className="u-mono">{issuer.nui ?? "—"}</dd>
               <dt>ID</dt><dd className="u-mono">{issuer.issuerId}</dd>
               <dt>{L("Versioni", "Version")}</dt><dd>v{issuer.version}</dd>
-              <dt>TAR</dt><dd><span className="u-mono">{issuer.tarId}</span><CopyButton text={issuer.tarId} /></dd>
+              {issuer.tarId && <><dt>TAR</dt><dd><span className="u-mono">{issuer.tarId}</span><CopyButton text={issuer.tarId} /></dd></>}
             </dl>
+            {issuer.accreditation && <p><span className="u-badge grey">{t(hasExpired(issuer.accreditation.validUntil) ? "school.accreditationExpired" : "school.accreditation", issuer.accreditation)}</span></p>}
           </div>
         </>
       )}
-      <p className="u-muted">{L("Certifikatat e regjistruara kur institucioni ishte i akredituar mbeten të vlefshme edhe nëse statusi ndryshon më vonë.", "Certificates registered while the institution was accredited stay valid even if the status changes later.")}</p>
+      <p className="u-muted">{t("school.earlier")}</p>
     </AdminOnly>
   );
 }

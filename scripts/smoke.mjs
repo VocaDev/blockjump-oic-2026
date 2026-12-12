@@ -14,6 +14,11 @@ ok(proxied.status === 200 && parseInt(proxied.data?.result, 16) === chainId, "/a
 ok((await call("POST", "/api/rpc", { body: { method: "eth_sendRawTransaction", params: ["0x00"] } })).status === 400, "/api/rpc refuses writes");
 
 const admin = await login("admin@college-a.demo");
+const adminC = await login("admin@college-c.demo");
+const profileC = await call("GET", "/api/issuers/profile", { cookie: adminC });
+ok(profileC.status === 200 && profileC.data?.issuerId === "ISS-C" && profileC.data?.nui === "810000003" && profileC.data?.status === "verified" && !profileC.data?.accreditation,
+  "College C has a verified profile and registered NUI");
+ok((await call("GET", "/s/ISS-C")).status === 200, "public College C page opens with no login");
 const certs = (await call("GET", "/api/certs", { cookie: admin })).data ?? [];
 ok(Array.isArray(certs) && certs.length >= 3, "seeded certificates listed for Demo College A", `${certs.length}`);
 const c = certs.find((x) => x.status === "active" && x.version === 1);

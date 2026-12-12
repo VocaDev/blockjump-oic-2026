@@ -36,9 +36,10 @@ const P_CERT = tar(0xa2);
 
 // ---------- orgs and users ----------
 const orgs = [
-  { id: "org-acc", kind: "accreditor", name: "Demo Accreditation Agency" },
-  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", issuerTarId: tar(0xb1), colour: "#1d4ed8" },
-  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", issuerTarId: tar(0xb2), colour: "#047857" },
+  { id: "org-acc", kind: "accreditor", name: "Demo Verifier (AKK)" },
+  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", issuerTarId: tar(0xb1), nui: "810000001", colour: "#1d4ed8" },
+  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", issuerTarId: tar(0xb2), nui: "810000002", colour: "#047857" },
+  { id: "org-c", kind: "issuer", name: "Demo College C", issuerId: "ISS-C", issuerTarId: tar(0xb3), nui: "810000003", colour: "#6d28d9" },
   { id: "org-emp", kind: "employer", name: "Demo Employer Ltd" },
 ];
 const orgName = (id) => orgs.find((o) => o.id === id).name;
@@ -49,36 +50,44 @@ const users = [
   { id: "u-a-staff", email: "staff@college-a.demo", role: "issuer_staff", orgId: "org-a" },
   { id: "u-b-admin", email: "admin@college-b.demo", role: "issuer_admin", orgId: "org-b" },
   { id: "u-b-staff", email: "staff@college-b.demo", role: "issuer_staff", orgId: "org-b" },
+  { id: "u-c-admin", email: "admin@college-c.demo", role: "issuer_admin", orgId: "org-c" },
+  { id: "u-c-staff", email: "staff@college-c.demo", role: "issuer_staff", orgId: "org-c" },
   { id: "u-emp", email: "hr@employer.demo", role: "verifier", orgId: "org-emp" },
 ].map((u) => ({ ...u, orgName: orgName(u.orgId) }));
 
 // ---------- issuers (ISSUER TAR versions) ----------
-const issuerBase = (org, accRef) => ({
+const accreditation = { body: "AKK", reference: "DEMO-ACC-2024-17", validUntil: "2029-12-31" };
+const issuerBase = (org, badge) => ({
   "@context": P_ISSUER,
   type: "UraIssuer",
   issuerId: org.issuerId,
   name: org.name,
-  accreditationRef: accRef,
-  status: "accredited",
+  nui: org.nui,
+  accreditationRef: badge?.reference ?? "",
+  ...(badge ? { accreditation: badge } : {}),
+  status: "verified",
   effectiveFrom: "2024-09-01",
   organization_key: { public_key: "not-used-in-poc", issued: "2026-12-12T00:00:00Z" },
   keyVersion: 1,
 });
 const orgA = orgs[1];
 const orgB = orgs[2];
+const orgC = orgs[3];
 const issuerVersions = {
-  "ISS-A": [{ obj: issuerBase(orgA, "DEMO-ACC-2024-11"), block: 12 }],
+  "ISS-A": [{ obj: issuerBase(orgA, accreditation), block: 12 }],
   "ISS-B": [
-    { obj: issuerBase(orgB, "DEMO-ACC-2024-17"), block: 13 },
+    { obj: issuerBase(orgB), block: 13 },
     {
-      obj: { ...issuerBase(orgB, "DEMO-ACC-2024-17"), status: "suspended", effectiveFrom: "2026-12-12", reason: "accreditation lapsed" },
+      obj: { ...issuerBase(orgB), status: "suspended", effectiveFrom: "2026-12-12", reason: "Registration suspended" },
       block: 40,
     },
   ],
+  "ISS-C": [{ obj: issuerBase(orgC), block: 14 }],
 };
-const issuers = [orgA, orgB].map((o) => {
+const issuers = [orgA, orgB, orgC].map((o) => {
   const vs = issuerVersions[o.issuerId];
-  return { issuerId: o.issuerId, tarId: o.issuerTarId, name: o.name, status: vs.at(-1).obj.status, version: vs.length };
+  const latest = vs.at(-1).obj;
+  return { issuerId: o.issuerId, tarId: o.issuerTarId, name: o.name, orgId: o.id, nui: o.nui, status: latest.status, version: vs.length, accreditation: latest.accreditation };
 });
 
 // ---------- certificates (CERT TAR versions) ----------
@@ -90,6 +99,7 @@ const certRows = [
   ["URA-9TQR-5HNC", orgA, "Drita M.", "2002-06-09", "Accounting Basics", "8", "2026-12-12", [23, 31], "corrected"],
   ["URA-4JXV-8MZE", orgB, "Leart H.", "1998-03-30", "Electrician (Level 3)", "9", "2026-12-12", [24], "active"],
   ["URA-6WDK-1RBY", orgB, "Vjosa R.", "2001-08-14", "Electrician (Level 3)", "8", "2026-12-12", [41], "active"],
+  ["URA-8MTC-5QJF", orgC, "Liridona Mustafa", "2001-03-09", "Solar PV Installer (Level 3)", "9.2", "2026-12-12", [25], "active"],
 ];
 
 const certs = [];
@@ -119,7 +129,6 @@ for (const [code, org, holder, dob, programme, grade, issuedOn, blocks, kind] of
     versions.push({ ...v1, pdfSha256: sha256(`mock-pdf|${code}|9|v2`), supersedes: 1, reason: "grade corrected" });
 
   const latest = versions.at(-1);
-  const issuerSuspendedAtIssue = org.issuerId === "ISS-B" && blocks[0] > issuerVersions["ISS-B"][1].block;
   certs.push({
     orgId: org.id,
     summary: {
@@ -133,9 +142,6 @@ for (const [code, org, holder, dob, programme, grade, issuedOn, blocks, kind] of
       verifyUrl: `${VERIFY_BASE}/v/${code}`,
       pdfUrl: `/api/certs/${code}/pdf`,
       readBack: true,
-      ...(issuerSuspendedAtIssue
-        ? { warning: `${org.name} is suspended (since 2026-12-12); verify will say not_accredited_on_day.` }
-        : {}),
     },
   });
   const iv = issuerVersions[org.issuerId];
@@ -165,7 +171,7 @@ const sampleRows = [
   { row: 1, code: "URA-7K2M-9QXD", holderName: "Arta K.", verdict: "valid", nameMatch: true, reasons: [] },
   { row: 2, code: "URA-3F8P-2LWA", holderName: "Besnik D.", verdict: "revoked", nameMatch: true, reasons: ["issued in error"] },
   { row: 3, code: "URA-9TQR-5HNC", holderName: "Drita Morina", verdict: "changed", nameMatch: false, reasons: ["grade corrected"] },
-  { row: 4, code: "URA-6WDK-1RBY", holderName: "Vjosa R.", verdict: "not_accredited_on_day", nameMatch: true, reasons: ["Demo College B was suspended when this was recorded"] },
+  { row: 4, code: "URA-6WDK-1RBY", holderName: "Vjosa R.", verdict: "not_accredited_on_day", nameMatch: true, reasons: ["School was suspended when this was recorded"] },
   { row: 5, code: "URA-ZZZZ-0000", holderName: "Nobody", verdict: "forged", nameMatch: null, reasons: ["not registered"] },
 ];
 const checks = [

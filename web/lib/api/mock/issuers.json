@@ -3,14 +3,32 @@
     "issuerId": "ISS-A",
     "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000b1",
     "name": "Demo College A",
-    "status": "accredited",
-    "version": 1
+    "orgId": "org-a",
+    "nui": "810000001",
+    "status": "verified",
+    "version": 1,
+    "accreditation": {
+      "body": "AKK",
+      "reference": "DEMO-ACC-2024-17",
+      "validUntil": "2029-12-31"
+    }
   },
   {
     "issuerId": "ISS-B",
     "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000b2",
     "name": "Demo College B",
+    "orgId": "org-b",
+    "nui": "810000002",
     "status": "suspended",
     "version": 2
+  },
+  {
+    "issuerId": "ISS-C",
+    "tarId": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000b3",
+    "name": "Demo College C",
+    "orgId": "org-c",
+    "nui": "810000003",
+    "status": "verified",
+    "version": 1
   }
 ]

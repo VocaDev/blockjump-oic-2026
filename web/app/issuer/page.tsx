@@ -10,6 +10,7 @@ import { useLang } from "./_ui/lang";
 import { useIssuerMe } from "./_ui/me-context";
 import { BarChart, Donut, Kpi } from "./_ui/viz";
 import { greeting, lastMonths } from "./_ui/greet";
+import { isVerified } from "@/lib/issuers/details";
 import { NotAccreditedBanner } from "./_ui/NotAccreditedBanner";
 import { ProofPanel } from "./_ui/ProofPanel";
 import { useOwnIssuer } from "./_ui/useOwnIssuer";
@@ -89,7 +90,7 @@ export default function IssuerDashboard() {
           <h1 id="welcome-title">{greeting(lang)}, {me?.email.split("@")[0]}.</h1>
           <p>{L("Lëshoni diploma me kod QR, ndiqni gjendjen e tyre dhe shihni provën në zinxhir për secilën.", "Issue diplomas with a QR code, follow their status and see the on-chain proof for each one.")}</p>
           {issuer && (
-            <span className={`u-welcome-status ${issuer.status === "accredited" ? "" : issuer.status === "suspended" ? "warn" : "bad"}`}><i aria-hidden />{SL[issuer.status]} · v{issuer.version}</span>
+            <span className={`u-welcome-status ${isVerified(issuer.status) ? "" : issuer.status === "suspended" ? "warn" : "bad"}`}><i aria-hidden />{SL[issuer.status]} · v{issuer.version}</span>
           )}
           <div className="u-row">
             <Link href="/issuer/issue" className="u-btn cyan"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>

@@ -4,13 +4,15 @@ import { api } from "@/lib/api/client";
 import type { IssuerSummary } from "@/lib/api/types";
 import { useIssuerMe } from "./me-context";
 
-/** The logged-in user's own issuer record (matched by organisation name), or null while loading / unknown. */
+/** The logged-in user's issuer record, or null while loading or unavailable. */
 export function useOwnIssuer() {
   const me = useIssuerMe();
   const [issuer, setIssuer] = useState<IssuerSummary | null>(null);
   useEffect(() => {
     if (!me) return;
-    api.listIssuers().then((all) => setIssuer(all.find((i) => i.name === me.orgName) ?? null), () => setIssuer(null));
+    let active = true;
+    api.issuerProfile().then((school) => { if (active) setIssuer(school); }, () => { if (active) setIssuer(null); });
+    return () => { active = false; };
   }, [me]);
   return issuer;
 }

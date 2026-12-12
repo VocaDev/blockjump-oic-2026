@@ -126,16 +126,36 @@ describe("decideVerdict via verifyCertificate", () => {
       vi.useRealTimers();
     }
   });
-  it("valid: hash = chain, issuer accredited on the day", async () => {
+  it("valid: a legacy accredited issuer has no NUI or accreditation badge", async () => {
     const { chain, record } = world([{ raw: certRaw(), block: 20 }], [accredited]);
     const r = ok(await run(record, chain));
     expect(r.verdict).toBe("valid");
     expect(r.pdf).toBe("not_given");
     expect(r.issuerStatusOnDay).toBe("accredited");
+    expect(r.issuerNui).toBeUndefined();
+    expect(r.issuerAccreditation).toBeUndefined();
     expect(r.recordedAt).toBe(new Date(t(20) * 1000).toISOString());
     expect(r.versions).toEqual([{ n: 1, status: "active", recordedAt: new Date(t(20) * 1000).toISOString(), chainOk: true }]);
     expect(r.chain).toEqual({ chainId: 31337, certContract: CERT, explorerUrl: undefined, viaProxy: false });
     expect(r.reasons).toEqual(["checked: the record (QR or code)"]);
+  });
+
+  it("accepts a verified school without accreditation and reads its NUI from TAR bytes", async () => {
+    const { chain, record } = world([{ raw: certRaw(), block: 20 }], [
+      { raw: issuerRaw("verified", '"nui":"810000003",'), block: 10 },
+    ]);
+    const r = ok(await run(record, chain));
+    expect(r).toMatchObject({ verdict: "valid", issuerStatusOnDay: "verified", issuerNui: "810000003" });
+    expect(r.issuerAccreditation).toBeUndefined();
+    expect(r.notes.map((note) => note.key)).toEqual(["checked_record"]);
+    record.issuer.versions[0].raw = issuerRaw("verified", '"nui":"810000099",');
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "forged" });
+    expect(ok(await run(record, chain)).issuerNui).toBeUndefined();
+  });
+
+  it.each(["pending", "withdrawn"])("shows red for a %s school at recording", async (status) => {
+    const { chain, record } = world([{ raw: certRaw(), block: 20 }], [{ raw: issuerRaw(status), block: 10 }]);
+    expect(ok(await run(record, chain)).verdict).toBe("not_accredited_on_day");
   });
 
   it("valid on the day, issuer suspended since: B1 stays green with the 'issuer today' line", async () => {
@@ -153,7 +173,7 @@ describe("decideVerdict via verifyCertificate", () => {
     const r = ok(await run(record, chain));
     expect(r.verdict).toBe("not_accredited_on_day");
     expect(r.versions[0].chainOk).toBe(true);
-    expect(r.reasons[0]).toMatch(/Demo College B was suspended when this was recorded/);
+    expect(r.reasons[0]).toMatch(/School was suspended when this was recorded/);
   });
 
   it("not_accredited_on_day when suspension and certificate share a block (order unknown: be strict)", async () => {

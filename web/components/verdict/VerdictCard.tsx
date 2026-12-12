@@ -7,6 +7,7 @@ import {
   Blocks, Building2, CalendarDays, Clock, Database, Fingerprint, GraduationCap, Hash, RefreshCw,
   ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX, TriangleAlert, Check, X, Minus,
 } from "lucide-react";
+import { isVerified } from "@/lib/issuers/details";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
 import { TONE, isFileOnly, isRed, isTrusted, isUnknown, noteLine, statusText, verdictKey, type Tone } from "./labels";
@@ -186,7 +187,7 @@ export function VersionsCard({ r }: { r: VerifyOutcome }) {
 export function SchoolNotice({ r }: { r: VerifyOutcome }) {
   const { t } = useI18n();
   const today = r.issuerStatusToday;
-  if (r.verdict !== "valid" || r.issuerStatusOnDay !== "accredited" || !today || today === "accredited") return null;
+  if (r.verdict !== "valid" || !isVerified(r.issuerStatusOnDay) || !today || isVerified(today)) return null;
   return (
     <div className="vr-banner" role="note" data-testid="school-notice">
       <TriangleAlert size={16} aria-hidden />

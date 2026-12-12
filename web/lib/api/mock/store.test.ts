@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { issueCert, store, updateCert } from "./store";
+import { mockChainFromRecord } from "@/lib/verify/chain";
+import { verifyCertificate } from "@/lib/verify/verify";
 
 it("registers the downloadable mock PDF fingerprint and retains expiry after a correction", async () => {
   const state = store();
@@ -17,4 +19,15 @@ it("registers the downloadable mock PDF fingerprint and retains expiry after a c
   await updateCert(issuer, stored, "correct", "Grade corrected", "9");
   expect(fingerprint()).not.toBe(first);
   expect(latest()).toMatchObject({ pdfSha256: fingerprint(), expiresOn: cert.expiresOn });
+});
+
+it("verifies College C from its mock TAR bytes without accreditation", async () => {
+  const code = "URA-8MTC-5QJF";
+  const record = store().records[code];
+  const result = await verifyCertificate(code, {
+    fetchRecord: async () => record,
+    chainFor: async () => mockChainFromRecord(record),
+  });
+  expect(result).toMatchObject({ ok: true, result: { verdict: "valid", issuerNui: "810000003", issuerStatusOnDay: "verified" } });
+  if (result.ok) expect(result.result.issuerAccreditation).toBeUndefined();
 });

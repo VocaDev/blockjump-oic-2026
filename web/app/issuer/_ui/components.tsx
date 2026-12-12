@@ -8,6 +8,8 @@ import { ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, Download, LogOut,
 import { UraMark } from "@/components/brand/Mark";
 import { api } from "@/lib/api/client";
 import type { CertSummary, IssuerStatus, Me } from "@/lib/api/types";
+import { isVerified, verificationStatus } from "@/lib/issuers/details";
+import { DICTS } from "@/lib/i18n/dict";
 import { LangToggle, tr, useLang } from "./lang";
 import "./ui.css";
 import { APP_NAME } from "@/lib/brand";
@@ -60,7 +62,7 @@ function UserMenu({ me, settingsHref, onLogout }: { me: Me; settingsHref: string
 export function Shell({ me, nav, children, settingsHref }: { me: Me | null; nav: NavItem[]; children: ReactNode; settingsHref?: string }) {
   const path = usePathname();
   const router = useRouter();
-  const { L } = useLang();
+  const { L, t } = useLang();
   const [open, setOpen] = useState(false);
   const home = nav[0]?.href ?? "/";
   const settings = settingsHref ?? `${home}/settings`;
@@ -76,7 +78,7 @@ export function Shell({ me, nav, children, settingsHref }: { me: Me | null; nav:
   const roleLabel: Record<Me["role"], string> = {
     issuer_admin: L("Admin i institucionit", "Institution admin"),
     issuer_staff: L("Staf i institucionit", "Institution staff"),
-    accreditor: L("Akreditori", "Accreditor"),
+    accreditor: t("role.schoolVerifier"),
     verifier: L("Punëdhënësi", "Employer"),
   };
   const current = path.startsWith(settings) ? L("Profili dhe cilësimet", "Profile and settings") : [...nav].reverse().find((n) => active(n.href))?.label;
@@ -155,24 +157,20 @@ export function CertStatusBadge({ c }: { c: Pick<CertSummary, "status" | "versio
   return <span className="u-badge green">{L("Aktive", "Active")}</span>;
 }
 
-/** Albanian labels (kept for code that is not a component). Components use useStatusLabel(). */
-export const ISSUER_STATUS_LABEL: Record<IssuerStatus, string> = {
-  accredited: "I akredituar",
-  suspended: "I pezulluar",
-  withdrawn: "Akreditimi i tërhequr",
-};
-const ISSUER_STATUS_LABEL_EN: Record<IssuerStatus, string> = {
-  accredited: "Accredited",
-  suspended: "Suspended",
-  withdrawn: "Accreditation withdrawn",
-};
 export function useStatusLabel(): Record<IssuerStatus, string> {
   const { lang } = useLang();
-  return lang === "en" ? ISSUER_STATUS_LABEL_EN : ISSUER_STATUS_LABEL;
+  const dict = DICTS[lang];
+  return {
+    accredited: dict["status.verified"],
+    verified: dict["status.verified"],
+    pending: dict["status.pending"],
+    suspended: dict["status.suspended"],
+    withdrawn: dict["status.withdrawn"],
+  };
 }
 export function IssuerStatusBadge({ s }: { s: IssuerStatus }) {
-  const label = useStatusLabel();
-  return <span className={`u-badge ${s === "accredited" ? "green" : s === "suspended" ? "amber" : "red"}`}>{label[s]}</span>;
+  const { t } = useLang();
+  return <span className={`u-badge ${isVerified(s) ? "green" : s === "suspended" ? "amber" : s === "pending" ? "grey" : "red"}`}>{t(`status.${verificationStatus(s)}`)}</span>;
 }
 
 export function QrImage({ text, size = 180 }: { text: string; size?: number }) {
