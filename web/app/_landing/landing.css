@@ -293,3 +293,6 @@
 /* institutions: price line and the two objection answers */
 .i-free { margin: 22px 0 0; font-size: 15px; color: var(--text); }
 .i-answers { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: 14.5px; line-height: 1.5; }
+
+/* #75 polish: the hero placeholder ("Enter the code, e.g. URA-…") fits a 375px phone; the typed text stays 16px (no iOS zoom). */
+@media (max-width: 420px) { .h-field input::placeholder { font-size: 13.5px; } }

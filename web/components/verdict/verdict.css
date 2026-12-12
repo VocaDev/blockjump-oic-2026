@@ -216,3 +216,18 @@
 .vr-fake-side dl { margin: 10px 0 0; font-size: 12.5px; }
 .vr-fake-side dt { color: var(--text-2); margin-top: 6px; }
 .vr-fake-side dd { margin: 2px 0 0; word-break: break-all; }
+
+/* ---------- #75 polish: phone width ---------- */
+/* small buttons are still 44px tall on phones (tap target) */
+@media (max-width: 640px) { .vr-btn.small { min-height: 44px; padding: 0 14px; } }
+/* name check: the field and the button stack on a phone, so the placeholder is not cut off */
+.vr-name-form .vr-btn { flex-shrink: 0; }
+@media (max-width: 520px) { .vr-name-form { flex-direction: column; align-items: stretch; } .vr-name-form .vr-input { min-width: 0; } }
+/* no empty tail under the last version */
+.vr-timeline li:last-child { padding-bottom: 0; }
+/* a status word shown on its own ("accredited") starts with a capital; inside sentences it stays lower case */
+.vr-cap { display: inline-block; }
+.vr-cap::first-letter { text-transform: uppercase; }
+/* LinkedIn + "Try to fake it" sit closer together under the verdict */
+.vr-row:has(> a[href*="linkedin"]) + .vr-row { margin-top: -6px; }
+.vr-layout { margin-bottom: 16px; }
