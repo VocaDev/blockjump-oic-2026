@@ -15,6 +15,14 @@ Runtime dependencies of `web/` (versions pinned in `web/package-lock.json`):
 | lucide-react | 1.90.0 | ISC |
 | sonner | 2.0.8 | MIT |
 
+Fonts, committed in `web/app/fonts/` and loaded with `next/font/local` (no download at build or run time). All SIL Open Font License 1.1; the licence text sits next to the files:
+
+| Font | Source | Licence file |
+|---|---|---|
+| Plus Jakarta Sans (variable) | github.com/tokotype/PlusJakartaSans | `OFL-PlusJakartaSans.txt` |
+| Source Serif 4 (variable) | github.com/adobe-fonts/source-serif (release 4.005R) | `OFL-SourceSerif4.txt` |
+| JetBrains Mono (400, 500, 600) | github.com/JetBrains/JetBrainsMono (release v2.304) | `OFL-JetBrainsMono.txt` |
+
 Services started by `docker-compose.yml` (images pinned by digest, used unmodified, called over HTTP/JSON-RPC only):
 
 | Image | Licence |
