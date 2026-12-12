@@ -15,6 +15,7 @@ git clone <this repo> ura && cd ura
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the six demo codes and the verdict each must show
 ```
+**Port already taken?** Postgres uses 5432 on the host: if you already run one, start with `URA_DB_PORT=5433 docker compose up -d --build` (PowerShell: `$env:URA_DB_PORT=5433` first) and, for the tests below, set `DATABASE_URL=postgres://ura:ura@localhost:5433/ura`. The web app (3000), Registry (6060) and chain (8545) ports must be free too. `vitest` prints a loud `INTEGRATION TESTS SKIPPED` warning when the stack is not reachable; `npm run test:int` fails instead.
 Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
 
 | Account | Role | Lands on |

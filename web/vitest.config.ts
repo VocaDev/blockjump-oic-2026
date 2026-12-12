@@ -8,5 +8,6 @@ export default defineConfig({
     exclude: ["node_modules/**", ".next/**"],
     // The integration tests share ONE Registry wallet (one nonce): two files writing at once collide.
     fileParallelism: false,
+    globalSetup: ["./vitest.global-setup.ts"],
   },
 });
