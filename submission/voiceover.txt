@@ -1,0 +1,28 @@
+VOICE-OVER (English, about 270 words, about 1:50 at a calm pace). {APP} = the name in web/lib/brand.ts; read it again before recording. One block per shot, in the order of docs/VIDEO-GUIDE.md section 2.
+
+[1 Problem]
+A fake certificate looks exactly like a real one. Today an employer has to call the school and wait. We built {APP}, so one scan gives the answer.
+
+[2 School issues]
+A school signs in, fills in the certificate and presses Issue. {APP} makes the PDF with a QR code, signs it with the school's key, and writes a record to the Compellio Registry. It reads that record back from the chain before it says "issued".
+
+[3 Diagram]
+Here is what happens underneath. The PDF becomes a fingerprint. The fingerprint goes into a Registry record. The chain keeps it. Change one pixel of the file, and the fingerprint changes.
+
+[4 Employer verifies]
+The employer scans the QR. No app, no account. Five facts appear: who issued it, what for, when, whether it is current, and whether the school was accredited on that day. Dropping the PDF checks the file itself, right in the browser.
+
+[5 Forged PDF]
+Now a forger changes one detail. Drop the edited file: red. The file does not match the record. Nothing on the page is green.
+
+[6 Revoke and correct]
+Schools can revoke or correct. A revoked certificate shows red, with the reason. A correction shows version two in amber, and version one stays readable.
+
+[7 Verifier, NUI, school email]
+A Verifier checks each school's NUI against the official register, and can suspend it. Older certificates stay valid with a notice. New ones read "not accredited when recorded". Schools also confirm their email address.
+
+[8 Close]
+Checking is free for employers. Schools pay to issue and manage certificates. One honest limit: in this demo the regulator is us, and one wallet signs all writes. Albanian, English, German. {APP}: scan, check, trust.
+
+[Optional, only if time and only if merged: bulk check, 6 s]
+Employers can also upload a whole list and get a verdict for every row.
