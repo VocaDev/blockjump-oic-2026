@@ -19,15 +19,15 @@ export default function AuditPage() {
   }, []);
   return (
     <>
-      <h1 className="vr-h1">{t("emp.nav.audit")}</h1>
-      <p className="vr-sub">{t("emp.audit.intro")}</p>
-      {err && <p className="vr-err" role="alert">{err}</p>}
-      {!list && !err && <p className="vr-hint"><span className="vr-spin" aria-hidden />{t("emp.loading")}</p>}
+      <h1 className="u-h1">{t("emp.nav.audit")}</h1>
+      <p className="u-sub">{t("emp.audit.intro")}</p>
+      {err && <p className="u-alert err" role="alert">{err}</p>}
+      {!list && !err && <p className="u-muted"><span className="u-spinner" aria-hidden />{t("emp.loading")}</p>}
       {list && list.length === 0 && (
-        <section className="vr-card vr-empty"><span className="ic"><Inbox size={22} aria-hidden /></span>{t("emp.audit.empty")}</section>
+        <section className="u-card u-empty"><span className="ic"><Inbox size={22} aria-hidden /></span>{t("emp.audit.empty")}</section>
       )}
       {list && list.length > 0 && (
-        <section className="vr-card">
+        <section className="u-card">
           <div className="vr-table-wrap">
             <table className="vr-table stack" data-testid="audit-rows">
               <thead>

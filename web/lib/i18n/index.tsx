@@ -1,12 +1,17 @@
 "use client";
-// T3 (Tringa): language context for the verify and employer pages. Choice is kept in localStorage
-// ("ura_lang") and can be forced with ?lang=en. Default: Albanian.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+// T3 (Tringa): language context for the verify and employer pages, keyed dictionaries (sq.json, en.json).
+// v3: one source of truth for the language in the whole app. The state lives in app/issuer/_ui/lang-core
+// (localStorage "ura_lang", ?lang= in the URL wins, <html lang> follows), so the switch in the sidebar, the
+// landing page, the login page and here are always the same and change every page at once.
+// The product is bilingual (Albanian default, English). de.json stays for the dictionary tests; "de" maps to English.
+import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { getLang, setLang as setCoreLang, subscribe } from "@/app/issuer/_ui/lang-core";
 import { DEFAULT_LANG, LANGS, DICTS, formatDay, formatTime, isLang, translate, type Key, type Lang, type Params } from "./dict";
 
 export { LANGS, DICTS, formatDay, formatTime, isLang, translate, type Key, type Lang, type Params };
 
-const STORAGE = "ura_lang";
+/** The two languages the interface offers. */
+export const UI_LANGS = ["sq", "en"] as const;
 
 type Ctx = {
   lang: Lang;
@@ -18,68 +23,40 @@ type Ctx = {
 
 const I18nCtx = createContext<Ctx | null>(null);
 
-export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Lang }) {
-  const [lang, setLangState] = useState<Lang>(initial ?? DEFAULT_LANG);
+function useCoreLang(): Lang {
+  return useSyncExternalStore(subscribe, getLang, () => DEFAULT_LANG as "sq");
+}
 
-  useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("lang");
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(STORAGE);
-    } catch {
-      /* private mode */
-    }
-    const pick = isLang(fromUrl) ? fromUrl : isLang(saved) ? saved : null;
-    if (pick) setLangState(pick);
-  }, []);
+function makeCtx(lang: Lang): Ctx {
+  return {
+    lang,
+    setLang: (l) => setCoreLang(l === "sq" ? "sq" : "en"),
+    t: (key, params) => translate(lang, key, params),
+    time: (at) => formatTime(lang, at),
+    day: (ymd) => formatDay(lang, ymd),
+  };
+}
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
-  const setLang = useCallback((l: Lang) => {
-    setLangState(l);
-    try {
-      window.localStorage.setItem(STORAGE, l);
-    } catch {
-      /* private mode */
-    }
-  }, []);
-
-  const value = useMemo<Ctx>(
-    () => ({
-      lang,
-      setLang,
-      t: (key, params) => translate(lang, key, params),
-      time: (at) => formatTime(lang, at),
-      day: (ymd) => formatDay(lang, ymd),
-    }),
-    [lang, setLang],
-  );
+export function I18nProvider({ children }: { children: ReactNode; initial?: Lang }) {
+  const lang = useCoreLang();
+  const value = useMemo(() => makeCtx(lang), [lang]);
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }
 
+/** Works inside or outside <I18nProvider>: both read the same language store. */
 export function useI18n(): Ctx {
   const c = useContext(I18nCtx);
-  if (!c) throw new Error("useI18n outside <I18nProvider>");
-  return c;
+  const lang = useCoreLang();
+  return useMemo(() => c ?? makeCtx(lang), [c, lang]);
 }
 
-/** SQ · EN · DE buttons. */
-export function LangSwitch({ className = "" }: { className?: string }) {
+/** SQ · EN switch (same look as the one in the app shell). */
+export function LangSwitch({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   const { lang, setLang, t } = useI18n();
   return (
-    <div className={`vr-lang ${className}`} role="group" aria-label={t("lang.label")}>
-      {LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          className={l === lang ? "on" : ""}
-          aria-pressed={l === lang}
-          title={DICTS[l]["lang.name"]}
-          onClick={() => setLang(l)}
-        >
+    <div className={`u-lang ${dark ? "dark" : ""} ${className}`} role="group" aria-label={t("lang.label")}>
+      {UI_LANGS.map((l) => (
+        <button key={l} type="button" lang={l} aria-pressed={l === lang} title={DICTS[l]["lang.name"]} onClick={() => setLang(l)}>
           {l.toUpperCase()}
         </button>
       ))}

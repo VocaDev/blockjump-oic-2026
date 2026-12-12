@@ -16,7 +16,11 @@ import { verifyCertificate } from "@/lib/verify/verify";
 import { AdvancedPanel } from "./Advanced";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
+import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
+import { TONE, type Tone } from "./labels";
 import "./verdict.css";
+
+const DIP_TONE: Record<Tone, DiplomaTone> = { green: "ok", amber: "warn", red: "bad", grey: "pending" };
 
 /** NEXT_PUBLIC_API_MOCK=1: no chain is running, so a pretend chain is used and the page says so. */
 const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
@@ -35,7 +39,7 @@ async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRe
 }
 
 export function VerifyView({ code, bundle, showAnother = true }: { code: string; bundle?: PublicRecord; showAnother?: boolean }) {
-  const { t } = useI18n();
+  const { t, day } = useI18n();
   const [res, setRes] = useState<VerifyResponse | null>(null);
   const [busy, setBusy] = useState(true);
   const [file, setFile] = useState<DroppedFile | null>(null);
@@ -102,10 +106,28 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
       {res?.ok && (
         <>
           <VerdictCard r={res.result} />
-          <ProofStrip r={res.result} />
-          <FactsCard r={res.result} />
-          <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
-          <VersionsCard r={res.result} />
+          <div className="vr-layout">
+            <div className="vr-col">
+              <Diploma
+                issuerName={res.result.issuerName ?? "—"}
+                holderName={null}
+                programme={res.result.programme}
+                issuedOn={res.result.issuedOn ? day(res.result.issuedOn) : undefined}
+                code={res.result.code}
+                verifyUrl={typeof window !== "undefined" ? `${window.location.origin}/v/${res.result.code}` : undefined}
+                version={res.result.versions.length || undefined}
+                tone={DIP_TONE[TONE[res.result.verdict]]}
+                statusLabel={t(`verdict.${res.result.verdict}`)}
+                stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${res.result.verdict}`) : undefined}
+              />
+              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
+            </div>
+            <div className="vr-col">
+              <ProofStrip r={res.result} />
+              <FactsCard r={res.result} />
+              <VersionsCard r={res.result} />
+            </div>
+          </div>
           <AdvancedPanel r={res.result} bundleUrl={bundleUrl} />
         </>
       )}

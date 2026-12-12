@@ -1,9 +1,94 @@
-/* Shared file (owner: Arianit). Ask for changes in an issue. */
+/* Shared file (owner: Arianit). Ask for changes in an issue.
+   Ura design tokens, "Midnight Registry" (v3). Every page (landing, auth, dashboards, verify, employer) reads these.
+   Direction: premium futuristic × minimalist × institutional trust. Midnight navy and rich blue carry the brand,
+   electric cyan marks only proof and focus, white surfaces carry the work. Light and dark sections alternate. */
+
+:root {
+  /* brand */
+  --mid-950: #04061a;
+  --mid-900: #070b1f;
+  --mid-850: #0a1030;
+  --mid-800: #0e1640;
+  --mid-700: #17235c;
+  --blue-700: #1d3fd8;
+  --blue-600: #2a52f5;
+  --blue-500: #4a6cff;
+  --blue-300: #a9bbff;
+  --blue-100: #e6ecff;
+  --blue-50: #f2f5ff;
+  --cyan-500: #14c8ec;
+  --cyan-400: #3edcff;
+  --cyan-300: #8deeff;
+  --cyan-100: #dcf9ff;
+
+  /* neutrals (cool, slightly blue) */
+  --bg: #f4f6fb;
+  --bg-2: #eceff7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fd;
+  --line: #e2e6f0;
+  --line-2: #eef1f7;
+  --line-strong: #cdd4e4;
+  --text: #0b1233;
+  --text-2: #3b4566;
+  --muted: #646e8f;
+  --faint: #9aa3bf;
+
+  /* status (meaning only, never decoration) */
+  --ok: #0a9b6c;      --ok-bg: #e8f8f1;   --ok-line: #b6ead5;
+  --warn: #b86a04;    --warn-bg: #fff6e6; --warn-line: #f6dca8;
+  --err: #d92a4b;     --err-bg: #fdecef;  --err-line: #f6c2cc;
+  --info: var(--blue-600); --info-bg: var(--blue-50); --info-line: #cfd9ff;
+
+  /* type */
+  --font: var(--font-body), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-doc: var(--font-serif), "Source Serif 4", Georgia, serif;
+  --font-mono: var(--font-code), "JetBrains Mono", ui-monospace, monospace;
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.375rem;
+  --fs-2xl: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
+  --fs-3xl: clamp(2rem, 1.3rem + 2.4vw, 3rem);
+  --fs-hero: clamp(2.5rem, 1.2rem + 5vw, 5.4rem);
+
+  /* spacing (4px base) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-24: 96px;
+
+  /* radius */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* elevation: navy-tinted, layered */
+  --sh-1: 0 1px 2px rgba(11, 18, 51, .06), 0 1px 1px rgba(11, 18, 51, .04);
+  --sh-2: 0 1px 2px rgba(11, 18, 51, .05), 0 6px 16px -4px rgba(11, 18, 51, .08);
+  --sh-3: 0 2px 4px rgba(11, 18, 51, .04), 0 18px 40px -12px rgba(11, 18, 51, .18);
+  --sh-4: 0 30px 80px -20px rgba(4, 6, 26, .45), 0 10px 24px -10px rgba(4, 6, 26, .25);
+  --glow-cyan: 0 0 0 1px rgba(62, 220, 255, .35), 0 0 28px rgba(62, 220, 255, .25);
+  --ring: 0 0 0 3px rgba(42, 82, 245, .22);
+
+  /* motion */
+  --ease: cubic-bezier(.22, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .5, 1);
+  --t-fast: .14s; --t-med: .26s; --t-slow: .6s;
+
+  --side-w: 268px;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
-  color: #1a1a1a;
-  background: #fafafa;
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+::selection { background: var(--cyan-100); color: var(--mid-900); }
+:focus-visible { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+img, svg { max-width: 100%; }
+button { font: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
