@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VerifyOutcome } from "@/lib/verify/types";
+import { isTrusted } from "./labels";
 import { signatureFact } from "./signature-fact";
 
 const t = (k: string, p: Record<string, unknown> = {}) => `${k}${Object.keys(p).length ? JSON.stringify(p) : ""}`;
@@ -13,6 +14,10 @@ describe("fifth fact: signed by the school", () => {
   it("invalid → red with the reason", () => {
     const f = signatureFact(r({ verdict: "forged", signature: { state: "invalid", keyVersion: 1 }, notes: [{ key: "sig_invalid", params: { n: 1 } }] }), t);
     expect(f).toMatchObject({ tone: "red", state: "f4.sig.invalid", detail: 'note.sig_invalid{"n":1}' });
+  });
+  it("an invalid or missing signature makes the record untrusted (file and name tiles n/a)", () => {
+    expect(isTrusted(r({ verdict: "forged", notes: [{ key: "sig_invalid", params: { n: 1 } }] }))).toBe(false);
+    expect(isTrusted(r({ verdict: "forged", notes: [{ key: "sig_missing", params: { n: 2 } }] }))).toBe(false);
   });
   it("legacy unsigned → grey 'not signed', not red", () => {
     expect(signatureFact(r({ signature: { state: "unsigned" } }), t)).toMatchObject({ tone: "grey", state: "f4.sig.unsigned" });

@@ -5,7 +5,7 @@ import { Building2, FileCheck2, ListChecks, PenLine, ShieldCheck, UserCheck } fr
 import { hasExpired } from "@/lib/certs/dates";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
-import { isFileOnly, statusText } from "./labels";
+import { statusText, isTrusted } from "./labels";
 import type { NameState } from "./NameCheck";
 import { signatureFact } from "./signature-fact";
 import "./verdict.css";
@@ -15,7 +15,7 @@ type Tone = "green" | "amber" | "red" | "grey";
 export function FourFacts({ r, name, nameInput, fileOther = false }: { r: VerifyOutcome; name: NameState; nameInput: boolean; fileOther?: boolean }) {
   const { t, time, day } = useI18n();
   // when the record itself failed the check (anything but "only the file differs"), its facts are not shown
-  const trusted = r.verdict !== "forged" || isFileOnly(r);
+  const trusted = isTrusted(r); // an invalid or missing school signature is forged, so not trusted
   const latest = r.versions.at(-1);
   const na = { tone: "grey" as Tone, state: t("f4.na"), detail: "" };
 
