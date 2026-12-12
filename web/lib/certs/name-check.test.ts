@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Pool } from "pg";
 import { checkHolderName } from "./name-check";
-import { createLimiter } from "@/lib/api/rate-limit";
+import { clientIp, createLimiter } from "@/lib/api/rate-limit";
 import type { Deps } from "./service";
 
 // Fake pool: one certificate, every query recorded. The holder is synthetic.
@@ -52,6 +52,12 @@ describe("name check", () => {
     ]);
   });
 
+  it("unknown codes are answered 404 before the limiter: they never use up attempts", async () => {
+    const ip = "198.51.100.7";
+    for (let i = 0; i < 30; i++) await expect(checkHolderName(deps, "URA-ZZZZ-ZZZZ", "Besa Gashi", ip)).rejects.toMatchObject({ status: 404 });
+    await expect(checkHolderName(deps, "URA-AAAA-BBBB", "Arta Kellezi", ip)).resolves.toEqual({ match: true });
+  });
+
   it("limits attempts per code and IP (429), but another IP still gets through", async () => {
     const ip = "203.0.113.9";
     const code = "URA-AAAA-BBBB";
@@ -67,5 +73,24 @@ describe("limiter", () => {
     expect([l.take("k", 0), l.take("k", 10), l.take("k", 20)]).toEqual([true, true, false]);
     expect(l.take("other", 20)).toBe(true);
     expect(l.take("k", 1500)).toBe(true);
+  });
+});
+
+describe("limiter bounds and client address", () => {
+  it("never holds more than maxKeys keys, whatever random keys arrive", () => {
+    const l = createLimiter(2, 1000, 50);
+    for (let i = 0; i < 10_000; i++) l.take(`URA-${i}|10.0.0.${i % 250}`, i);
+    expect(l.size()).toBeLessThanOrEqual(50);
+  });
+  it("keeps counting a live key even while others are evicted", () => {
+    const l = createLimiter(2, 1_000_000, 50);
+    expect([l.take("hot", 0), l.take("hot", 1), l.take("hot", 2)]).toEqual([true, true, false]);
+  });
+  it("uses the last x-forwarded-for hop (added by our proxy), not the first one the client can set", () => {
+    const h = (v: Record<string, string>) => ({ get: (k: string) => v[k] ?? null });
+    expect(clientIp(h({ "x-forwarded-for": "1.2.3.4, 9.9.9.9" }))).toBe("9.9.9.9");
+    expect(clientIp(h({ "x-forwarded-for": "7.7.7.7" }))).toBe("7.7.7.7");
+    expect(clientIp(h({ "x-real-ip": "5.5.5.5" }))).toBe("5.5.5.5");
+    expect(clientIp(h({}))).toBe("unknown");
   });
 });
