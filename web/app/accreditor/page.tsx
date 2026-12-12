@@ -8,14 +8,18 @@ import { PageHeader } from "../issuer/_ui/kit";
 import { Dialog, IssuerStatusBadge, Skeleton, Spinner, useStatusLabel, useTitle } from "../issuer/_ui/components";
 import { useLang } from "../issuer/_ui/lang";
 import { errorText } from "../issuer/_ui/hooks";
+import { useIssuerMe } from "../issuer/_ui/me-context";
+import { Kpi } from "../issuer/_ui/viz";
+import { greeting } from "../issuer/_ui/greet";
 
 export default function AccreditorPanel() {
   const [issuers, setIssuers] = useState<IssuerSummary[] | null>(null);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [edit, setEdit] = useState<IssuerSummary | null>(null);
-  const { L } = useLang();
+  const { L, lang } = useLang();
   const SL = useStatusLabel();
+  const me = useIssuerMe();
   useTitle(L("Institucionet", "Institutions"));
 
   useEffect(() => { api.listIssuers().then(setIssuers, (e) => setErr(errorText(e))); }, []);
@@ -29,27 +33,45 @@ export default function AccreditorPanel() {
 
   return (
     <>
-      <PageHeader eyebrow={L("Akreditori", "Accreditor")} title={L("Institucionet", "Institutions")} sub={L("Çdo ndryshim statusi regjistrohet si version i ri. Certifikatat e regjistruara më parë ruajnë statusin e asaj dite.", "Every status change is registered as a new version. Certificates registered earlier keep that day's status.")} />
+      <section className="u-welcome u-enter" aria-labelledby="acc-title">
+        <div>
+          <p className="u-eyebrow">{L("Akreditori", "Accreditor")} · {me?.orgName}</p>
+          <h1 id="acc-title">{greeting(lang)}. {L("Mbikëqyrni institucionet.", "Oversee the institutions.")}</h1>
+          <p>{L("Çdo ndryshim statusi regjistrohet si version i ri në Registry. Certifikatat e regjistruara më parë ruajnë statusin e asaj dite.", "Every status change is registered as a new version in the Registry. Certificates registered earlier keep that day's status.")}</p>
+        </div>
+      </section>
       {err && <div className="u-alert err" role="alert">{err}</div>}
       {ok && <div className="u-alert ok" role="status">{ok}</div>}
 
-      <div className="u-stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        {issuers === null && !err
-          ? [0, 1, 2].map((i) => <div key={i} className="u-skel block" />)
-          : STATS.map((x) => (
-              <div key={x.st} className="u-stat" style={{ cursor: "default" }}>
-                <span className={`u-stat-ico ${x.tone}`} aria-hidden><x.icon size={16} /></span>
-                <b>{count(x.st)}</b><span>{SL[x.st]}</span>
-              </div>
-            ))}
+      <div className="u-kpis u-enter-2">
+        <Kpi icon={Building2} tone="dark" label={L("Institucione gjithsej", "Institutions in total")} value={issuers === null ? null : issuers.length} />
+        <Kpi icon={CircleCheck} tone="ok" label={SL.accredited} value={issuers === null ? null : count("accredited")} share={issuers?.length ? count("accredited") / issuers.length : 0} />
+        <Kpi icon={CirclePause} tone="warn" label={SL.suspended} value={issuers === null ? null : count("suspended")} share={issuers?.length ? count("suspended") / issuers.length : 0} />
+        <Kpi icon={CircleX} tone="err" label={SL.withdrawn} value={issuers === null ? null : count("withdrawn")} share={issuers?.length ? count("withdrawn") / issuers.length : 0} />
       </div>
+      {issuers && issuers.length > 0 && (
+        <div className="u-card u-enter-3">
+          <div className="u-section-title"><div><b>{L("Gjendja e regjistrit", "State of the register")}</b><small>{L("Shpërndarja e institucioneve sipas statusit aktual", "Institutions by current status")}</small></div></div>
+          <div className="u-distro" role="img" aria-label={L("Shpërndarja sipas statusit", "Distribution by status")}>
+            <span style={{ width: `${(count("accredited") / issuers.length) * 100}%`, background: "var(--ok)" }} />
+            <span style={{ width: `${(count("suspended") / issuers.length) * 100}%`, background: "#e6a23c" }} />
+            <span style={{ width: `${(count("withdrawn") / issuers.length) * 100}%`, background: "var(--err)" }} />
+          </div>
+          <ul className="u-legend" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
+            <li><i style={{ background: "var(--ok)" }} />{SL.accredited}<b>{count("accredited")}</b></li>
+            <li><i style={{ background: "#e6a23c" }} />{SL.suspended}<b>{count("suspended")}</b></li>
+            <li><i style={{ background: "var(--err)" }} />{SL.withdrawn}<b>{count("withdrawn")}</b></li>
+          </ul>
+        </div>
+      )}
+      <h2 className="u-h2" style={{ margin: "8px 0 16px" }}>{L("Institucionet", "Institutions")}</h2>
 
       {issuers === null && !err && <div className="u-org-grid">{[0, 1].map((i) => <div key={i} className="u-skel block" style={{ height: 150 }} />)}</div>}
       {issuers && issuers.length === 0 && <div className="u-card u-empty"><b>{L("Asnjë institucion ende", "No institutions yet")}</b>{L("Institucionet shtohen nga seed-i.", "Institutions are added by the seed.")}</div>}
       {issuers && issuers.length > 0 && (
         <div className="u-org-grid">
           {issuers.map((i) => (
-            <article key={i.issuerId} className="u-org-card" aria-label={i.name}>
+            <article key={i.issuerId} className={`u-org-card ${i.status}`} aria-label={i.name}>
               <header>
                 <span className="u-org-ava" aria-hidden>{i.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}</span>
                 <div style={{ minWidth: 0 }}><h3>{i.name}</h3><span className="u-mono u-muted">{i.issuerId}</span></div>
@@ -118,7 +140,7 @@ function StatusDialog({ issuer, onClose, onDone }: { issuer: IssuerSummary; onCl
   }
 
   return (
-    <Dialog title={L(`Statusi i ${issuer.name}`, `Status of ${issuer.name}`)} onClose={busy ? () => {} : onClose}>
+    <Dialog icon={<Settings2 size={22} />} title={L(`Statusi i ${issuer.name}`, `Status of ${issuer.name}`)} onClose={busy ? () => {} : onClose}>
       <p className="u-muted" style={{ marginTop: 0 }}>{L(`Tani: ${SL[issuer.status]}. Certifikatat e reja pas këtij ndryshimi do të dalin të kuqe nëse statusi nuk është "i akredituar".`, `Now: ${SL[issuer.status]}. New certificates after this change will show red unless the status is "accredited".`)}</p>
       {err && <div className="u-alert err" role="alert">{err}</div>}
       <div className="u-grid2" style={{ gridTemplateColumns: "1fr" }}>

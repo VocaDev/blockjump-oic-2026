@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { api } from "@/lib/api/client";
-import { FileBadge, FileSpreadsheet, Plus, RefreshCw, Search } from "lucide-react";
+import { Ban, BadgeCheck, FileBadge, FileSpreadsheet, Files, PencilLine, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
-import { CertStatusBadge, Skeleton, useTitle } from "./_ui/components";
+import { CertStatusBadge, Skeleton, useStatusLabel, useTitle } from "./_ui/components";
 import { errorText } from "./_ui/hooks";
 import { useLang } from "./_ui/lang";
+import { useIssuerMe } from "./_ui/me-context";
+import { BarChart, Donut, Kpi } from "./_ui/viz";
+import { greeting, lastMonths } from "./_ui/greet";
 import { NotAccreditedBanner } from "./_ui/NotAccreditedBanner";
 import { ProofPanel } from "./_ui/ProofPanel";
 import { useOwnIssuer } from "./_ui/useOwnIssuer";
@@ -21,8 +24,10 @@ const match: Record<Filter, (c: CertSummary) => boolean> = {
 };
 
 export default function IssuerDashboard() {
-  const { L } = useLang();
-  useTitle(L("Certifikatat", "Certificates"));
+  const { L, lang } = useLang();
+  const me = useIssuerMe();
+  const SL = useStatusLabel();
+  useTitle(L("Paneli", "Dashboard"));
   const issuer = useOwnIssuer();
   const [certs, setCerts] = useState<CertSummary[] | null>(null);
   const [err, setErr] = useState("");
@@ -48,6 +53,14 @@ export default function IssuerDashboard() {
       .sort((a, b) => b.issuedOn.localeCompare(a.issuedOn));
   }, [certs, q, filter]);
 
+  const months = useMemo(() => {
+    const ms = lastMonths(lang, 6);
+    return ms.map((m) => ({ label: m.label, value: (certs ?? []).filter((c) => c.issuedOn.startsWith(m.key)).length }));
+  }, [certs, lang]);
+  const recent = useMemo(() => [...(certs ?? [])].sort((a, b) => b.issuedOn.localeCompare(a.issuedOn) || b.version - a.version).slice(0, 5), [certs]);
+  const confirmed = (certs ?? []).filter((c) => c.readBack).length;
+  const total = counts.all || 1;
+
   // The proof panel starts on the newest certificate, so the page never opens empty.
   useEffect(() => { if (!sel && certs?.length) setSel([...certs].sort((a, b) => b.issuedOn.localeCompare(a.issuedOn))[0].code); }, [certs, sel]);
 
@@ -66,16 +79,27 @@ export default function IssuerDashboard() {
 
   return (
     <>
-      <div className="u-page-head">
+      <section className="u-welcome u-enter" aria-labelledby="welcome-title">
         <div>
-          <h1 className="u-h1">{L("Certifikatat", "Certificates")}</h1>
-          <p className="u-sub" style={{ margin: 0 }}>{issuer?.name ? `${issuer.name}. ` : ""}{L("Çdo certifikatë ka një kod QR që punëdhënësit e kontrollojnë falas.", "Every certificate has a QR code that employers check for free.")}</p>
+          <p className="u-eyebrow">{issuer?.name ?? me?.orgName}</p>
+          <h1 id="welcome-title">{greeting(lang)}, {me?.email.split("@")[0]}.</h1>
+          <p>{L("Lëshoni diploma me kod QR, ndiqni gjendjen e tyre dhe shihni provën në zinxhir për secilën.", "Issue diplomas with a QR code, follow their status and see the on-chain proof for each one.")}</p>
+          {issuer && (
+            <span className={`u-welcome-status ${issuer.status === "accredited" ? "" : issuer.status === "suspended" ? "warn" : "bad"}`}><i aria-hidden />{SL[issuer.status]} · v{issuer.version}</span>
+          )}
+          <div className="u-row">
+            <Link href="/issuer/issue" className="u-btn cyan"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
+            <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Certifikatat e klasës", "Class certificates")}</Link>
+          </div>
         </div>
-        <div className="u-row" style={{ gap: 8 }}>
-          <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Certifikatat e klasës", "Class certificates")}</Link>
-          <Link href="/issuer/issue" className="u-btn"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
-        </div>
-      </div>
+        <svg className="u-welcome-art" viewBox="0 0 340 220" aria-hidden>
+          <defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stopColor="#4a6cff" stopOpacity=".2" /><stop offset="1" stopColor="#3edcff" stopOpacity=".8" /></linearGradient></defs>
+          {[[40, 170], [110, 120], [180, 150], [250, 80], [310, 110]].map(([x, y], i, a) => i < a.length - 1 ? <line key={i} x1={x} y1={y} x2={a[i + 1][0]} y2={a[i + 1][1]} stroke="url(#wl)" strokeWidth="2" /> : null)}
+          {[[40, 170], [110, 120], [180, 150], [250, 80], [310, 110]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="14" fill="#3edcff" opacity=".12" /><circle cx={x} cy={y} r="5" fill={i === 3 ? "#3edcff" : "#a9bbff"} /></g>)}
+          <rect x="200" y="20" width="120" height="46" rx="12" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)" />
+          <circle cx="222" cy="43" r="9" fill="#3edcff" /><rect x="238" y="35" width="66" height="6" rx="3" fill="rgba(255,255,255,.5)" /><rect x="238" y="46" width="44" height="5" rx="2.5" fill="rgba(255,255,255,.25)" />
+        </svg>
+      </section>
 
       <NotAccreditedBanner issuer={issuer} />
       {err && (
@@ -84,15 +108,49 @@ export default function IssuerDashboard() {
         </div>
       )}
 
-      {/* Ledger strip: the counts are also the filter. */}
-      <div className="u-ledger" role="group" aria-label={L("Filtro sipas gjendjes", "Filter by status")}>
-        {FILTERS.map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} disabled={certs === null}>
-            <span className="u-ledger-n">{certs === null ? "–" : counts[k]}</span>
-            <span className="u-ledger-l">{label}</span>
-          </button>
-        ))}
+      {/* KPI tiles: real counts from GET /api/certs; they also filter the table. */}
+      <div className="u-kpis u-enter-2" role="group" aria-label={L("Filtro sipas gjendjes", "Filter by status")}>
+        <Kpi icon={Files} tone="dark" label={L("Të gjitha certifikatat", "All certificates")} value={certs === null ? null : counts.all} share={certs ? confirmed / total : 0} pressed={filter === "all"} onClick={() => setFilter("all")} disabled={certs === null} />
+        <Kpi icon={BadgeCheck} tone="ok" label={L("Aktive", "Active")} value={certs === null ? null : counts.active} share={counts.active / total} pressed={filter === "active"} onClick={() => setFilter("active")} disabled={certs === null} />
+        <Kpi icon={PencilLine} tone="warn" label={L("Të korrigjuara", "Corrected")} value={certs === null ? null : counts.corrected} share={counts.corrected / total} pressed={filter === "corrected"} onClick={() => setFilter("corrected")} disabled={certs === null} />
+        <Kpi icon={Ban} tone="err" label={L("Të revokuara", "Revoked")} value={certs === null ? null : counts.revoked} share={counts.revoked / total} pressed={filter === "revoked"} onClick={() => setFilter("revoked")} disabled={certs === null} />
       </div>
+
+      {certs && certs.length > 0 && (
+        <div className="u-cols u-enter-3">
+          <section className="u-card" style={{ marginBottom: 0 }} aria-labelledby="chart-title">
+            <div className="u-section-title"><div><b id="chart-title">{L("Lëshimet sipas muajit", "Issued per month")}</b><small>{L("Gjashtë muajt e fundit, sipas datës së lëshimit", "Last six months, by issue date")}</small></div></div>
+            <BarChart data={months} label={L("Certifikata të lëshuara sipas muajit", "Certificates issued per month")} />
+            <div className="u-sep" style={{ margin: "18px 0" }}>{L("Gjendja", "Status")}</div>
+            <Donut
+              total={counts.all}
+              centerLabel={L("gjithsej", "total")}
+              label={L("Shpërndarja sipas gjendjes", "Distribution by status")}
+              parts={[
+                { label: L("Aktive", "Active"), value: counts.active - counts.corrected, color: "#0a9b6c" },
+                { label: L("Të korrigjuara", "Corrected"), value: counts.corrected, color: "#e6a23c" },
+                { label: L("Të revokuara", "Revoked"), value: counts.revoked, color: "#d92a4b" },
+              ]}
+            />
+            <p className="u-muted" style={{ margin: "14px 0 0" }}>{L(`${confirmed} nga ${counts.all} të konfirmuara nga zinxhiri (lexim pas shkrimit).`, `${confirmed} of ${counts.all} confirmed by the chain (read back after writing).`)}</p>
+          </section>
+          <section className="u-card" style={{ marginBottom: 0 }} aria-labelledby="recent-title">
+            <div className="u-section-title"><div><b id="recent-title">{L("Aktiviteti i fundit", "Recent activity")}</b><small>{L("Certifikatat më të reja", "Newest certificates")}</small></div><Sparkles size={18} style={{ color: "var(--blue-600)" }} aria-hidden /></div>
+            <ul className="u-feed">
+              {recent.map((c) => (
+                <li key={c.code}>
+                  <span className={`dot ${c.status === "revoked" ? "err" : c.version > 1 ? "warn" : "ok"}`} aria-hidden>{c.status === "revoked" ? <Ban size={14} /> : c.version > 1 ? <PencilLine size={14} /> : <BadgeCheck size={14} />}</span>
+                  <Link href={`/issuer/certs/${encodeURIComponent(c.code)}`} style={{ minWidth: 0 }}>
+                    <b>{c.holderName}</b>
+                    <span>{c.status === "revoked" ? L("U revokua", "Revoked") : c.version > 1 ? L(`U korrigjua (v${c.version})`, `Corrected (v${c.version})`) : L("U lëshua", "Issued")} · {c.programme}</span>
+                  </Link>
+                  <time className="u-num">{c.issuedOn}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
 
       <div className="u-dash">
         <div className="u-card flush" style={{ marginBottom: 0 }}>
@@ -101,6 +159,9 @@ export default function IssuerDashboard() {
               <div className="u-search">
                 <Search size={16} aria-hidden />
                 <input className="u-input" type="search" placeholder={L("Kodi, emri ose programi", "Code, name or programme")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={L("Kërko certifikata", "Search certificates")} />
+              </div>
+              <div className="u-chips" role="group" aria-label={L("Filtro sipas gjendjes", "Filter by status")}>
+                {FILTERS.map(([k, label]) => <button key={k} type="button" className="u-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}<span className="n">{counts[k]}</span></button>)}
               </div>
               <span className="u-muted" aria-live="polite">{L(`${shown.length} nga ${certs.length}`, `${shown.length} of ${certs.length}`)}</span>
             </div>

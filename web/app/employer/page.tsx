@@ -4,7 +4,8 @@ import { api } from "@/lib/api/client";
 import type { BulkCheckResult } from "@/lib/api/types";
 import type { SelectedDocument } from "@/lib/checks/documents";
 import { MAX_FILES, MAX_ROWS } from "@/lib/checks/input";
-import { Download, FileSpreadsheet, Play, Sparkles } from "lucide-react";
+import { BadgeCheck, Download, FileSpreadsheet, Play, Rows3, Sparkles, TriangleAlert } from "lucide-react";
+import { Kpi } from "../issuer/_ui/viz";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
 import { dataRows, download, EXAMPLE_CSV, toCsv } from "./csv";
@@ -49,10 +50,11 @@ export default function BulkCheckPage() {
   const s = res ? summary(res.rows) : null;
   return (
     <>
-      <h1 className="vr-h1">{t("emp.nav.check")}</h1>
-      <p className="vr-sub">{t("emp.check.intro")}</p>
-      <section className="vr-card">
-        <div className="vr-row" style={{ marginBottom: 10 }}>
+      <p className="u-eyebrow">{t("emp.title")}</p>
+      <h1 className="u-h1">{t("emp.nav.check")}</h1>
+      <p className="u-sub">{t("emp.check.intro")}</p>
+      <section className="u-card">
+        <div className="u-row" style={{ marginBottom: 10 }}>
           <input
             ref={file}
             type="file"
@@ -69,38 +71,38 @@ export default function BulkCheckPage() {
               setErr("");
             }}
           />
-          <button className="vr-btn ghost" type="button" disabled={busy} onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
-          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="vr-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>}
+          <button className="u-btn ghost" type="button" disabled={busy} onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
+          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="u-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>}
         </div>
-        {files.length > 0 && <ul className="vr-list">
+        {files.length > 0 && <ul style={{ listStyle: "none", margin: "0 0 12px", padding: 0 }}>
           {files.map((entry, i) => {
             const update = (patch: Partial<SelectedDocument>) => {
               setFiles(files.map((f, index) => index === i ? {...f, ...patch} : f));
               setRes(null);
             };
-            return <li key={i}>
-              <div className="body">
+            return <li key={i} className="u-row" style={{ gap: 14, padding: "10px 0", borderBottom: "1px solid var(--line)", alignItems: "center" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <strong style={{overflowWrap:"anywhere"}}>{entry.file.name}</strong>
-                {/\.pdf$/i.test(entry.file.name) && <div className="vr-row" style={{marginTop: 6}}>
-                  <select className="vr-btn ghost small" aria-label={t("emp.check.pdfMode", {file: entry.file.name})}
+                {/\.pdf$/i.test(entry.file.name) && <div className="u-row" style={{marginTop: 6, gap: 8}}>
+                  <select className="u-select" style={{ width: "auto", minHeight: 34, padding: "0 10px", fontSize: 13 }} aria-label={t("emp.check.pdfMode", {file: entry.file.name})}
                     value={entry.mode} disabled={busy} onChange={e => update({mode: e.target.value as SelectedDocument["mode"]})}>
                     <option value="certificate">{t("emp.check.certificate")}</option>
                     <option value="reference">{t("emp.check.reference")}</option>
                   </select>
-                  {entry.mode === "certificate" && <input className="vr-input" style={{maxWidth: 250, fontSize: 13, padding: 7}}
+                  {entry.mode === "certificate" && <input className="u-input" style={{maxWidth: 250, fontSize: 13, padding: 7}}
                     aria-label={t("emp.check.knownCode", {file: entry.file.name})} placeholder={t("emp.check.optionalCode")}
                     value={entry.code} disabled={busy} maxLength={120} onChange={e => update({code: e.target.value})} />}
                 </div>}
               </div>
-              <button type="button" className="vr-btn ghost small" disabled={busy} aria-label={t("emp.check.remove", {file: entry.file.name})}
+              <button type="button" className="u-btn ghost small" disabled={busy} aria-label={t("emp.check.remove", {file: entry.file.name})}
                 onClick={() => {setFiles(files.filter((_, index) => index !== i)); setRes(null);}}>{t("pdf.clear")}</button>
             </li>;
           })}
         </ul>}
-        <label htmlFor="csv" className="vr-hint" style={{ display: "block", marginBottom: 4 }}>{t("emp.check.paste")}</label>
+        <label htmlFor="csv" className="u-muted" style={{ display: "block", marginBottom: 4 }}>{t("emp.check.paste")}</label>
         <textarea
           id="csv"
-          className="vr-textarea"
+          className="u-textarea u-mono"
           value={text}
           disabled={busy}
           maxLength={200000}
@@ -108,27 +110,27 @@ export default function BulkCheckPage() {
           placeholder={"code,holder_name\nURA-7K2M-9QXD,Arta K."}
           spellCheck={false}
         />
-        {err && <p className="vr-err" role="alert">{err}</p>}
-        <div className="vr-row" style={{ marginTop: 10 }}>
-          <button className="vr-btn" onClick={run} disabled={busy || (!rows.length && !files.length)}>
-            {busy ? <><span className="vr-spin" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {files.length ? t("emp.check.runFiles") : t("emp.check.run", { n: rows.length })}</>}
+        {err && <p className="u-alert err" role="alert">{err}</p>}
+        <div className="u-row" style={{ marginTop: 10 }}>
+          <button className="u-btn primary" onClick={run} disabled={busy || (!rows.length && !files.length)}>
+            {busy ? <><span className="u-spinner" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {files.length ? t("emp.check.runFiles") : t("emp.check.run", { n: rows.length })}</>}
           </button>
         </div>
       </section>
 
       {res && s && (
-        <section className="vr-card" aria-live="polite">
-          <div className="vr-stats">
-            <div className="vr-stat"><div className="n">{s.n}</div><div className="l">{t("emp.stat.rows")}</div></div>
-            <div className="vr-stat green"><div className="n">{s.valid}</div><div className="l">{t("emp.stat.ok")}</div></div>
-            <div className={`vr-stat ${s.problems ? "red" : ""}`}><div className="n">{s.problems}</div><div className="l">{t("emp.stat.problems")}</div></div>
+        <section className="u-card" aria-live="polite">
+          <div className="u-kpis" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+            <Kpi icon={Rows3} tone="dark" label={t("emp.stat.rows")} value={s.n} />
+            <Kpi icon={BadgeCheck} tone="ok" label={t("emp.stat.ok")} value={s.valid} share={s.n ? s.valid / s.n : 0} />
+            <Kpi icon={TriangleAlert} tone={s.problems ? "err" : "blue"} label={t("emp.stat.problems")} value={s.problems} share={s.n ? s.problems / s.n : 0} />
           </div>
-          <div className="vr-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
+          <div className="u-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
             <div>
               <strong>{t("emp.check.summary", s)}</strong>
-              <div className="vr-hint" style={{ margin: 0 }}>{t("emp.check.saved", { id: res.checkId })}</div>
+              <div className="u-muted" style={{ margin: 0 }}>{t("emp.check.saved", { id: res.checkId })}</div>
             </div>
-            <button className="vr-btn ghost small" onClick={() => download(`${res.checkId}.csv`, toCsv(res.rows))}><Download size={14} aria-hidden /> {t("emp.check.export")}</button>
+            <button className="u-btn ghost small" onClick={() => download(`${res.checkId}.csv`, toCsv(res.rows))}><Download size={14} aria-hidden /> {t("emp.check.export")}</button>
           </div>
           <RowsTable rows={res.rows} />
         </section>

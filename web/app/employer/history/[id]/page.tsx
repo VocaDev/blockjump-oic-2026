@@ -21,20 +21,20 @@ export default function SavedCheckPage({ params }: { params: Promise<{ id: strin
   }, [id]);
   return (
     <>
-      <Link className="vr-link" href="/employer/history">← {t("emp.history.back")}</Link>
-      <h1 className="vr-h1" style={{ marginTop: 10 }}>{id}</h1>
-      {err && <p className="vr-err" role="alert">{err}</p>}
-      {!c && !err && <p className="vr-hint"><span className="vr-spin" aria-hidden />{t("emp.loading")}</p>}
+      <Link className="u-back" href="/employer/history">← {t("emp.history.back")}</Link>
+      <h1 className="u-h1" style={{ marginTop: 10 }}>{id}</h1>
+      {err && <p className="u-alert err" role="alert">{err}</p>}
+      {!c && !err && <p className="u-muted"><span className="u-spinner" aria-hidden />{t("emp.loading")}</p>}
       {c && (
         <>
-          <p className="vr-sub">{time(c.createdAt)} · {t("emp.check.summary", summary(c.rows))}</p>
-          <section className="vr-card">
-            <div className="vr-row" style={{ justifyContent: "flex-end", marginBottom: 6 }}>
-              <button className="vr-btn ghost small" onClick={() => download(`${c.checkId}.csv`, toCsv(c.rows))}>{t("emp.check.export")}</button>
+          <p className="u-sub">{time(c.createdAt)} · {t("emp.check.summary", summary(c.rows))}</p>
+          <section className="u-card">
+            <div className="u-row" style={{ justifyContent: "flex-end", marginBottom: 6 }}>
+              <button className="u-btn ghost small" onClick={() => download(`${c.checkId}.csv`, toCsv(c.rows))}>{t("emp.check.export")}</button>
             </div>
             <RowsTable rows={c.rows} />
           </section>
-          <details className="vr-card">
+          <details className="u-card">
             <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t("emp.history.input")}</summary>
             <pre className="vr-mono" style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>{c.inputCsv}</pre>
           </details>

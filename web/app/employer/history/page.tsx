@@ -20,15 +20,15 @@ export default function HistoryPage() {
   }, []);
   return (
     <>
-      <h1 className="vr-h1">{t("emp.nav.history")}</h1>
-      <p className="vr-sub">{t("emp.history.intro")}</p>
-      {err && <p className="vr-err" role="alert">{err}</p>}
-      {!list && !err && <p className="vr-hint"><span className="vr-spin" aria-hidden />{t("emp.loading")}</p>}
+      <h1 className="u-h1">{t("emp.nav.history")}</h1>
+      <p className="u-sub">{t("emp.history.intro")}</p>
+      {err && <p className="u-alert err" role="alert">{err}</p>}
+      {!list && !err && <p className="u-muted"><span className="u-spinner" aria-hidden />{t("emp.loading")}</p>}
       {list && list.length === 0 && (
-        <section className="vr-card vr-empty"><span className="ic"><Inbox size={22} aria-hidden /></span>{t("emp.history.empty")}</section>
+        <section className="u-card u-empty"><span className="ic"><Inbox size={22} aria-hidden /></span>{t("emp.history.empty")}</section>
       )}
       {list && list.length > 0 && (
-        <section className="vr-card">
+        <section className="u-card">
           <ul className="vr-list">
             {list.map((c) => (
               <li key={c.checkId}>
@@ -37,7 +37,7 @@ export default function HistoryPage() {
                   <strong className="vr-mono" style={{ fontSize: 13.5 }}>{c.checkId}</strong>
                   <div className="meta">{time(c.createdAt)} · {t("emp.history.rows", { n: c.rowCount })}</div>
                 </span>
-                <Link className="vr-btn ghost small" href={`/employer/history/${encodeURIComponent(c.checkId)}`}>{t("emp.open")} <ArrowRight size={14} aria-hidden /></Link>
+                <Link className="u-btn ghost small" href={`/employer/history/${encodeURIComponent(c.checkId)}`}>{t("emp.open")} <ArrowRight size={14} aria-hidden /></Link>
               </li>
             ))}
           </ul>

@@ -1,0 +1,95 @@
+"use client";
+// Interactive demonstration: runs the real verdict engine (lib/verify decideVerdict, through mockOutcome) on the
+// demo samples that ship with the app, and animates the same three checks the real verify page performs.
+// Clearly labelled as demo data; the full result opens on /v/MOCK-…
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Blocks, Check, Database, Fingerprint, Minus, ShieldAlert, ShieldCheck, ShieldX, X } from "lucide-react";
+import { mockOutcome } from "@/lib/verify/mock";
+import type { VerifyOutcome } from "@/lib/verify/types";
+import { useI18n } from "@/lib/i18n";
+import { noteLine, TONE } from "@/components/verdict/labels";
+
+const SAMPLES = ["MOCK-VALID", "MOCK-CHANGED", "MOCK-REVOKED", "MOCK-FORGED"] as const;
+
+export function VerifyDemo() {
+  const { t, time, lang } = useI18n();
+  const L = (sq: string, en: string) => (lang === "sq" ? sq : en);
+  const [code, setCode] = useState<(typeof SAMPLES)[number]>("MOCK-VALID");
+  const [step, setStep] = useState(0); // 0..3 checks running, 4 = verdict
+  const [res, setRes] = useState<VerifyOutcome | null>(null);
+  const timers = useRef<number[]>([]);
+
+  const label: Record<(typeof SAMPLES)[number], string> = useMemo(() => ({
+    "MOCK-VALID": t("verdict.valid"), "MOCK-CHANGED": t("verdict.changed"), "MOCK-REVOKED": t("verdict.revoked"), "MOCK-FORGED": t("verdict.forged"),
+  }), [t]);
+
+  useEffect(() => {
+    timers.current.forEach(clearTimeout);
+    setRes(null); setStep(0);
+    const out = mockOutcome(code);
+    const fast = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const d = fast ? 0 : 520;
+    timers.current = [1, 2, 3, 4].map((s) => window.setTimeout(() => { setStep(s); if (s === 4) setRes(out); }, d * s));
+    return () => timers.current.forEach(clearTimeout);
+  }, [code]);
+
+  const tone = res ? TONE[res.verdict] : "grey";
+  const found = (res?.advanced.certVersions.length ?? 1) > 0;
+  const chainOk = res ? res.advanced.certVersions.every((v) => v.chainOk) : true;
+  const STEPS = [
+    { icon: Database, t: t("verify.step.record") },
+    { icon: Fingerprint, t: t("verify.step.hash") },
+    { icon: Blocks, t: t("verify.step.chain") },
+  ];
+  const stateOf = (i: number) => (step <= i ? (step === i ? "run" : "wait") : i === 2 && res && (!found || !chainOk) ? "bad" : "ok");
+  const lines = res ? res.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf") : [];
+  const Icon = tone === "green" ? ShieldCheck : tone === "amber" ? ShieldAlert : ShieldX;
+
+  return (
+    <div className="d-wrap">
+      <div className="d-tabs" role="tablist" aria-label={L("Zgjidhni një shembull", "Choose a sample")}>
+        {SAMPLES.map((c) => (
+          <button key={c} role="tab" aria-selected={code === c} className={`d-tab t-${TONE[c === "MOCK-VALID" ? "valid" : c === "MOCK-CHANGED" ? "changed" : c === "MOCK-REVOKED" ? "revoked" : "forged"]}`} onClick={() => setCode(c)}>
+            <i aria-hidden />{label[c]}
+          </button>
+        ))}
+      </div>
+      <div className="d-panel" role="tabpanel">
+        <div className="d-left">
+          <div className="d-code"><span>{L("Kodi", "Code")}</span><b className="u-mono">{code}</b></div>
+          <ol className="d-steps">
+            {STEPS.map((s, i) => {
+              const st = stateOf(i);
+              return (
+                <li key={i} className={st}>
+                  <span className="ic">{st === "ok" ? <Check size={15} strokeWidth={3} /> : st === "bad" ? <X size={15} strokeWidth={3} /> : st === "run" ? <span className="d-spin" /> : <s.icon size={15} />}</span>
+                  <span>{s.t}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="d-note">{L("Motori i vërtetë i verifikimit, mbi shembuj demo që vijnë me aplikacionin.", "The real verification engine, on demo samples that ship with the app.")}</p>
+        </div>
+        <div className={`d-result tone-${tone} ${res ? "show" : ""}`} aria-live="polite">
+          {res ? (
+            <>
+              <span className="d-ico"><Icon size={30} /></span>
+              <h3>{t(`verdict.${res.verdict}`)}</h3>
+              <p>{t(`verdict.${res.verdict}.line`, { issuer: res.issuerName ?? "—" })}</p>
+              {lines.length > 0 && <ul>{lines.slice(0, 2).map((n, i) => <li key={i}>{noteLine(n, t, time)}</li>)}</ul>}
+              <dl>
+                {res.programme && <><dt>{t("field.programme")}</dt><dd>{res.programme}</dd></>}
+                <dt>{t("field.issuer")}</dt><dd>{res.issuerName ?? "—"}</dd>
+                <dt>{t("history.title")}</dt><dd>{res.versions.length}</dd>
+              </dl>
+              <Link className="u-btn ghost small" href={`/v/${code}`}>{L("Hap rezultatin e plotë", "Open the full result")}<ArrowRight size={14} className="arrow" aria-hidden /></Link>
+            </>
+          ) : (
+            <div className="d-wait"><Minus size={20} aria-hidden /><span>{t("verify.checking")}</span></div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

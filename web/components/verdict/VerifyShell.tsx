@@ -1,32 +1,22 @@
 "use client";
-// T1/T3 (Tringa): public page frame: logo, language switch, footer. No login anywhere under /v.
+// T1/T3 (Tringa): public page frame. No login anywhere under /v.
+// v3: the same public navigation and footer as the landing page, so verifying feels like part of one product.
 import type { ReactNode } from "react";
-import { I18nProvider, LangSwitch, useI18n } from "@/lib/i18n";
-import { Footer, Logo } from "./Brand";
+import { I18nProvider } from "@/lib/i18n";
+import { PublicFooter, PublicNav } from "@/app/_landing/PublicChrome";
+import "@/app/issuer/_ui/ui.css";
+import "@/app/_landing/landing.css";
 import "./verdict.css";
-
-function Frame({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
-  return (
-    <div className="vr-shell">
-      <header className="vr-top">
-        <div className="vr-top-inner">
-          <Logo href="/v" />
-          <span className="vr-tag">{t("app.tagline")}</span>
-          <span className="vr-spacer" />
-          <LangSwitch />
-        </div>
-      </header>
-      <main className="vr-main" id="main">{children}</main>
-      <Footer text={t("app.footer")} />
-    </div>
-  );
-}
 
 export function VerifyShell({ children }: { children: ReactNode }) {
   return (
     <I18nProvider>
-      <Frame>{children}</Frame>
+      <div className="vr-shell">
+        <div className="vr-backdrop" aria-hidden />
+        <PublicNav tone="dark" />
+        <main className="vr-main" id="main">{children}</main>
+        <PublicFooter />
+      </div>
     </I18nProvider>
   );
 }

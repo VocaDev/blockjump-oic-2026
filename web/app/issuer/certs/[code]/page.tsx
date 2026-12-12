@@ -6,11 +6,13 @@ import { toast } from "sonner";
 import { Ban, FileBadge, PencilLine, SearchX, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
 import type { CertSummary } from "@/lib/api/types";
-import { CertStatusBadge, CopyButton, Dialog, PdfButton, QrImage, Skeleton, Spinner, useTitle } from "../../_ui/components";
+import { CertStatusBadge, CopyButton, Dialog, PdfButton, Skeleton, Spinner, useTitle } from "../../_ui/components";
 import { errorText } from "../../_ui/hooks";
 import { PageHeader } from "../../_ui/kit";
 import { ProofPanel } from "../../_ui/ProofPanel";
 import { useLang } from "../../_ui/lang";
+import { Diploma } from "../../_ui/Diploma";
+import { useIssuerMe } from "../../_ui/me-context";
 
 type Mode = "revoke" | "correct" | null;
 
@@ -22,6 +24,7 @@ export default function CertDetail() {
   const [ok, setOk] = useState("");
   const [mode, setMode] = useState<Mode>(null);
   const { L } = useLang();
+  const me = useIssuerMe();
   const [rev, setRev] = useState(0); // bumps the proof panel after a new version
   useTitle(decoded);
 
@@ -58,19 +61,24 @@ export default function CertDetail() {
 
       <div className="u-split">
         <div>
-          <div className="u-card">
-            <div className="u-section-title"><b>{L("Të dhënat", "Details")}</b></div>
-            <div className="u-ticket">
-              <QrImage text={cert.verifyUrl} size={168} />
-              <dl className="u-dl">
-                <dt>{L("Mbajtësi", "Holder")}</dt><dd>{cert.holderName}</dd>
-                <dt>{L("Programi", "Programme")}</dt><dd>{cert.programme}</dd>
-                <dt>{L("Lëshuar më", "Issued on")}</dt><dd className="u-mono">{cert.issuedOn}</dd>
-                {cert.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd className="u-mono">{cert.expiresOn}</dd></>}
-                <dt>{L("Versioni", "Version")}</dt><dd>v{cert.version}</dd>
-                <dt>{L("Verifikimi", "Verification")}</dt>
-                <dd><a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a><CopyButton text={cert.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} /></dd>
-              </dl>
+          <Diploma
+            issuerName={me?.orgName ?? ""}
+            holderName={cert.holderName}
+            programme={cert.programme}
+            issuedOn={cert.issuedOn}
+            code={cert.code}
+            verifyUrl={cert.verifyUrl}
+            version={cert.version}
+            tone={!cert.readBack ? "pending" : revoked ? "bad" : cert.version > 1 ? "warn" : "ok"}
+            statusLabel={!cert.readBack ? L("Pa konfirmim zinxhiri", "Not confirmed on chain") : revoked ? L("Revokuar", "Revoked") : cert.version > 1 ? L(`Korrigjuar (v${cert.version})`, `Corrected (v${cert.version})`) : L("Aktive", "Active")}
+            stamp={revoked ? L("Revokuar", "Revoked") : undefined}
+          />
+          <div className="u-card" style={{ marginTop: 18 }}>
+            <div className="u-section-title"><div><b>{L("Lidhja e verifikimit", "Verification link")}</b><small>{L("Kjo është lidhja që hap kodi QR. Ndajeni me mbajtësin ose punëdhënësin.", "This is the link the QR code opens. Share it with the holder or the employer.")}</small></div></div>
+            {cert.expiresOn && <p className="u-muted" style={{ margin: "0 0 8px" }}>{L("Vlen deri më", "Valid through")} <span className="u-mono">{cert.expiresOn}</span></p>}
+            <div className="u-row" style={{ gap: 8 }}>
+              <a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a>
+              <CopyButton text={cert.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} />
             </div>
           </div>
           {revoked ? (
@@ -122,7 +130,7 @@ function ChangeDialog({ mode, cert, onClose, onDone }: { mode: "revoke" | "corre
   }
 
   return (
-    <Dialog title={revoke ? L(`Revoko ${cert.code}`, `Revoke ${cert.code}`) : L(`Korrigjo ${cert.code}`, `Correct ${cert.code}`)} onClose={busy ? () => {} : onClose}>
+    <Dialog icon={revoke ? <Ban size={22} /> : <PencilLine size={22} />} tone={revoke ? "err" : "warn"} title={revoke ? L(`Revoko ${cert.code}`, `Revoke ${cert.code}`) : L(`Korrigjo ${cert.code}`, `Correct ${cert.code}`)} onClose={busy ? () => {} : onClose}>
       <p className="u-muted" style={{ marginTop: 0 }}>
         {revoke
           ? L("Revokimi shton një version të ri në Regjistër. Nuk mund të zhbëhet, dhe arsyeja do të shihet nga kushdo që e verifikon.", "Revoking adds a new version to the Registry. It cannot be undone, and anyone who verifies will see the reason.")

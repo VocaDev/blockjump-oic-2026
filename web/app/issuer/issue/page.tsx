@@ -11,7 +11,8 @@ import { PdfPreview } from "../_ui/PdfPreview";
 import { api, MOCK } from "@/lib/api/client";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
 import { isDate, validExpiry } from "@/lib/certs/dates";
-import { CopyButton, PdfButton, QrImage, Spinner, useTitle } from "../_ui/components";
+import { CopyButton, PdfButton, Spinner, useTitle } from "../_ui/components";
+import { Diploma } from "../_ui/Diploma";
 import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
@@ -108,19 +109,23 @@ export default function IssuePage() {
           </div>
           {done.warning && <div className="u-alert warn" role="status" style={{ marginTop: 16 }}>{done.warning}</div>}
           {!done.readBack && <div className="u-alert err" role="alert" style={{ marginTop: 16 }}>{L("Zinxhiri ende nuk e ka konfirmuar shkrimin. Mos ia jepni certifikatën mbajtësit derisa të konfirmohet.", "The chain has not confirmed the write yet. Do not hand the certificate over until it is confirmed.")}</div>}
-          <div className="u-ticket" style={{ marginTop: 20 }}>
-            <QrImage text={done.verifyUrl} size={168} />
-            <div>
-              <div className="u-muted">{L("Kodi i verifikimit", "Verification code")}</div>
-              <div className="u-code-big" style={{ margin: "2px 0 14px" }}>{done.code}<CopyButton text={done.code} /></div>
-              <dl className="u-dl">
-                <dt>{L("Mbajtësi", "Holder")}</dt><dd>{done.holderName}</dd>
-                <dt>{L("Programi", "Programme")}</dt><dd>{done.programme}</dd>
-                {done.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd>{done.expiresOn}</dd></>}
-                <dt>{L("Lidhja", "Link")}</dt>
-                <dd><a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a><CopyButton text={done.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} /></dd>
-              </dl>
-            </div>
+          <div style={{ maxWidth: 620, margin: "24px auto 0" }}>
+            <Diploma
+              issuerName={me?.orgName ?? ""}
+              holderName={done.holderName}
+              programme={done.programme}
+              issuedOn={done.issuedOn}
+              code={done.code}
+              verifyUrl={done.verifyUrl}
+              version={done.version}
+              tone={done.readBack ? "ok" : "pending"}
+              statusLabel={done.readBack ? L("Aktive", "Active") : L("Pa konfirmim zinxhiri", "Not confirmed on chain")}
+            />
+          </div>
+          {done.expiresOn && <p className="u-muted" style={{ textAlign: "center", margin: "12px 0 0" }}>{L("Vlen deri më", "Valid through")} <span className="u-mono">{done.expiresOn}</span></p>}
+          <div className="u-row" style={{ justifyContent: "center", gap: 8, marginTop: 16 }}>
+            <span className="u-serial">{done.code}</span><CopyButton text={done.code} />
+            <CopyButton text={done.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} />
           </div>
           <div className="u-alert info" style={{ marginTop: 18, marginBottom: 0 }}><b>{L("Hapi tjetër:", "Next step:")}</b> {original ? L("Jepini mbajtësit PDF-në origjinale dhe lidhjen ose kodin QR veçmas.", "Give the holder the original PDF and its separate verification link or QR code.") : L("shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap lidhjen e verifikimit.", "download the PDF and give it to the holder. The QR code on the PDF opens the verification link.")}</div>
           <div className="u-actions">
@@ -158,7 +163,7 @@ export default function IssuePage() {
                 {f.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd>{f.expiresOn}</dd></>}
               </dl>
               <div className="u-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                <button className="u-btn lg" onClick={confirm} disabled={busy || !preview} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
+                <button className="u-btn primary lg" onClick={confirm} disabled={busy || !preview} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
                 <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> {L("Ndrysho të dhënat", "Edit details")}</button>
               </div>
               {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.", "The Registry writes a version and we read it back from the chain. This usually takes a few seconds.")}</p>}
@@ -207,7 +212,7 @@ export default function IssuePage() {
             <Field label={L("Vlen deri më", "Valid through")} optional error={fieldErr("expiresOn")} hint={L("Dita e fundit e vlefshmërisë (UTC).", "Last day of validity (UTC).")}>{(a) => <input className="u-input" type="date" {...a} min={f.issuedOn} value={f.expiresOn ?? ""} onChange={set("expiresOn")} />}</Field>
           </div>
           <div className="u-actions">
-            <button className="u-btn lg">{L("Vazhdo te kontrolli", "Continue to check")}</button>
+            <button className="u-btn primary lg">{L("Vazhdo te kontrolli", "Continue to check")}</button>
             <Link href="/issuer" className="u-btn ghost">{L("Anulo", "Cancel")}</Link>
           </div>
         </form>
