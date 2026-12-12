@@ -6,7 +6,8 @@ const clean = {
   code: "URA-ARBE-N234",
   holderHash: "sha256:" + "1999".repeat(16),
   pdfSha256: "0abc1999" + "f".repeat(56),
-  issuerSig: "QXJiZW4gS3Jhc25pcWUgMTk5OQ==",
+  issuerSig: "1999Arben" + "A".repeat(77) + "==", // 64 bytes: a real-shaped ES256 signature
+  organization_key: { public_key: "Arben1999" + "A".repeat(113) + "==" }, // 91 bytes: a real-shaped P-256 SPKI
   issuedOn: "2026-12-12",
   programme: "Nursing Assistant (Level 4)",
 };
@@ -15,6 +16,13 @@ const SECRETS = ["Krasniq", "1999", "9.1", "Arben"];
 describe("personalDataIn", () => {
   it("ignores secrets that only appear by chance inside hashes, signatures, codes and TAR ids", () => {
     expect(personalDataIn(JSON.stringify(clean), SECRETS)).toEqual([]);
+  });
+
+  it("searches issuerSig and public_key when they are not the exact signature or key length", () => {
+    const leak = { ...clean, issuerSig: "Arben", organization_key: { public_key: "QXJiZW4=Arben" } };
+    expect(personalDataIn(JSON.stringify(leak), SECRETS)).toEqual(['$.issuerSig: contains "arben"', '$.organization_key.public_key: contains "arben"']);
+    const b64Name = { ...clean, issuerSig: "Arben1999" + "A".repeat(15) }; // valid base64, but 18 bytes: not a signature
+    expect(personalDataIn(JSON.stringify(b64Name), SECRETS)).toEqual(['$.issuerSig: contains "1999"', '$.issuerSig: contains "arben"']);
   });
 
   it("finds a secret in a decoded value, nested or not, in any letter case", () => {
