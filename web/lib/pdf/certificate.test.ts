@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import jsQR from "jsqr";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { PNG } from "pngjs";
-import { qrMatrix, renderCertificatePdf, type CertificatePdfInput } from "./certificate";
+import { fitText, qrMatrix, renderCertificatePdf, type CertificatePdfInput } from "./certificate";
 
 const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
@@ -91,5 +91,45 @@ describe("renderCertificatePdf (F2)", () => {
   it("rejects a bad issuedOn and a non-image logo", async () => {
     await expect(renderCertificatePdf({ ...input, issuedOn: "12.12.2026" })).rejects.toThrow(/issuedOn/);
     await expect(renderCertificatePdf({ ...input, logo: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9]) })).rejects.toThrow(/logo/);
+  });
+});
+
+describe("long names never overprint (S2)", () => {
+  const longName = "Maria Alexandra Konstantina Papadopoulos-Hoxha Krasniqi von Hohenzollern-Sigmaringen de la Cruz y Fernández Çelaj Ëndrit".slice(0, 120).padEnd(120, "ë");
+  const longProgramme = "Programi i avancuar në Menaxhimin e Bizneseve të Vogla dhe të Mesme me Kujdes të Veçantë për Çështjet Ligjore".slice(0, 100).padEnd(100, "ç");
+  const long = { ...input, holderName: longName, programme: longProgramme };
+
+  it("test data is really 120 and 100 characters", () => {
+    expect(longName).toHaveLength(120);
+    expect(longProgramme).toHaveLength(100);
+  });
+
+  it("fitText: shrinks, then wraps to at most 2 lines inside the width, then ends with an ellipsis", async () => {
+    const doc = await PDFDocument.create();
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const width = 495;
+    const short = fitText("Arta K.", bold, 28, 17, width, 2);
+    expect(short).toEqual({ lines: ["Arta K."], size: 28 });
+    const mid = fitText("Maria Alexandra Konstantina Papadopoulos-Hoxha Krasniqi", bold, 28, 17, width, 2);
+    expect(mid.lines).toHaveLength(1);
+    expect(mid.size).toBeLessThan(28);
+    for (const text of [longName, longProgramme, "X".repeat(200), "ë".repeat(120)]) {
+      const fit = fitText(text, bold, 28, 17, width, 2);
+      expect(fit.lines.length).toBeLessThanOrEqual(2);
+      expect(fit.size).toBeGreaterThanOrEqual(17);
+      for (const line of fit.lines) expect(bold.widthOfTextAtSize(line, fit.size)).toBeLessThanOrEqual(width);
+    }
+    const cut = fitText("W".repeat(200), bold, 28, 17, width, 2);
+    expect(cut.lines).toHaveLength(2);
+    expect(cut.lines[1].endsWith("...")).toBe(true);
+  });
+
+  it("renders one page, deterministic, with ë/ç, in both layouts", async () => {
+    const a = await renderCertificatePdf(long);
+    const b = await renderCertificatePdf({ ...long, logo: tinyPng() });
+    expect(sha256(a)).toBe(sha256(await renderCertificatePdf(long)));
+    expect((await PDFDocument.load(a)).getPageCount()).toBe(1);
+    expect(sha256(a)).not.toBe(sha256(await renderCertificatePdf(input)));
+    expect(b.byteLength).toBeGreaterThan(1000);
   });
 });
