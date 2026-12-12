@@ -24,7 +24,7 @@ export async function getDeps(): Promise<Deps> {
       registry: registryFromEnv(new PgTarIndex(pool)),
       certProfileTar,
       issuerProfileTar,
-      verifyBase: process.env.NEXT_PUBLIC_VERIFY_BASE ?? "http://localhost:3000",
+      verifyBase: process.env.NEXT_PUBLIC_VERIFY_BASE || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000",
       rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? "http://localhost:8545",
       explorerBase: process.env.NEXT_PUBLIC_EXPLORER_BASE || undefined,
     };

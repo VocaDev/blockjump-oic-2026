@@ -1,7 +1,7 @@
 # Ura: 2-minute demo video script (T4, Tringa)
 
-**Length:** 1:55 target, 2:00 hard limit. **Filmed on:** Shadownet (chain 127823), not the local chain (local block times prove nothing).
-**Screens:** laptop (issuer, accreditor, employer) + a phone on mobile data (the QR scan). Record the screen at 1920×1080; phone via screen mirroring.
+**Length:** 1:55 target, 2:00 hard limit. **Target network:** Etherlink Shadownet (chain 127823) if rehearsed. For a local recording, label Anvil 31337 on screen and show the local record history. Only show an explorer link or claim a public transaction after verifying the receipt.
+**Screens:** laptop (issuer, accreditor, employer) + a phone on mobile data for a verified public URL, or a desktop code check for the local-only rehearsal. Record the screen at 1920×1080; phone via screen mirroring.
 **Voice:** English, calm, one sentence per action. Albanian subtitles optional.
 **Never say or show in a headline:** "token", "mint", "blockchain verified". Chain details only in the Advanced panel.
 **Must be said on camera (plan T8):** "The demo regulator is us; one wallet signs all writes."
@@ -9,8 +9,8 @@ Follows the demo story in `docs/PLAN-MVP.md` §1, step by step. If A8/T6 are cut
 
 | # | Time | Story step | What is on screen | What is said |
 |---|---|---|---|---|
-| 0 | 0:00–0:08 | Hook | Title card: "Ura: certificates anyone can check with one scan". Then a printed certificate. | "A course certificate in Kosovo is a PDF and a stamp. An employer abroad cannot check it. Ura fixes that." |
-| 1 | 0:08–0:30 | **Issue** | `/login` → demo button "Staf i kolegjit" (Demo College A) → `/issuer/issue`: holder **Arta K.**, programme *Nursing Assistant (Level 4)*, grade, date → **Issue**. Result: code `URA-…`, QR, "read back from the chain ✓". Download the PDF. | "Staff at Demo College A issue a certificate to Arta. Ura writes it to the Compellio Registry as a record and reads it back from the chain before it says 'issued'. The PDF carries a QR code." |
+| 0 | 0:00–0:08 | Hook | Title card: "Ura: certificates anyone can check with one scan". Then a printed certificate. | "This certificate came with a job application. Was this exact PDF issued by the school, and is it still current?" |
+| 1 | 0:08–0:30 | **Issue** | `/login` → choose "Shkolla ose kursi" in local demo mode, or sign in with the staff account on the hosted app → `/issuer/issue`: select a saved school design, then enter holder **Arta K.**, programme *Nursing Assistant (Level 4)*, grade, date → **Issue**. Result: code `URA-…`, QR, "read back from the chain ✓". Download the PDF. | "Staff at Demo College A issue a certificate to Arta. Ura writes it to the Compellio Registry as a record and reads it back from the chain before it says 'issued'. The PDF carries a QR code." |
 | 2 | 0:30–0:40 | **QR** | Phone camera scans the QR on the printed PDF → `/v/URA-…` opens. No login. | "An employer scans the QR with any phone. No app, no account." |
 | 3 | 0:40–0:55 | **Valid** | Green card "Valid: Demo College A was accredited on the day this was recorded". Tap **Advanced**: TAR id, v1, SHA-256 = checksum on chain ✓, block time, explorer link → opens the Shadownet explorer for 2 s. | "Green. The browser itself re-computed the fingerprint and compared it with the chain. Here is the record, the version, and the block time on the public Shadownet chain." |
 | 4 | 0:55–1:20 | **Verdict changes** | (a) Open the PDF in an editor, change the grade, save, drop it on the verify page → red **Not valid**: "The file does not match the record." (b) Issuer opens another certificate → **Revoke**, reason "issued in error" → verify it: red **Revoked** with reason and time; Versions shows v1 still readable. (c) A corrected certificate: amber **Changed**. | "A forger edits the grade: red, the file does not match. The college revokes another certificate: red, with the reason and the time, and the first version stays readable. A corrected one shows amber." |
@@ -18,7 +18,7 @@ Follows the demo story in `docs/PLAN-MVP.md` §1, step by step. If A8/T6 are cut
 | 6 | 1:40–1:52 | **Bulk** | `/login` → "Punëdhënësi" → `/employer`: upload a 5-row CSV → per-row results + name match → **Export CSV** → "Saved checks" → "Activity log" shows the check. | "An employer checks a whole list at once: verdict and name match per row, saved, and logged." |
 | 7 | 1:52–1:58 | Close | Language switch SQ → EN → DE on the verify page, then the end card: repo URL, hosted verify URL (if T7 is done), team names. | "In Albanian, English and German. Ura: one scan, in Kosovo and abroad." |
 
-**If the hosted URL (T7) is not done:** in beat 2 scan a QR that points to the laptop's LAN address, and in beat 7 drop the words "and abroad". Say nothing about hosting.
+For a mobile-data scan, film on the live Render app after completing [the hosted setup](../docs/HOSTED-DEMO.md). Use the same permanent URL for issuing and scanning. If the team uses a static Vercel verifier, export and redeploy after each filmed write before recording its verification shot. Claim mobile verification abroad only after a successful mobile-data scan.
 
 ## Shot list / prep (night before)
 - [ ] Shadownet seed done (A9); note the codes of B1, B2, the revoked and the corrected certificate from the seed log.

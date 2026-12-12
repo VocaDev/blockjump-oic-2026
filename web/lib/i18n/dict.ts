@@ -32,7 +32,8 @@ export function formatTime(lang: Lang, at: string | number | null | undefined): 
 /** A YYYY-MM-DD claim (issuedOn) as a date only, no time zone shift. */
 export function formatDay(lang: Lang, ymd: string | undefined): string {
   if (!ymd) return "—";
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
-  if (!m) return ymd;
-  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
+  const date = new Date(`${ymd}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime())) return ymd;
+  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }

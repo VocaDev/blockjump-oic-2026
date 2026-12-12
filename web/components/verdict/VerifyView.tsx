@@ -1,7 +1,7 @@
 "use client";
 // T5 (Tringa): runs the check in the browser and shows the result.
 // Record from the API (or the static index / an evidence file), bytes re-hashed here, chain read here.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
@@ -25,11 +25,22 @@ const DIP_TONE: Record<Tone, DiplomaTone> = { green: "ok", amber: "warn", red: "
 /** NEXT_PUBLIC_API_MOCK=1: no chain is running, so a pretend chain is used and the page says so. */
 const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
 
-async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined): Promise<VerifyResponse> {
+type CheckResult = VerifyResponse | { ok: false; error: "absent"; code: string };
+
+async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean): Promise<CheckResult> {
   const sample = code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
   if (sample) return { ok: true, result: sample };
   const source: RecordSource = bundle ? "bundle" : RECORD_SOURCE;
-  const fetchRecord = bundle ? async () => bundle : recordFetcher(source);
+  let fetchRecord = bundle ? async () => bundle : recordFetcher(source);
+  if (distinguishAbsent) {
+    try {
+      const record = await fetchRecord(code);
+      if (!record) return { ok: false, error: "absent", code };
+      fetchRecord = async () => record;
+    } catch (e) {
+      return { ok: false, error: "record_unavailable", code, message: e instanceof Error ? e.message : String(e) };
+    }
+  }
   return verifyCertificate(code, {
     fetchRecord,
     chainFor: async (rec) => (API_MOCK ? mockChainFromRecord(rec) : browserChain(rec)),
@@ -38,18 +49,22 @@ async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRe
   });
 }
 
-export function VerifyView({ code, bundle, showAnother = true }: { code: string; bundle?: PublicRecord; showAnother?: boolean }) {
+export function VerifyView({ code, bundle, initialFile, absent, showAnother = true }: {
+  code: string; bundle?: PublicRecord; initialFile?: DroppedFile; absent?: ReactNode; showAnother?: boolean;
+}) {
   const { t, day } = useI18n();
-  const [res, setRes] = useState<VerifyResponse | null>(null);
+  const [res, setRes] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(true);
-  const [file, setFile] = useState<DroppedFile | null>(null);
+  const [file, setFile] = useState<DroppedFile | null>(initialFile ?? null);
+  const distinguishAbsent = !!initialFile;
   const run = useRef(0);
 
   const go = useCallback(
     async (f: DroppedFile | null) => {
       const mine = ++run.current;
       setBusy(true);
-      const r = await check(code, f?.bytes, bundle).catch(
+      setRes(null);
+      const r = await check(code, f?.bytes, bundle, distinguishAbsent).catch(
         (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: String(e), code }),
       );
       if (mine === run.current) {
@@ -57,7 +72,7 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
         setBusy(false);
       }
     },
-    [code, bundle],
+    [code, bundle, distinguishAbsent],
   );
 
   useEffect(() => {
@@ -69,6 +84,8 @@ export function VerifyView({ code, bundle, showAnother = true }: { code: string;
   const sample = code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
   const bundleUrl =
     res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
+
+  if (res && !res.ok && res.error === "absent") return <>{absent ?? t("lookup.unknown")}</>;
 
   return (
     <div>

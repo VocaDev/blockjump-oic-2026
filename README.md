@@ -1,4 +1,79 @@
-# BlockJump Open Innovation Challenges 2026
+# Ura: certificates anyone can check with one scan (BlockJump OIC 2026, C1)
+
+An issuer records each certificate as a TAR on the **Compellio Registry**; anyone checks it by QR or code, with no account.
+The browser re-computes SHA-256 of the exact record bytes and compares them with `getChecksum()` read from the chain,
+and also checks "valid on the day" against a versioned issuer-accreditation TAR.
+
+## Run it (judges)
+
+For the hosted demo on Tringa’s Render and Supabase accounts, follow [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render. Every QR points to the live verification page.
+
+Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
+
+```bash
+git clone <this repo> ura && cd ura
+docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
+docker compose logs seed            # prints the six demo codes and the verdict each must show
+```
+Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
+
+| Account | Role | Lands on |
+|---|---|---|
+| `admin@college-a.demo` / `staff@college-a.demo` | issuer admin / staff | `/issuer`: issue, revoke, correct, PDF with QR |
+| `admin@college-b.demo` / `staff@college-b.demo` | issuer (Demo College B, suspended by the seed) | `/issuer` with a warning banner |
+| `accreditor@demo.ura` | accreditor | `/accreditor`: suspend / re-accredit an issuer |
+| `hr@employer.demo` | employer (verifier) | `/employer`: bulk CSV check, saved checks, activity log |
+
+The public check needs no login: **http://localhost:3000/v** (type a code; `ura 7k2m 9qxd` works) or scan a certificate's QR.
+Registry Swagger: http://localhost:6060/swagger.
+
+Tests (with the stack up):
+```bash
+(cd web && npm ci)
+node scripts/smoke.mjs              # stack up, chain read, PDF deterministic, engine says valid/forged
+node scripts/story.test.mjs         # the 6-step demo story, end to end (same as the video)
+(cd web && npx vitest run && npm run test:int)   # unit + integration tests
+node scripts/secret-scan.mjs        # no private key except the public Anvil test key
+```
+CI (`.github/workflows/smoke.yml`) runs all of these on every push.
+
+**Shadownet** (Etherlink testnet, chain 127823) instead of the local chain: put a funded key in `.env` as `SHADOWNET_PRIVATE_KEY`, then
+`docker compose -f docker-compose.yml -f docker-compose.shadownet.yml up -d --build`. The demo video is filmed there.
+
+## What works, what is mocked, what is not built
+
+| Area | Status |
+|---|---|
+| Registry POST (issue) and PUT (revoke, correct, issuer status) with chain read-back after **every** write; a 201 alone is never success | **Works** (A4, A7) |
+| `@context` profile TARs (issuer, certificate) registered by the seed and used by every record | **Works** (A5) |
+| Deterministic certificate PDF with QR; its SHA-256 is in the certificate TAR (binds the grade, which never goes on chain) | **Works** (F2) |
+| Public verify `/v/[code]`: browser re-hashes every version, reads `totalVersions`, `getChecksum`, `owner` and the `Updated` event block time; 5 verdicts (valid, changed, revoked, forged, not accredited on the day); PDF drop; Advanced panel; sq/en/de | **Works** (T1–T5) |
+| "Valid on the day": issuer status taken from the last ISSUER version recorded at or before the certificate's first version | **Works** (T2, seed B1/B2) |
+| Login with seeded accounts, sessions in Postgres, 4 roles; demo-login buttons with `DEMO_MODE=1` | **Works** (A6) |
+| Employer bulk CSV check (same engine on the server), name match, saved checks, audit log | **Works** (A8, T6) |
+| Issuer CSV bulk issue | **Works** (F6) |
+| Evidence bundle download (`/api/bundle/:code`) and its check on `/v`; public index export for a hosted page (`scripts/export-public.mjs`) | **Works** (A11) |
+| Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Ura proxy") | **Works** |
+| `NEXT_PUBLIC_API_MOCK=1`: the UI runs on JSON mocks with a pretend chain (yellow banner says so) | **Mocked**: development only, never in the demo |
+| Accreditor identity: the demo regulator is us; one wallet signs all writes | **Mocked** (stated limit) |
+| Per-issuer signing keys / JWS, key rotation (`organization_key` field present, not used) | **Not built** |
+| Registry DELETE and `/sd` (broken in v0.0.9) | **Not built** |
+| Email delivery, SSO, API keys, webhooks, LMS connectors | **Not built** |
+
+Personal data: names, birth dates and grades never go on chain. A certificate TAR holds `holderHash = SHA-256(salt|name|dob)` with a
+random salt kept only in our database, and the PDF hash. All demo data is made up.
+
+Code map: `web/lib/registry` (Registry client, write queue, read-back) · `web/lib/verify` (verdict engine) · `web/lib/tar` (TAR builders) ·
+`web/lib/certs` (issue/revoke/correct/public record) · `web/lib/checks` (bulk check, audit) · `web/app/v` (public check) ·
+`web/app/issuer`, `web/app/accreditor`, `web/app/employer` · `scripts/` (seed, smoke, story, export, secret scan) · plan: `docs/PLAN-MVP.md`.
+
+Licence: MIT (`LICENSE`); third-party licences in `THIRD_PARTY_LICENSES.md`.
+
+---
+
+# Background: how we chose the idea (research notes)
+
+## The competition: BlockJump Open Innovation Challenges 2026
 
 **Status: Top 3: OraZero (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
 

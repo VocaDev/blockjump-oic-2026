@@ -1,44 +1,16 @@
 // T6 (Tringa): small CSV helpers for the employer bulk check (input preview, export). RFC 4180 quoting.
 import type { BulkRow } from "@/lib/api/types";
 
-/** Splits CSV text into rows of cells; handles quotes, "" escapes, CRLF and a UTF-8 BOM. */
-export function parseCsv(text: string): string[][] {
-  const s = text.replace(/^﻿/, "");
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (quoted) {
-      if (c === '"' && s[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"' && cell === "") quoted = true;
-    else if (c === "," || c === ";") { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && s[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += c;
-  }
-  if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim() !== ""));
-}
-
-/** Data rows (header `code,holder_name` dropped if present). */
-export function dataRows(text: string): { code: string; holderName: string }[] {
-  const rows = parseCsv(text);
-  if (rows[0] && /^\s*code\s*$/i.test(rows[0][0] ?? "")) rows.shift();
-  return rows.map((r) => ({ code: (r[0] ?? "").trim(), holderName: (r[1] ?? "").trim() }));
-}
+export { parseCsv, dataRows } from "@/lib/checks/csv";
 
 const q = (v: string) => (/[",\r\n;]/.test(v) || /^[=+\-@]/.test(v) ? `"${(/^[=+\-@]/.test(v) ? "'" : "") + v.replace(/"/g, '""')}"` : v);
 
 /** Export of a checked list. `=`/`+`/`-`/`@` at the start are neutralised (no formula injection in Excel). */
 export function toCsv(rows: BulkRow[]): string {
-  const head = ["row", "code", "holder_name", "verdict", "name_match", "reasons"];
+  const head = ["row", "code", "holder_name", "verdict", "name_match", "reasons", "source", "check_type", "pdf_result", "pdf_sha256"];
   const lines = rows.map((r) =>
-    [String(r.row), r.code, r.holderName, r.verdict, r.nameMatch === null ? "" : r.nameMatch ? "yes" : "no", r.reasons.join("; ")].map(q).join(","),
+    [String(r.row), r.code, r.holderName, r.verdict, r.nameMatch === null ? "" : r.nameMatch ? "yes" : "no", r.reasons.join("; "),
+      r.source ?? "", r.pdfSha256 ? "certificate_pdf" : "code_reference", r.pdf ?? "", r.pdfSha256 ?? ""].map(q).join(","),
   );
   return "﻿" + [head.join(","), ...lines].join("\r\n") + "\r\n";
 }

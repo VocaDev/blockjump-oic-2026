@@ -20,17 +20,31 @@ export async function apiRecord(code: string): Promise<PublicRecord | null> {
 
 let staticIndex: Promise<Record<string, PublicRecord>> | null = null;
 /** /public-index.json: `{ "<code>": PublicRecord }` or `{ "records": { ... } }` or `[PublicRecord, ...]`. */
-export async function staticRecord(code: string, url = "/public-index.json"): Promise<PublicRecord | null> {
+async function staticRecords(url: string): Promise<Record<string, PublicRecord>> {
   staticIndex ??= fetch(url, { cache: "no-store" }).then(async (r) => {
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return indexFrom(await r.json());
   });
   try {
-    return (await staticIndex)[code] ?? null;
+    return await staticIndex;
   } catch (e) {
     staticIndex = null; // retry next time
     throw e;
   }
+}
+
+export async function staticRecord(code: string, url = "/public-index.json"): Promise<PublicRecord | null> {
+  return (await staticRecords(url))[code] ?? null;
+}
+
+/** Candidates only. VerifyView checks the selected version's bytes and on-chain checksum. */
+export async function pdfCandidates(hash: string): Promise<string[]> {
+  if (RECORD_SOURCE !== "static") return (await api.publicPdfCodes(hash)).codes;
+  const records = await staticRecords("/public-index.json");
+  return Object.values(records).filter(record => record.cert.versions.some(version => {
+    try { return JSON.parse(version.raw)?.pdfSha256?.toLowerCase() === hash; }
+    catch { return false; }
+  })).map(record => record.code);
 }
 
 export function indexFrom(json: unknown): Record<string, PublicRecord> {

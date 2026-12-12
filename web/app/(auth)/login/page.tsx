@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Briefcase, Building2, Eye, EyeOff, Landmark, Lock, Mail, ScanLine, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Building2, Eye, EyeOff, Lock, Mail, ScanLine, type LucideIcon } from "lucide-react";
 import { api, MOCK } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { errorText, homeFor } from "../../issuer/_ui/hooks";
@@ -25,9 +25,7 @@ export default function LoginPage() {
   const { L } = useLang();
   useTitle(L("Hyrja", "Sign in"));
   const DEMO: { role: Role; label: string; hint: string; icon: LucideIcon }[] = [
-    { role: "issuer_admin", label: L("Admin i kolegjit", "College admin"), hint: L("lëshon, revokon, sheh akreditimin", "issues, revokes, sees accreditation"), icon: Building2 },
-    { role: "issuer_staff", label: L("Staf i kolegjit", "College staff"), hint: L("lëshon dhe revokon", "issues and revokes"), icon: Users },
-    { role: "accreditor", label: L("Akreditori", "Accreditor"), hint: L("pezullon ose akrediton kolegjet", "suspends or accredits colleges"), icon: Landmark },
+    { role: "issuer_admin", label: L("Shkolla ose kursi", "School or course"), hint: L("stafi lëshon dhe menaxhon certifikatat", "staff issue and manage certificates"), icon: Building2 },
     { role: "verifier", label: L("Punëdhënësi", "Employer"), hint: L("kontrollon lista certifikatash", "checks lists of certificates"), icon: Briefcase },
   ];
 

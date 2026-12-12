@@ -12,7 +12,7 @@ export default function IssuerLayout({ children }: { children: ReactNode }) {
   const nav: NavItem[] = [
     { href: "/issuer", label: L("Certifikatat", "Certificates"), icon: FileBadge },
     { href: "/issuer/issue", label: L("Lësho certifikatë", "Issue certificate"), icon: Plus },
-    { href: "/issuer/bulk", label: L("Lëshim me CSV", "Bulk issue (CSV)"), icon: FileSpreadsheet },
+    { href: "/issuer/bulk", label: L("Certifikatat e klasës", "Class certificates"), icon: FileSpreadsheet },
   ];
   // Staff never see the accreditation or staff pages (F1 "Done when").
   if (me?.role === "issuer_admin") {

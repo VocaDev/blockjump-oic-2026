@@ -42,7 +42,7 @@ Limits: AKK decisions are scanned images, so I read only 1 (QAP Prishtinë). Sea
 | Gov "ICT for Growth" programme | Ministry hands out certificates to 100s of trainees per round (272 in 2023) | n/a | me.rks-gov.net [25] | ⚠️ |
 
 - Not found anywhere (my search, title-level): Credly or Accredible issuers in Kosovo ❓; Kutia, Jakamo (no hits at all) ❓.
-- Pattern: nobody I checked shows a verify link or QR. "Verification" is the reader's problem: phone the school.
+- The first search did not establish how these schools handle verification. A follow-up identified live lookup services at Tectigon, TenTen and KITC. See the [course-provider findings and pilot questions](kosovo-course-providers.md).
 
 ## 3. Pain evidence
 

@@ -81,9 +81,13 @@ ok(withCookiePage.status === 200, "page /issuer with a cookie -> 200");
 const pub = await call("GET", "/api/public/records/URA-7K2M-9QXD");
 ok(pub.status !== 401 && pub.status !== 403, "the public record never needs a login", `status ${pub.status}`);
 
-const demo = await call("POST", "/api/auth/demo", { body: { role: "accreditor" } });
-if (DEMO) ok(demo.status === 200 && demo.data?.role === "accreditor" && !!sessionOf(demo), "DEMO_MODE=1: demo login as accreditor -> 200");
-else ok(demo.status === 404, "DEMO_MODE off: demo login -> 404");
+for (const role of ["issuer_admin", "verifier", "accreditor", "issuer_staff"]) {
+  const demo = await call("POST", "/api/auth/demo", { body: { role } });
+  if (!DEMO) ok(demo.status === 404, "Demo login disabled for " + role);
+  else if (role === "issuer_admin" || role === "verifier")
+    ok(demo.status === 200 && demo.data?.role === role && !!sessionOf(demo), "Public demo login for " + role);
+  else ok(demo.status === 400 && !sessionOf(demo), "Password sign-in required for " + role);
+}
 
 const out = await call("POST", "/api/auth/logout", { cookie: cookies.verifier });
 ok(out.status === 200, "logout -> 200");

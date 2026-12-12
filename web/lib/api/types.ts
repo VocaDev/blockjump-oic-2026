@@ -5,7 +5,7 @@
 
 // ---- §2.1 types (verbatim) ----
 export type Role = "accreditor" | "issuer_admin" | "issuer_staff" | "verifier";
-export type Verdict = "valid" | "changed" | "revoked" | "forged" | "not_accredited_on_day";
+export type Verdict = "valid" | "changed" | "revoked" | "expired" | "forged" | "not_accredited_on_day";
 /** raw = exact bytes of Registry /version/raw/{id}:{n} */
 export type VersionBytes = { n: number; raw: string; blockNumber: number };
 export type PublicRecord = {
@@ -17,6 +17,7 @@ export type PublicRecord = {
   issuer: { tarId: string; name: string; versions: VersionBytes[] };
 };
 export type CertSummary = {
+  documentSource?: "issuer_upload";
   code: string;
   tarId: string;
   version: number;
@@ -24,6 +25,7 @@ export type CertSummary = {
   holderName: string;
   programme: string;
   issuedOn: string;
+  expiresOn?: string;
   verifyUrl: string;
   pdfUrl: string;
   readBack: boolean;
@@ -42,6 +44,7 @@ export type VerifyResult = {
   code: string;
   programme?: string;
   issuedOn?: string;
+  expiresOn?: string;
   recordedAt?: string;
   issuerName?: string;
   issuerStatusOnDay?: string;
@@ -54,16 +57,23 @@ export type BulkRow = {
   row: number;
   code: string;
   holderName: string;
-  verdict: Verdict | "error";
+  verdict: Verdict | "error" | "unregistered" | "no_reference";
   nameMatch: boolean | null;
   reasons: string[];
+  source?: string;
+  pdfSha256?: string;
+  pdf?: VerifyResult["pdf"];
+  issue?: CheckIssue;
 };
+export type CheckIssue = "no_reference" | "no_fingerprint" | "unsupported" | "unreadable" | "too_large" | "too_complex" | "lookup_failed";
+export type CheckInput = { code: string; holderName: string; source?: string; pdfSha256?: string; issue?: CheckIssue };
 export type Me = { id: string; email: string; role: Role; orgId: string; orgName: string };
 
 // ---- Request bodies and inline shapes from the §2.1 endpoint table ----
 export type LoginBody = { email: string; password: string };
 export type DemoLoginBody = { role: Role };
 export type IssueCertBody = {
+  templateId?: string;
   holderName: string;
   /** YYYY-MM-DD; only its hash (with a salt) goes on chain */
   holderDob: string;
@@ -72,11 +82,13 @@ export type IssueCertBody = {
   grade: string;
   /** YYYY-MM-DD */
   issuedOn: string;
+  /** Last valid day, inclusive in UTC. Omit for certificates without expiry. */
+  expiresOn?: string;
 };
 export type UpdateCertBody = { action: "revoke" | "correct"; reason: string; grade?: string };
 export type IssuerStatus = IssuerSummary["status"];
 export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef: string };
-export type BulkCheckBody = { csv: string };
+export type BulkCheckBody = { csv: string } | { rows: CheckInput[] };
 export type BulkCheckResult = { checkId: string; rows: BulkRow[] };
 export type SavedCheckSummary = { checkId: string; createdAt: string; rowCount: number };
 export type SavedCheck = BulkCheckResult & { createdAt: string; inputCsv: string };

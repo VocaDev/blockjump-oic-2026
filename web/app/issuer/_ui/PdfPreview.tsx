@@ -12,12 +12,15 @@ export function PdfPreview({ bytes, label }: { bytes: Uint8Array | null; label: 
   useEffect(() => {
     if (!bytes) return;
     let cancelled = false;
+    let loadingTask: import("pdfjs-dist").PDFDocumentLoadingTask | undefined;
     setState("loading");
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
+        if (cancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-        const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+        loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+        const doc = await loadingTask.promise;
         const page = await doc.getPage(1);
         const width = box.current?.clientWidth || 500;
         const base = page.getViewport({ scale: 1 });
@@ -33,7 +36,7 @@ export function PdfPreview({ bytes, label }: { bytes: Uint8Array | null; label: 
         if (!cancelled) setState("error");
       }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; void loadingTask?.destroy().catch(() => undefined); };
   }, [bytes]);
 
   return (

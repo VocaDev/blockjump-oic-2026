@@ -61,14 +61,22 @@ export function createRegistry(cfg: RegistryConfig) {
   }
 
   /** The read-back: chain version count and checksum must match what we sent. */
-  async function readBack(tarId: string, expectedVersion: number, raw: string): Promise<WriteResult> {
+  async function writeStartBlock(): Promise<bigint> {
+    try {
+      return await chain.getBlockNumber({ cacheTime: 0 });
+    } catch (e) {
+      throw new RegistryError("chain_unreachable", `Could not read the chain head before writing: ${(e as Error).message}`);
+    }
+  }
+
+  async function readBack(tarId: string, expectedVersion: number, raw: string, fromBlock: bigint): Promise<WriteResult> {
     const sha = sha256Hex(raw);
     const { contract } = parseTarId(tarId);
     try {
       const total = await totalVersions(chain, contract);
       if (total !== expectedVersion)
         throw new RegistryError("read_back_failed", `Chain has ${total} version(s) of ${tarId}, expected ${expectedVersion}: the chain write did not happen`);
-      const v = await readVersion(chain, contract, expectedVersion - 1);
+      const v = await readVersion(chain, contract, expectedVersion - 1, fromBlock);
       if (v.checksum.toLowerCase() !== (`0x${sha}` as Hex))
         throw new RegistryError("read_back_failed", `Chain checksum of ${tarId} v${expectedVersion} does not match the bytes we sent`);
       const served = await http("GET", `${API}/version/raw/${encodeURIComponent(`${tarId}:${expectedVersion}`)}`);
@@ -91,10 +99,11 @@ export function createRegistry(cfg: RegistryConfig) {
     async post(data: unknown): Promise<WriteResult> {
       const raw = canonicalJson(data); // throws before anything is sent (floats, odd values)
       return enqueue(async () => {
+        const fromBlock = await writeStartBlock();
         const res = await http("POST", API, raw);
         if (res.status !== 201) throw new RegistryError("registry_error", `Registry POST answered ${res.status}: ${res.text.slice(0, 200)}`);
         const tarId = (JSON.parse(res.text) as { id: string }).id;
-        return readBack(tarId, 1, raw);
+        return readBack(tarId, 1, raw, fromBlock);
       });
     },
 
@@ -109,9 +118,10 @@ export function createRegistry(cfg: RegistryConfig) {
         } catch (e) {
           throw new RegistryError("chain_unreachable", `Chain not reachable before the write: ${(e as Error).message}`);
         }
+        const fromBlock = await writeStartBlock();
         const res = await http("PUT", `${API}/${encodeURIComponent(tarId)}`, raw);
         if (res.status !== 201) throw new RegistryError("registry_error", `Registry PUT answered ${res.status}: ${res.text.slice(0, 200)}`);
-        return readBack(tarId, before + 1, raw);
+        return readBack(tarId, before + 1, raw, fromBlock);
       });
     },
 
@@ -128,10 +138,14 @@ export function createRegistry(cfg: RegistryConfig) {
 
 export type Registry = ReturnType<typeof createRegistry>;
 
+export function registryUrlFromEnv() {
+  return process.env.REGISTRY_URL || (process.env.REGISTRY_HOSTPORT ? `http://${process.env.REGISTRY_HOSTPORT}` : "http://localhost:6060");
+}
+
 /** Registry from the environment (REGISTRY_URL, NEXT_PUBLIC_RPC_URL), as used by the route handlers. */
 export function registryFromEnv(index?: TarIndex): Registry {
   return createRegistry({
-    registryUrl: process.env.REGISTRY_URL ?? "http://localhost:6060",
+    registryUrl: registryUrlFromEnv(),
     rpcUrl: process.env.RPC_URL ?? process.env.NEXT_PUBLIC_RPC_URL ?? "http://localhost:8545",
     index,
   });

@@ -12,6 +12,9 @@ import { useOwnIssuer } from "../_ui/useOwnIssuer";
 import { DropZone, PageHeader, Progress, Stepper } from "../_ui/kit";
 import { useLang } from "../_ui/lang";
 import { CSV_EXAMPLE, CSV_HEADER, parseCsv, type CsvRow } from "./csv";
+import { DesignPicker } from "../_ui/DesignPicker";
+import { Roster } from "./Roster";
+import { BatchDownloads } from "./BatchDownloads";
 
 const MAX_ROWS = 50;
 type Result = { state: "waiting" | "running" | "done" | "error" | "skipped"; cert?: CertSummary; message?: string };
@@ -24,7 +27,11 @@ export default function BulkIssuePage() {
   const [parseErr, setParseErr] = useState("");
   const [results, setResults] = useState<Record<number, Result>>({});
   const [running, setRunning] = useState(false);
-  useTitle(L("Lëshim me CSV", "Bulk issue (CSV)"));
+  const [templateId, setTemplateId] = useState("");
+  const [editingDesign, setEditingDesign] = useState(false);
+  const [mode, setMode] = useState<"roster" | "csv">("roster");
+  const [batch, setBatch] = useState(0);
+  useTitle(L("Certifikatat e klasës", "Class certificates"));
 
   function preview(src: string) {
     setResults({});
@@ -50,7 +57,7 @@ export default function BulkIssuePage() {
     for (const r of rows) {
       if (r.errors.length) continue;
       next[r.row] = { state: "running" }; setResults({ ...next });
-      try { next[r.row] = { state: "done", cert: await api.issueCert(r.body) }; }
+      try { next[r.row] = { state: "done", cert: await api.issueCert({ ...r.body, ...(templateId ? { templateId } : {}) }) }; }
       catch (e) { next[r.row] = { state: "error", message: errorText(e) }; }
       setResults({ ...next });
     }
@@ -71,18 +78,28 @@ export default function BulkIssuePage() {
 
   return (
     <>
-      <Stepper steps={[L("Ngarko", "Upload"), L("Kontrollo", "Check"), L("Lësho", "Issue"), L("Gati", "Done")]} at={at} />
+      <Stepper steps={[L("Përgatit", "Prepare"), L("Kontrollo", "Check"), L("Lësho", "Issue"), L("Gati", "Done")]} at={at} />
       <PageHeader
-        title={L("Lëshim me CSV", "Bulk issue (CSV)")}
-        sub={L("Ngarkoni një listë, e shihni paraprakisht, pastaj çdo rresht lëshohet një nga një me rezultatin e vet.", "Upload a list and preview it; then each row is issued one by one with its own result.")}
-        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={16} aria-hidden /> {L("Shablloni", "Template")}</a>}
+        title={L("Certifikatat e klasës", "Class certificates")}
+        sub={L("Zgjidhni modelin e shkollës dhe listën e klasës. Çdo nxënës merr një PDF me kodin e vet të verifikimit.", "Choose the school’s design and enter a class roster. Each student receives a PDF with an individual verification code.")}
+        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={16} aria-hidden /> {L("Shembull CSV", "CSV example")}</a>}
       />
       <NotAccreditedBanner issuer={issuer} />
+      <fieldset disabled={!!rows} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+        <DesignPicker selected={templateId} onSelect={setTemplateId} onEditChange={setEditingDesign} />
+      </fieldset>
+      {!rows && !editingDesign && <div className="u-actions" style={{ marginBottom: 14 }}>
+        <button className={mode === "roster" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "roster"} onClick={() => { setMode("roster"); setParseErr(""); }}>{L("Lista e klasës", "Class roster")}</button>
+        <button className={mode === "csv" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "csv"} onClick={() => { setMode("csv"); setParseErr(""); }}>{L("Importo CSV", "Import CSV")}</button>
+      </div>}
+      <div hidden={!!rows || editingDesign || mode !== "roster"}>
+        <Roster key={batch} onReview={review => { setRows(review); setParseErr(""); setResults({}); }} />
+      </div>
 
-      {!rows && (
+      {!rows && !editingDesign && mode === "csv" && (
         <div className="u-split">
           <div className="u-card" style={{ marginBottom: 0 }}>
-            <DropZone accept=".csv,text/csv" disabled={running} onFile={onFile} title={L("Tërhiqni skedarin CSV këtu ose klikoni për ta zgjedhur", "Drop a CSV file here or click to choose one")} hint={L(`Deri në ${MAX_ROWS} rreshta. Kolonat: ${CSV_HEADER.join(", ")}`, `Up to ${MAX_ROWS} rows. Columns: ${CSV_HEADER.join(", ")}`)} />
+            <DropZone accept=".csv,text/csv" disabled={running} onFile={onFile} title={L("Tërhiqni skedarin CSV këtu ose klikoni për ta zgjedhur", "Drop a CSV file here or click to choose one")} hint={L(`Deri në ${MAX_ROWS} rreshta. Kolonat: ${CSV_HEADER.join(", ")}. Opsionale: expires_on.`, `Up to ${MAX_ROWS} rows. Columns: ${CSV_HEADER.join(", ")}. Optional: expires_on.`)} />
             <div className="u-sep">{L("ose ngjiteni", "or paste it")}</div>
             <label className="u-field"><span className="u-sr">{L("Teksti CSV", "CSV text")}</span>
               <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={6} placeholder={CSV_EXAMPLE} aria-label={L("Teksti CSV", "CSV text")} />
@@ -118,7 +135,10 @@ export default function BulkIssuePage() {
                 {finished && <span className="u-badge green">{L(`${nDone} u lëshuan`, `${nDone} issued`)}</span>}
                 {finished && nFail > 0 && <span className="u-badge red">{L(`${nFail} dështuan`, `${nFail} failed`)}</span>}
               </div>
-              {!running && <button className="u-btn ghost small" onClick={() => { setRows(null); setText(""); setResults({}); setParseErr(""); }}><RotateCcw size={14} aria-hidden /> {L("Fillo nga e para", "Start over")}</button>}
+              {!running && <button className="u-btn ghost small" onClick={() => {
+                if (finished) { setBatch(n => n + 1); setText(""); }
+                setRows(null); setResults({}); setParseErr("");
+              }}><RotateCcw size={14} aria-hidden /> {finished ? L("Klasë tjetër", "Another class") : L("Ndrysho listën", "Edit list")}</button>}
               {!finished && (
                 <button className="u-btn" onClick={issueAll} disabled={running || valid === 0}>
                   {running && <Spinner />}{running ? L(`Duke lëshuar ${processed}/${valid}…`, `Issuing ${processed}/${valid}…`) : L(`Lësho ${valid}`, `Issue ${valid}`)}
@@ -126,6 +146,7 @@ export default function BulkIssuePage() {
               )}
             </div>
             {(running || finished) && <Progress value={processed} max={valid} label={L("Përparimi i lëshimit", "Issuing progress")} />}
+            {finished && nDone > 0 && <BatchDownloads certs={vals.flatMap(result => result.cert ? [result.cert] : [])} />}
             {finished && (
               <div className={`u-alert ${nFail ? "warn" : "ok"}`} role="status" style={{ margin: 0 }}>
                 {L(`U lëshuan ${nDone} nga ${valid}.`, `${nDone} of ${valid} issued.`)}{nFail ? L(` ${nFail} dështuan: shihni arsyen te rreshti dhe provoni vetëm ata përsëri.`, ` ${nFail} failed: see the reason on each row and retry only those.`) : ""}{" "}
@@ -134,7 +155,7 @@ export default function BulkIssuePage() {
             )}
           </div>
           <table className="u-table stack">
-            <thead><tr><th>#</th><th>{L("Mbajtësi", "Holder")}</th><th>{L("Programi", "Programme")}</th><th>{L("Nota", "Grade")}</th><th>{L("Lëshuar", "Issued")}</th><th>{L("Rezultati", "Result")}</th></tr></thead>
+            <thead><tr><th>#</th><th>{L("Mbajtësi", "Holder")}</th><th>{L("Programi", "Programme")}</th><th>{L("Nota", "Grade")}</th><th>{L("Lëshuar", "Issued")}</th><th>{L("Vlen deri më", "Valid through")}</th><th>{L("Rezultati", "Result")}</th></tr></thead>
             <tbody>
               {rows.map((r) => {
                 const res = results[r.row];
@@ -145,6 +166,7 @@ export default function BulkIssuePage() {
                     <td data-label={L("Programi", "Programme")}>{r.body.programme || "—"}</td>
                     <td data-label={L("Nota", "Grade")}>{r.body.grade || "—"}</td>
                     <td data-label={L("Lëshuar", "Issued")} className="u-mono">{r.body.issuedOn || "—"}</td>
+                    <td data-label={L("Vlen deri më", "Valid through")} className="u-mono">{r.body.expiresOn || "—"}</td>
                     <td data-label={L("Rezultati", "Result")} aria-live="polite">
                       {!res && (r.errors.length ? <span className="u-badge red">{r.errors.join(", ")}</span> : <span className="u-badge grey">{L("Gati", "Ready")}</span>)}
                       {res?.state === "waiting" && <span className="u-badge grey">{L("Në pritje", "Waiting")}</span>}
@@ -152,7 +174,8 @@ export default function BulkIssuePage() {
                       {res?.state === "skipped" && <span className="u-badge red">{L("Kapërcyer", "Skipped")}: {res.message}</span>}
                       {res?.state === "error" && <span className="u-badge red">{L("Dështoi", "Failed")}: {res.message}</span>}
                       {res?.state === "done" && res.cert && (
-                        <Link className="u-link u-mono" href={`/issuer/certs/${encodeURIComponent(res.cert.code)}`}>{res.cert.code}</Link>
+                        <div><Link className="u-link u-mono" href={`/issuer/certs/${encodeURIComponent(res.cert.code)}`}>{res.cert.code}</Link>{" · "}
+                          <a className="u-link" href={res.cert.pdfUrl} download={res.cert.code + ".pdf"}>PDF</a></div>
                       )}
                     </td>
                   </tr>

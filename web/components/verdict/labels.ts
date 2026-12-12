@@ -7,6 +7,7 @@ export const TONE: Record<Verdict | "error", Tone> = {
   valid: "green",
   changed: "amber",
   revoked: "red",
+  expired: "red",
   forged: "red",
   not_accredited_on_day: "red",
   error: "grey",

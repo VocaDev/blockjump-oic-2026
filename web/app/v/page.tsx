@@ -10,6 +10,7 @@ import { looksLikeCode, normCode } from "@/lib/verify/code";
 import { MOCK_CODES } from "@/lib/verify/mock";
 import { isRecord } from "@/lib/verify/source";
 import { VerifyView } from "@/components/verdict/VerifyView";
+import { PdfLookup, UnknownPdf, type SelectedPdf } from "@/components/verdict/PdfLookup";
 
 const SHOW_SAMPLES = process.env.NEXT_PUBLIC_VERIFY_SAMPLES !== "0";
 
@@ -20,6 +21,7 @@ export default function CheckPage() {
   const [err, setErr] = useState("");
   const [bundle, setBundle] = useState<PublicRecord | null>(null);
   const [bundleErr, setBundleErr] = useState("");
+  const [selectedPdf, setSelectedPdf] = useState<SelectedPdf | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -50,13 +52,15 @@ export default function CheckPage() {
 
   const preview = value.trim() && looksLikeCode(value) ? normCode(value) : "";
 
-  if (bundle)
+  if (bundle || selectedPdf)
     return (
       <>
-        <button className="vr-btn ghost small" style={{ marginBottom: 12 }} onClick={() => setBundle(null)}>
+        <button className="vr-btn ghost small" style={{ marginBottom: 12 }} onClick={() => { setBundle(null); setSelectedPdf(null); }}>
           <ArrowLeft size={15} aria-hidden /> {t("verify.another")}
         </button>
-        <VerifyView code={bundle.code} bundle={bundle} showAnother={false} />
+        {selectedPdf
+          ? <VerifyView code={selectedPdf.code} initialFile={selectedPdf.file} absent={<UnknownPdf links={selectedPdf.links} />} showAnother={false} />
+          : <VerifyView code={bundle!.code} bundle={bundle!} showAnother={false} />}
       </>
     );
 
@@ -104,6 +108,7 @@ export default function CheckPage() {
         </div>
       </section>
 
+      <PdfLookup onSelect={setSelectedPdf} />
       <h2 className="vr-sr">{t("how.title")}</h2>
       <ol className="vr-how">
         <li><span className="ic"><ScanLine size={18} aria-hidden /></span><b>{t("how.1.t")}</b><p>{t("how.1.d")}</p></li>

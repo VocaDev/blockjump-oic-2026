@@ -52,5 +52,5 @@ export function withSession(res: NextResponse, user: Me, token?: string) {
   return res;
 }
 
-export const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+export { isDate } from "@/lib/certs/dates";
 export const isText = (s: unknown, max = 200) => typeof s === "string" && s.trim().length > 0 && s.length <= max;

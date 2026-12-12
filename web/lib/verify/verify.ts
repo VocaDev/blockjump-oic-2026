@@ -33,7 +33,7 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
     const sha256 = await sha256Hex(v.raw);
     const inChain = Number.isInteger(v.n) && v.n >= 1 && v.n <= total;
     const chainChecksum = inChain ? strip0x(await chain.getChecksum(contract, v.n - 1)) : null;
-    const event = inChain && Number.isInteger(v.blockNumber) && v.blockNumber >= 0 ? await chain.updatedAt(contract, v.n - 1, v.blockNumber) : null;
+    const event = inChain && Number.isInteger(v.blockNumber) && v.blockNumber >= 0 ? await chain.updatedAt(contract, v.n - 1, v.blockNumber, owner) : null;
     out.push({
       n: v.n,
       raw: v.raw,
@@ -49,8 +49,8 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
 }
 
 /** Reads the chain for every version in the record and builds the Facts. Throws ChainUnreachable if the RPC fails. */
-export async function gatherFacts(code: string, record: PublicRecord | null, chain: ChainReader, pdf?: Uint8Array): Promise<Facts> {
-  const pdfSha256 = pdf ? await sha256Hex(pdf) : undefined;
+export async function gatherFacts(code: string, record: PublicRecord | null, chain: ChainReader, pdf?: Uint8Array, suppliedHash?: string): Promise<Facts> {
+  const pdfSha256 = pdf ? await sha256Hex(pdf) : suppliedHash;
   if (!record) return { code, found: false, chainId: 0, viaProxy: chain.viaProxy, cert: null, issuer: null, pdfSha256 };
   try {
     const [cert, issuer] = await Promise.all([
@@ -61,7 +61,7 @@ export async function gatherFacts(code: string, record: PublicRecord | null, cha
       code,
       found: true,
       chainId: record.chainId,
-      explorerBase: record.explorerBase,
+      explorerBase: record.chainId === 127823 ? "https://shadownet.explorer.etherlink.com" : undefined,
       viaProxy: chain.viaProxy,
       cert,
       issuer: { ...issuer, name: record.issuer.name },
@@ -89,6 +89,8 @@ export type VerifyOptions = {
   /** the chain reader to use for this record (may depend on record.rpcUrl) */
   chainFor: (record: PublicRecord | null) => Promise<ChainReader>;
   pdf?: Uint8Array;
+  /** SHA-256 calculated over the selected PDF by the employer's browser. */
+  pdfSha256?: string;
   recordSource?: RecordSource;
 };
 
@@ -117,7 +119,7 @@ export async function verifyCertificate(code: string, opts: VerifyOptions): Prom
           code,
         };
     }
-    const facts = await gatherFacts(code, record, chain, opts.pdf);
+    const facts = await gatherFacts(code, record, chain, opts.pdf, opts.pdfSha256);
     return { ok: true, result: decideVerdict(facts, { rpc: chain.label, mockChain: chain.mock, recordSource: opts.recordSource ?? "api" }) };
   } catch (e) {
     return { ok: false, error: "chain_unreachable", message: e instanceof Error ? e.message : String(e), code };

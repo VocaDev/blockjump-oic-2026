@@ -33,7 +33,10 @@ export async function seedDemoUsers(pool: Pool): Promise<{ orgs: number; users: 
     orgs += r.rowCount ?? 0;
   }
   let users = 0;
-  const passHash = await hashPassword(DEMO_PASSWORD);
+  const password = process.env.URA_STAFF_PASSWORD || DEMO_PASSWORD;
+  if (process.env.RENDER === "true" && (password.length < 16 || password === DEMO_PASSWORD))
+    throw new Error("Set URA_STAFF_PASSWORD to a private password of at least 16 characters before seeding on Render");
+  const passHash = await hashPassword(password);
   for (const u of DEMO_USERS) {
     const r = await pool.query(
       `INSERT INTO users (id, org_id, email, pass_hash, role) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING`,

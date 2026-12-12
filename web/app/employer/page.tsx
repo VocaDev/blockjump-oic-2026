@@ -1,20 +1,20 @@
 "use client";
-// T6 (Tringa): upload a CSV (code,holder_name) → per-row verdict + name match → saved check → CSV export.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { BulkCheckResult } from "@/lib/api/types";
+import type { SelectedDocument } from "@/lib/checks/documents";
+import { MAX_FILES, MAX_ROWS } from "@/lib/checks/input";
 import { BadgeCheck, Download, FileSpreadsheet, Play, Rows3, Sparkles, TriangleAlert } from "lucide-react";
 import { Kpi } from "../issuer/_ui/viz";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
-import { dataRows, download, EXAMPLE_CSV, requestCsv, toCsv } from "./csv";
+import { dataRows, download, EXAMPLE_CSV, toCsv } from "./csv";
 import { RowsTable, summary } from "./RowsTable";
-
-const MAX_ROWS = 500;
 
 export default function BulkCheckPage() {
   const { t } = useI18n();
   const [text, setText] = useState("");
+  const [files, setFiles] = useState<SelectedDocument[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [res, setRes] = useState<BulkCheckResult | null>(null);
@@ -27,11 +27,19 @@ export default function BulkCheckPage() {
 
   async function run() {
     setErr("");
-    if (rows.length === 0 || rows.every((r) => !r.code)) return setErr(t("emp.check.empty"));
+    if (rows.length === 0 && !files.length) return setErr(t("emp.check.empty"));
     if (rows.length > MAX_ROWS) return setErr(t("emp.check.tooMany", { max: MAX_ROWS }));
     setBusy(true);
     try {
-      setRes(await api.bulkCheck(requestCsv(rows)));
+      const batch = [...rows];
+      if (files.length) {
+        const { documentRows } = await import("@/lib/checks/documents");
+        for (const entry of files) {
+          batch.push(...await documentRows(entry, async hash => (await api.publicPdfCodes(hash)).codes));
+          if (batch.length > MAX_ROWS) return setErr(t("emp.check.tooMany", { max: MAX_ROWS }));
+        }
+      }
+      setRes(await api.bulkCheck(batch));
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -50,34 +58,62 @@ export default function BulkCheckPage() {
           <input
             ref={file}
             type="file"
-            accept=".csv,text/csv,text/plain"
+            accept=".csv,.docx,.xlsx,.pdf"
+            multiple
             hidden
             data-testid="csv-input"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
+            onChange={(e) => {
+              const additions = Array.from(e.target.files ?? []);
               e.target.value = "";
-              if (f) {
-                setText(await f.text());
-                setRes(null);
-              }
+              if (files.length + additions.length > MAX_FILES) return setErr(t("emp.check.fileLimit", {max: MAX_FILES}));
+              setFiles([...files, ...additions.map(file => ({file, mode: "certificate" as const, code: ""}))]);
+              setRes(null);
+              setErr("");
             }}
           />
-          <button className="u-btn ghost" type="button" onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
-          <button className="u-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>
+          <button className="u-btn ghost" type="button" disabled={busy} onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
+          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="u-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>}
         </div>
+        {files.length > 0 && <ul style={{ listStyle: "none", margin: "0 0 12px", padding: 0 }}>
+          {files.map((entry, i) => {
+            const update = (patch: Partial<SelectedDocument>) => {
+              setFiles(files.map((f, index) => index === i ? {...f, ...patch} : f));
+              setRes(null);
+            };
+            return <li key={i} className="u-row" style={{ gap: 14, padding: "10px 0", borderBottom: "1px solid var(--line)", alignItems: "center" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{overflowWrap:"anywhere"}}>{entry.file.name}</strong>
+                {/\.pdf$/i.test(entry.file.name) && <div className="u-row" style={{marginTop: 6, gap: 8}}>
+                  <select className="u-select" style={{ width: "auto", minHeight: 34, padding: "0 10px", fontSize: 13 }} aria-label={t("emp.check.pdfMode", {file: entry.file.name})}
+                    value={entry.mode} disabled={busy} onChange={e => update({mode: e.target.value as SelectedDocument["mode"]})}>
+                    <option value="certificate">{t("emp.check.certificate")}</option>
+                    <option value="reference">{t("emp.check.reference")}</option>
+                  </select>
+                  {entry.mode === "certificate" && <input className="u-input" style={{maxWidth: 250, fontSize: 13, padding: 7}}
+                    aria-label={t("emp.check.knownCode", {file: entry.file.name})} placeholder={t("emp.check.optionalCode")}
+                    value={entry.code} disabled={busy} maxLength={120} onChange={e => update({code: e.target.value})} />}
+                </div>}
+              </div>
+              <button type="button" className="u-btn ghost small" disabled={busy} aria-label={t("emp.check.remove", {file: entry.file.name})}
+                onClick={() => {setFiles(files.filter((_, index) => index !== i)); setRes(null);}}>{t("pdf.clear")}</button>
+            </li>;
+          })}
+        </ul>}
         <label htmlFor="csv" className="u-muted" style={{ display: "block", marginBottom: 4 }}>{t("emp.check.paste")}</label>
         <textarea
           id="csv"
           className="u-textarea u-mono"
           value={text}
+          disabled={busy}
+          maxLength={200000}
           onChange={(e) => { setText(e.target.value); setRes(null); }}
           placeholder={"code,holder_name\nURA-7K2M-9QXD,Arta K."}
           spellCheck={false}
         />
         {err && <p className="u-alert err" role="alert">{err}</p>}
         <div className="u-row" style={{ marginTop: 10 }}>
-          <button className="u-btn primary" onClick={run} disabled={busy || rows.length === 0}>
-            {busy ? <><span className="u-spinner" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {t("emp.check.run", { n: rows.length })}</>}
+          <button className="u-btn primary" onClick={run} disabled={busy || (!rows.length && !files.length)}>
+            {busy ? <><span className="u-spinner" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {files.length ? t("emp.check.runFiles") : t("emp.check.run", { n: rows.length })}</>}
           </button>
         </div>
       </section>

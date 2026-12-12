@@ -46,13 +46,13 @@ export async function readVersions(c: PublicClient, contract: Address): Promise<
 }
 
 /** One version with the block of its `Updated` event (cheaper than readVersions: one log filter). */
-export async function readVersion(c: PublicClient, contract: Address, index: number): Promise<ChainVersion> {
+export async function readVersion(c: PublicClient, contract: Address, index: number, fromBlock: bigint): Promise<ChainVersion> {
   const logs = await c.getContractEvents({
     address: contract,
     abi: tarAbi,
     eventName: "Updated",
     args: { version: BigInt(index) },
-    fromBlock: 0n,
+    fromBlock,
   });
   const log = logs[logs.length - 1];
   if (!log) throw new Error(`No Updated event for version ${index} of ${contract}`);

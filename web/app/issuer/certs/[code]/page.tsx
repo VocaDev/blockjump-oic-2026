@@ -75,6 +75,7 @@ export default function CertDetail() {
           />
           <div className="u-card" style={{ marginTop: 18 }}>
             <div className="u-section-title"><div><b>{L("Lidhja e verifikimit", "Verification link")}</b><small>{L("Kjo është lidhja që hap kodi QR. Ndajeni me mbajtësin ose punëdhënësin.", "This is the link the QR code opens. Share it with the holder or the employer.")}</small></div></div>
+            {cert.expiresOn && <p className="u-muted" style={{ margin: "0 0 8px" }}>{L("Vlen deri më", "Valid through")} <span className="u-mono">{cert.expiresOn}</span></p>}
             <div className="u-row" style={{ gap: 8 }}>
               <a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a>
               <CopyButton text={cert.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} />
@@ -114,16 +115,17 @@ export default function CertDetail() {
 function ChangeDialog({ mode, cert, onClose, onDone }: { mode: "revoke" | "correct"; cert: CertSummary; onClose: () => void; onDone: (c: CertSummary) => void }) {
   const { L } = useLang();
   const [reason, setReason] = useState("");
+  const [replacement, setReplacement] = useState<File>();
   const [grade, setGrade] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const revoke = mode === "revoke";
-  const valid = reason.trim().length >= 3 && (revoke || grade.trim().length > 0);
+  const valid = reason.trim().length >= 3 && (revoke || (grade.trim().length > 0 && (cert.documentSource !== "issuer_upload" || !!replacement)));
 
   async function go() {
     if (!valid) { setErr(revoke ? L("Shkruani arsyen (të paktën 3 shkronja).", "Write the reason (at least 3 letters).") : L("Shkruani notën e re dhe arsyen.", "Write the new grade and the reason.")); return; }
     setBusy(true); setErr("");
-    try { onDone(await api.updateCert(cert.code, { action: mode, reason: reason.trim(), ...(revoke ? {} : { grade: grade.trim() }) })); }
+    try { onDone(await api.updateCert(cert.code, { action: mode, reason: reason.trim(), ...(revoke ? {} : { grade: grade.trim() }) }, replacement)); }
     catch (e) { setErr(errorText(e)); setBusy(false); }
   }
 
@@ -135,6 +137,10 @@ function ChangeDialog({ mode, cert, onClose, onDone }: { mode: "revoke" | "corre
           : L("Korrigjimi shton një version të ri me PDF të re. Verifikuesit shohin \"ndryshuar\" dhe mund ta lexojnë versionin e vjetër.", "Correcting adds a new version with a new PDF. Verifiers see \"changed\" and can read the old version.")}
       </p>
       {err && <div className="u-alert err" role="alert">{err}</div>}
+      {!revoke && cert.documentSource === "issuer_upload" && <label className="u-field">
+        <span>{L("PDF-ja e korrigjuar", "Corrected original PDF")}</span>
+        <input type="file" accept="application/pdf,.pdf" onChange={e => setReplacement(e.target.files?.[0])} />
+      </label>}
       {!revoke && (
         <label className="u-field" style={{ marginBottom: 12 }}><span>{L("Nota e re", "New grade")}</span>
           <input className="u-input" value={grade} onChange={(e) => setGrade(e.target.value)} autoFocus /></label>

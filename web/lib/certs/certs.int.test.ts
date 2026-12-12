@@ -3,6 +3,11 @@
 import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool } from "pg";
+import { PDFDocument } from "pdf-lib";
+import { renderCertificatePdf } from "@/lib/pdf/certificate";
+import { prepareBackground } from "@/lib/templates/background";
+import { defaultLayout } from "@/lib/templates/layout";
+import { createTemplate, reviseTemplate } from "@/lib/templates/store";
 import type { Me } from "@/lib/api/types";
 import { DEMO_USERS, seedDemoUsers } from "@/lib/auth/demo-users";
 import { createChainClient, getChecksum, parseTarId, totalVersions } from "@/lib/chain/client";
@@ -64,7 +69,7 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     }
   }, 120_000);
 
-  const body = { holderName: "Arben Krasniqë", holderDob: "1999-04-17", programme: "Nursing Assistant (Level 4)", grade: "9.1", issuedOn: "2026-12-12" };
+  const body = { holderName: "Arben Krasniqë", holderDob: "1999-04-17", programme: "Nursing Assistant (Level 4)", grade: "9.1", issuedOn: "2026-12-12", expiresOn: "2028-02-29" };
   let code = "";
   let tarId = "";
 
@@ -84,17 +89,44 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     for (const secret of ["Krasniq", "1999", "9.1", "Arben"]) expect(v1.raw).not.toContain(secret);
     expect(v1.raw).toContain('"holderHash":"sha256:');
     const tar = JSON.parse(v1.raw);
+    expect(tar.expiresOn).toBe(body.expiresOn);
     const pdf = await certPdf(d, adminA, code);
     expect(sha(pdf)).toBe(tar.pdfSha256);
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
   }, 90_000);
 
   it("lists only the caller's organisation; another org cannot touch it", async () => {
-    expect((await listCerts(d, staffA)).map((x) => x.code)).toContain(code);
+    expect((await listCerts(d, staffA)).find((x) => x.code === code)?.expiresOn).toBe(body.expiresOn);
     expect((await listCerts(d, adminB)).map((x) => x.code)).not.toContain(code);
     await expect(updateCert(d, adminB, code, { action: "revoke", reason: "x" })).rejects.toMatchObject({ status: 404 });
     await expect(certPdf(d, adminB, code)).rejects.toMatchObject({ status: 404 });
   });
+
+  it("binds each student's exact PDF and keeps the original school design for a later correction", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 480]).drawText("Graduation");
+    const background = await prepareBackground(await doc.save());
+    const design = await createTemplate(pool, adminA.orgId, "Graduation", defaultLayout, background);
+    const batchBody = { ...body, templateId: design.id };
+    await expect(issueCert(d, adminB, batchBody)).rejects.toMatchObject({ status: 404 });
+    const first = await issueCert(d, staffA, batchBody);
+    const second = await issueCert(d, staffA, { ...batchBody, holderName: "Second student" });
+    expect(first.code).not.toBe(second.code);
+    for (const cert of [first, second]) {
+      const bytes = await certPdf(d, staffA, cert.code);
+      const [version] = (await publicRecord(d, cert.code, { audit: false })).cert.versions;
+      expect(JSON.parse(version.raw).pdfSha256).toBe(sha(bytes));
+      expect(version.raw).not.toContain(design.id);
+      expect((await PDFDocument.load(bytes)).getPage(0).getSize()).toEqual({ width: 720, height: 480 });
+    }
+    await reviseTemplate(pool, adminA.orgId, design.id, "Graduation revised", { ...defaultLayout, qr: { x: 25, y: 20, size: 78 } });
+    await expect(issueCert(d, staffA, batchBody)).rejects.toMatchObject({ status: 404 });
+    await updateCert(d, staffA, first.code, { action: "correct", reason: "Corrected grade", grade: "10" });
+    const expected = await renderCertificatePdf({
+      ...body, code: first.code, verifyUrl: first.verifyUrl, grade: "10", issuerName: adminA.orgName,
+    }, { background, layout: defaultLayout });
+    expect(sha(await certPdf(d, staffA, first.code))).toBe(sha(expected));
+  }, 120_000);
 
   it("correct: new PDF hash in v2, status stays active, v1 stays readable", async () => {
     const v1raw = (await publicRecord(d, code, { audit: false })).cert.versions[0].raw;
@@ -104,6 +136,7 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     const rec = await publicRecord(d, code, { audit: false });
     expect(rec.cert.versions.map((v) => v.n)).toEqual([1, 2]);
     const v2 = JSON.parse(rec.cert.versions[1].raw);
+    expect(v2.expiresOn).toBe(body.expiresOn);
     expect(v2).toMatchObject({ status: "active", supersedes: 1, reason: "grade corrected" });
     expect(v2.pdfSha256).not.toBe(before.pdfSha256);
     expect(sha(await certPdf(d, adminA, code))).toBe(v2.pdfSha256);
