@@ -107,7 +107,7 @@ describe("limiter bounds and client address", () => {
     expect(proxyHops("-1")).toBe(1);
     expect(proxyHops("abc")).toBe(1);
   });
-  it("an unknown client (null) is limited by the per-code cap only, with no shared per-IP "unknown" bucket", async () => {
+  it("an unknown client (null) is limited by the per-code cap only, with no shared per-IP bucket", async () => {
     const code = "URA-AAAA-BBBB";
     const blocked = await (async () => {
       for (let i = 0; i < 25; i++) if (!(await checkHolderName(deps, code, "Besa Gashi", null).then(() => true, () => false))) return true;
