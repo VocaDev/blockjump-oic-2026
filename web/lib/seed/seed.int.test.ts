@@ -7,6 +7,7 @@ import { createChainClient, getChecksum, parseTarId, totalVersions } from "@/lib
 import { PgTarIndex } from "@/lib/db/tar-index";
 import { createRegistry } from "@/lib/registry/client";
 import { isVerified } from "@/lib/issuers/details";
+import { personalDataIn } from "@/lib/tar/leaks";
 import { publicRecord } from "@/lib/certs/service";
 import { rpcReader } from "@/lib/verify/chain";
 import { verifyCertificate } from "@/lib/verify/verify";
@@ -67,7 +68,7 @@ const cfg = () => ({ pool, registry: createRegistry({ registryUrl: REGISTRY_URL,
         expect(r.read_back_ok).toBe(true);
         expect(r.sha256).toBe(sha(r.raw));
         expect(await getChecksum(chain, contract, r.n - 1)).toBe(`0x${r.sha256}`);
-        for (const secret of ["Krasniq", "Hoxha", "Gashi", "Shala", "Berisha", "Rexhepi", "Mustafa", "1999-04-17"]) expect(r.raw).not.toContain(secret);
+        expect(personalDataIn(r.raw, ["Krasniq", "Hoxha", "Gashi", "Shala", "Berisha", "Rexhepi", "Mustafa", "1999-04-17"])).toEqual([]);
       }
     }
   }, 120_000);

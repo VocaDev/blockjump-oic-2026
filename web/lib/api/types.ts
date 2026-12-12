@@ -44,6 +44,8 @@ export type IssuerSummary = {
   orgId?: string;
   nui?: string | null;
   accreditation?: Accreditation;
+  /** the school's current signing key (own school only); custody "school" = only its public key is on the server */
+  signingKey?: { keyVersion: number; custody: "school" | "platform"; publicKey: string };
 };
 export type VerifyResult = {
   verdict: Verdict;
@@ -91,6 +93,20 @@ export type IssueCertBody = {
   issuedOn: string;
   /** Last valid day, inclusive in UTC. Omit for certificates without expiry. */
   expiresOn?: string;
+};
+/**
+ * 202 answer to an issue or correction when the school holds its own key: sign `payload` in the school's browser
+ * (ES256 over its canonical JSON, lib/tar/sig signTar) and POST {draftId, issuerSig} to /api/certs/sign.
+ */
+export type SignRequest = {
+  needsSignature: true;
+  draftId: string;
+  issuerId: string;
+  keyVersion: number;
+  /** SPKI base64 of the key that must sign: the one in the school's latest ISSUER version */
+  publicKey: string;
+  payload: Record<string, unknown>;
+  expiresAt: string;
 };
 export type UpdateCertBody = { action: "revoke" | "correct"; reason: string; grade?: string };
 export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef?: string; reason?: string };

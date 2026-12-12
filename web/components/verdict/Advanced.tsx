@@ -102,6 +102,7 @@ export function AdvancedPanel({ r, bundleUrl, open = false }: { r: VerifyOutcome
                 {r.signature.keyVersion !== undefined
                   ? t("adv.sig.v", { v: r.signature.keyVersion, fp: r.signature.fingerprint ?? t("adv.none"), iv: r.signature.issuerVersion ?? t("adv.none") })
                   : t("adv.sig.none")}
+                {r.signature.custody && ` · ${t(`custody.${r.signature.custody}`)}`}
               </span>
               {r.signature.keyChanged && <><br /><span className="vr-hint" style={{ fontSize: 12 }}>{t("adv.sig.changed")}</span></>}
             </Row>

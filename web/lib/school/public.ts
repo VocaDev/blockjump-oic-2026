@@ -5,6 +5,7 @@ import { createPublicClient, http } from "viem";
 import type { Pool } from "pg";
 import type { TarVersionRow } from "@/lib/registry/index-store";
 import { ISSUER_STATUSES, isNui, readAccreditation, type Accreditation, type IssuerStatus } from "@/lib/issuers/details";
+import { custodyOf, orgKeyOf, type KeyCustody } from "@/lib/tar/sig";
 
 export type SchoolHistoryItem = {
   n: number;
@@ -22,6 +23,8 @@ export type SchoolPublic = {
   logoUrl: string | null;
   nui?: string;
   accreditation?: Accreditation;
+  /** who holds the signing key published in the latest ISSUER version; absent = no key published yet */
+  keyCustody?: KeyCustody;
   status: IssuerStatus;
   /** newest first */
   history: SchoolHistoryItem[];
@@ -70,8 +73,10 @@ export function toSchoolPublic(org: Org, versions: { n: number; raw: string; blo
     .sort((a, b) => b.n - a.n);
   if (history.length === 0) return null;
   const latest = versions.find((v) => v.n === history[0].n)!;
-  const { nui, accreditation } = JSON.parse(latest.raw) as Record<string, unknown>;
+  const data = JSON.parse(latest.raw) as Record<string, unknown>;
+  const { nui, accreditation } = data;
   const badge = readAccreditation(accreditation);
+  const key = orgKeyOf(data);
   return {
     issuerId: org.issuerId,
     name: String(org.name ?? "").slice(0, 120),
@@ -79,6 +84,7 @@ export function toSchoolPublic(org: Org, versions: { n: number; raw: string; blo
     logoUrl: cleanLogo(org.logo_url),
     ...(isNui(nui) ? { nui } : {}),
     ...(badge ? { accreditation: badge } : {}),
+    ...(key ? { keyCustody: custodyOf(key) } : {}),
     status: history[0].status,
     history,
     certificates: { total: Math.max(0, Math.trunc(counts.total)), active: Math.max(0, Math.trunc(counts.active)) },

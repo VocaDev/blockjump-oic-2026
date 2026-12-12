@@ -54,6 +54,13 @@ describe("private key never leaves lib/keys", () => {
     expect(keys).toMatch(/console\.warn\("[^"$`]*"\)/); // a string literal only: no key material can reach it
   });
 
+  it("a school-held key is generated non-extractable in the browser and only its public key is exported", () => {
+    const device = readFileSync(join(root, "lib/keys/device.ts"), "utf8");
+    expect(device).toMatch(/generateKey\(\{ name: "ECDSA", namedCurve: "P-256" \}, false, \["sign", "verify"\]\)/);
+    expect(device.match(/exportKey\("(\w+)"/g)).toEqual(['exportKey("spki"']);
+    expect(device).not.toMatch(/console\.|fetch\(/); // it never sends anything itself
+  });
+
   it("the signing key is imported non-extractable", () => {
     expect(readFileSync(join(root, "lib/tar/sig.ts"), "utf8")).toMatch(/importKey\("pkcs8",.*, false, \["sign"\]\)/);
   });

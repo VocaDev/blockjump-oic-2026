@@ -13,8 +13,10 @@ export function signatureFact(r: VerifyOutcome, t: T): { tone: SigTone; state: s
   const sigNote = r.notes.find((n) => n.key === "sig_invalid" || n.key === "sig_missing");
   // the record itself failed another check: like the other facts, this one is then not available
   if (r.verdict === "forged" && !sigNote && !isFileOnly(r)) return null;
+  // custody is a neutral fact, never a colour: it only says who held the key that signed
+  const custody = s.custody ? ` · ${t(`custody.${s.custody}`)}` : "";
   if (s.state === "valid")
-    return { tone: "green", state: t("f4.sig.valid"), detail: t("f4.sig.valid.d", { v: s.keyVersion, fp: s.fingerprint ?? "—" }) };
+    return { tone: "green", state: t("f4.sig.valid"), detail: t("f4.sig.valid.d", { v: s.keyVersion, fp: s.fingerprint ?? "—" }) + custody };
   if (s.state === "invalid") return { tone: "red", state: t("f4.sig.invalid"), detail: sigNote ? t(`note.${sigNote.key}`, sigNote.params) : "" };
   return { tone: "grey", state: t("f4.sig.unsigned"), detail: t("f4.sig.unsigned.d") };
 }
