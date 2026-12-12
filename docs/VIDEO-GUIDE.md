@@ -29,7 +29,7 @@ Common mistakes to avoid: intro longer than 5 s; talking while the screen is bus
 
 ## 2. Storyboard (target 1:52, hard limit 2:00)
 
-`{APP}` = brand name. Times are targets; if over, cut words first (rule from #77), then shot 8, then shot 7 line 3. Captions are short, big, on the lower third; Albanian subtitle option = the same lines in Albanian (section 4.5).
+`{APP}` = brand name. The voice-over column is a draft: the final, shortened wording (about 237 words, with notes on lines that depend on unmerged PRs) is `submission/voiceover.txt`; use that for recording. Times are targets; if over, cut words first (rule from #77), then shot 8, then shot 7 line 3. Captions are short, big, on the lower third; Albanian subtitle option = the same lines in Albanian (section 4.5).
 
 | # | Time | On screen | On-screen text | Voice-over (EN) | Animation |
 |---|---|---|---|---|---|
