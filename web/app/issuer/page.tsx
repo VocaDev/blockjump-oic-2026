@@ -12,7 +12,6 @@ import { BarChart, Donut, Kpi } from "./_ui/viz";
 import { greeting, lastMonths } from "./_ui/greet";
 import { NotAccreditedBanner } from "./_ui/NotAccreditedBanner";
 import { ProofPanel } from "./_ui/ProofPanel";
-import { CheckedBy } from "./_ui/CheckedBy";
 import { useOwnIssuer } from "./_ui/useOwnIssuer";
 
 const PAGE = 20; // rows shown at a time; the rest is behind "Show more" or the search
@@ -92,7 +91,6 @@ export default function IssuerDashboard() {
           {issuer && (
             <span className={`u-welcome-status ${issuer.status === "accredited" ? "" : issuer.status === "suspended" ? "warn" : "bad"}`}><i aria-hidden />{SL[issuer.status]} · v{issuer.version}</span>
           )}
-          {certs && <p style={{ margin: "10px 0 0" }}><CheckedBy count={certs.reduce((n, c) => n + (c.checkedCount ?? 0), 0)} lastAt={certs.map((c) => c.lastCheckedAt ?? "").sort().at(-1) || undefined} /></p>}
           <div className="u-row">
             <Link href="/issuer/issue" className="u-btn cyan"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
             <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Certifikatat e klasës", "Class certificates")}</Link>

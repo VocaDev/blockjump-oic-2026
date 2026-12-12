@@ -5,7 +5,6 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import type { CertSummary, IssueCertBody, IssuerStatusBody, IssuerSummary, Me, PublicRecord, UpdateCertBody } from "@/lib/api/types";
 import { audit } from "@/lib/auth/service";
-import { countPublicView, ensureViewColumns } from "./views";
 import { parseTarId } from "@/lib/chain/client";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import { findTemplate } from "@/lib/templates/store";
@@ -76,8 +75,6 @@ type CertRow = {
   code: string; org_id: string; tar_id: string; holder_name: string; holder_dob: string; salt: string;
   programme: string; grade: string | null; issued_on: string; latest_version: number; status: "active" | "revoked";
   expires_on?: string | null;
-  checked_count?: number;
-  last_checked_at?: Date | string | null;
 };
 const CERT_COLS = `code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, to_char(issued_on, 'YYYY-MM-DD') AS issued_on, latest_version, status, template_id,
   EXISTS (SELECT 1 FROM tar_versions first_version WHERE first_version.tar_id = certificates.tar_id
@@ -94,7 +91,6 @@ function summary(d: Deps, r: CertRow, warning?: string): CertSummary {
     programme: r.programme,
     issuedOn: r.issued_on,
     ...(r.expires_on ? { expiresOn: r.expires_on } : {}),
-    ...(r.checked_count ? { checkedCount: r.checked_count, ...(r.last_checked_at ? { lastCheckedAt: new Date(r.last_checked_at).toISOString() } : {}) } : {}),
     verifyUrl: `${d.verifyBase.replace(/\/+$/, "")}/v/${r.code}`,
     pdfUrl: `/api/certs/${r.code}/pdf`,
     readBack: true, // rows only exist after a confirmed read-back
@@ -103,9 +99,8 @@ function summary(d: Deps, r: CertRow, warning?: string): CertSummary {
 }
 
 export async function listCerts(d: Deps, user: Me): Promise<CertSummary[]> {
-  await ensureViewColumns(d.pool);
   const { rows } = await d.pool.query(
-    `SELECT ${CERT_COLS}, checked_count, last_checked_at, (SELECT v.raw::jsonb ->> 'expiresOn' FROM tar_versions v
+    `SELECT ${CERT_COLS}, (SELECT v.raw::jsonb ->> 'expiresOn' FROM tar_versions v
        WHERE v.tar_id = certificates.tar_id AND v.n = certificates.latest_version AND v.read_back_ok) AS expires_on
      FROM certificates WHERE org_id = $1 ORDER BY issued_on DESC, code`, [user.orgId],
   );
@@ -252,8 +247,7 @@ export async function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: Is
 }
 
 /** No login. Exact bytes per version, straight from our index; the browser re-hashes them against the chain. */
-/** `viewerOrgId`: the logged-in viewer's organisation, if any; the owning school's own views are not counted. */
-export async function publicRecord(d: Deps, code: string, opts: { audit: boolean; viewerOrgId?: string | null }): Promise<PublicRecord> {
+export async function publicRecord(d: Deps, code: string, opts: { audit: boolean }): Promise<PublicRecord> {
   const { rows } = await d.pool.query(
     `SELECT c.tar_id, o.name AS issuer_name FROM certificates c JOIN orgs o ON o.id = c.org_id WHERE c.code = $1`,
     [code],
@@ -268,10 +262,7 @@ export async function publicRecord(d: Deps, code: string, opts: { audit: boolean
   if (cert.length === 0) throw new HttpError(404, "not_found", `No confirmed record for ${code}`);
   const issuerTar = JSON.parse(cert[0].raw).issuerTar;
   if (typeof issuerTar !== "string") throw new HttpError(502, "read_back_failed", "Certificate has no recorded issuer TAR");
-  if (opts.audit) {
-    await audit(d.pool, null, "public_verify", code);
-    await countPublicView(d.pool, code, opts.viewerOrgId ?? null);
-  }
+  if (opts.audit) await audit(d.pool, null, "public_verify", code);
   return {
     code,
     chainId: parseTarId(r.tar_id).chainId,
