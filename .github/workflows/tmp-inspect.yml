@@ -1,0 +1,13 @@
+name: tmp-inspect
+on: { push: { branches: ["claude/**"] } }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          I=ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+          docker pull -q $I
+          docker image inspect $I --format '{{json .Config}}'
+          docker run --rm --entrypoint sh $I -c 'cat /etc/os-release; id; ls -la /app | head -30; ls /usr/share/dotnet 2>/dev/null; which dotnet; ldd --version | head -1; which curl wget; ls -la /data 2>&1' || true
+          docker run -d --name r -e DCAP__PrivateKey=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 -e DCAP__BlockchainUrl=http://127.0.0.1:1/ -e DCAP__BlockchainId=1 -e ASPNETCORE_ENVIRONMENT=Development $I
+          sleep 15; docker stats --no-stream r; docker logs r | tail -20; docker exec r sh -c 'ls -la /data; env | grep -i -E "url|port|dotnet"' || true
