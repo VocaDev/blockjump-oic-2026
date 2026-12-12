@@ -19,9 +19,11 @@ import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
-import { TONE, isTrusted, verdictKey, type Tone } from "./labels";
+import { TONE, isTrusted, isUnknown, verdictKey, type Tone } from "./labels";
 import { FourFacts } from "./FourFacts";
 import { AddToLinkedIn } from "./AddToLinkedIn";
+import { NextStep } from "./NextStep";
+import { issuerIdOf } from "@/lib/verify/next-step";
 import { TryToFake, type FakeSource } from "./TryToFake";
 import "./verdict.css";
 
@@ -162,6 +164,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
           {!sample && res.result.verdict === "valid" && (
             <div className="vr-row" style={{ marginBottom: 16 }}><AddToLinkedIn r={res.result} /></div>
           )}
+          {!sample && res.result.verdict !== "valid" && <NextStep code={res.result.code} issuerId={issuerIdOf(rec)} unknown={isUnknown(res.result)} />}
           {fakeSource && <TryToFake key={`${res.result.code}-${fakeSource.mode}`} source={fakeSource} />}
           <div className="vr-layout">
             <div className="vr-col">
@@ -183,7 +186,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
             <div className="vr-col">
               <ProofStrip r={res.result} />
               {res.result.versions.length > 0 && <FourFacts r={res.result} name={nameState} nameInput={nameInput} fileOther={fileOther} />}
-              <FactsCard r={res.result} />
+              <FactsCard r={res.result} issuerId={issuerIdOf(rec)} />
               <VersionsCard r={res.result} />
             </div>
           </div>

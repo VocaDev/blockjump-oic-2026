@@ -21,7 +21,11 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
   const [pdf, setPdf] = useState<SelectedPdf | null>(null);
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    const c = new URLSearchParams(window.location.search).get("code"); // from "Ask the school" on a result
+    if (c && looksLikeCode(c)) setValue(normCode(c));
+  }, []);
   useEffect(() => { document.title = `${school.name} · Ura`; }, [school.name]);
 
   const url = `${origin}/s/${school.issuerId}`;
