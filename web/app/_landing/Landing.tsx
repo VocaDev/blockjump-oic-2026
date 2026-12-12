@@ -35,7 +35,7 @@ export function Landing() {
   }
 
   return (
-    <div className="p-page">
+    <div className="p-page landing">
       <a href="#main" className="u-skip">{L("Kalo te përmbajtja", "Skip to content")}</a>
       <PublicNav tone="light" />
 
@@ -75,7 +75,7 @@ export function Landing() {
         </section>
 
         {/* 2 · INTERACTIVE DEMO */}
-        <section className="p-sec light" id="demo" aria-labelledby="demo-title">
+        <section className="p-sec light fit" id="demo" aria-labelledby="demo-title">
           <div className="p-in">
             <div className="p-head center" data-reveal>
               <span className="u-eyebrow"><Sparkles size={13} aria-hidden />{L("Provojeni tani", "Try it now")}</span>
@@ -87,7 +87,7 @@ export function Landing() {
         </section>
 
         {/* 3 · HOW IT WORKS */}
-        <section className="p-sec tint" id="si-funksionon" aria-labelledby="how-title">
+        <section className="p-sec tint fit" id="si-funksionon" aria-labelledby="how-title">
           <div className="p-in">
             <div className="p-head" data-reveal>
               <span className="u-eyebrow">{L("Si funksionon", "How it works")}</span>
@@ -117,7 +117,7 @@ export function Landing() {
         </section>
 
         {/* 4 · SECURITY */}
-        <section className="p-sec light" id="siguria" aria-labelledby="sec-title">
+        <section className="p-sec light fit" id="siguria" aria-labelledby="sec-title">
           <div className="p-in">
             <div className="p-head" data-reveal>
               <span className="u-eyebrow"><ShieldCheck size={13} aria-hidden />{L("Siguria dhe autenticiteti", "Security and authenticity")}</span>
@@ -162,7 +162,7 @@ export function Landing() {
         </section>
 
         {/* 5 · INSTITUTIONS */}
-        <section className="p-sec light" id="institucionet" aria-labelledby="inst-title">
+        <section className="p-sec tint fit" id="institucionet" aria-labelledby="inst-title">
           <div className="p-in i-grid">
             <div data-reveal>
               <span className="u-eyebrow"><Landmark size={13} aria-hidden />{L("Për universitetet dhe institucionet", "For universities and institutions")}</span>
@@ -188,7 +188,7 @@ export function Landing() {
         </section>
 
         {/* 6 · STUDENTS */}
-        <section className="p-sec tint" id="studentet" aria-labelledby="stu-title">
+        <section className="p-sec light fit" id="studentet" aria-labelledby="stu-title">
           <div className="p-in st-grid">
             <div className="st-shot" data-reveal>
               <Phone name="phone-share" alt={t("landing.shot.share")} />
