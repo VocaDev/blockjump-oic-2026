@@ -11,7 +11,7 @@ export const CSV_EXAMPLE =
 export type CsvRow = { row: number; body: IssueCertBody; errors: string[] };
 
 /** Splits one CSV line; supports "quoted, fields" and "" escapes. */
-function splitLine(line: string): string[] {
+export function splitLine(line: string): string[] {
   const out: string[] = []; let cur = ""; let q = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
