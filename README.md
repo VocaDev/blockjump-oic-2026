@@ -9,7 +9,7 @@ and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash
-git clone <this repo> ura && cd ura
+git clone https://github.com/VocaDev/blockjump-oic-2026.git ura && cd ura   # private repo: sign in with the account we gave access to
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the six demo codes and the verdict each must show
 ```
@@ -23,7 +23,7 @@ Open [local sign-in](http://localhost:3000/login) and choose **School or course*
 | `accreditor@demo.ura` | accreditor | `/accreditor`: suspend / re-accredit an issuer |
 | `hr@employer.demo` | employer (verifier) | `/employer`: bulk CSV check, saved checks, activity log |
 
-The public check needs no login: **http://localhost:3000/v** (type a code; `ura 7k2m 9qxd` works) or scan a certificate's QR.
+The public check needs no login: **http://localhost:3000/v** (type one of the six codes printed by `docker compose logs seed`; they are random per clone, and lowercase with spaces such as `ura ab12 cd34` is accepted) or scan a certificate's QR.
 Registry Swagger: http://localhost:6060/swagger.
 
 Tests (with the stack up):

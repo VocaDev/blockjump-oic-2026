@@ -10,7 +10,7 @@ const [codesFile, out] = process.argv.slice(2);
 const base = process.env.BASE_URL || "http://localhost:3000";
 mkdirSync(out, { recursive: true });
 const codes = readFileSync(codesFile, "utf8").split(/\s+/).filter(Boolean);
-const pages = [["home", "/"], ["login", "/login"], ["verify", "/v"], ...codes.map((c) => [c, `/v/${c}`])];
+const pages = [["home", "/"], ["login", "/login"], ["verify", "/v"], ["readme-example", "/v/ura%207k2m%209qxd"], ...codes.map((c) => [c, `/v/${c}`])];
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
