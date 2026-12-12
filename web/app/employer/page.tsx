@@ -10,7 +10,6 @@ import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
 import { csvProblem, dataRows, download, duplicateCodes, EXAMPLE_CSV, toCsv } from "./csv";
 import { RowsTable, summary } from "./RowsTable";
-import { ReceiptBox } from "./ReceiptBox";
 
 export default function BulkCheckPage() {
   const { t } = useI18n();
@@ -149,7 +148,6 @@ export default function BulkCheckPage() {
             </div>
             <button className="u-btn ghost small" onClick={() => download(`${res.checkId}.csv`, toCsv(res.rows))}><Download size={14} aria-hidden /> {t("emp.check.export")}</button>
           </div>
-          <ReceiptBox checkId={res.checkId} receipt={res.receipt} onChange={(receipt) => setRes({ ...res, receipt })} />
           <RowsTable rows={res.rows} />
         </section>
       )}

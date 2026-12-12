@@ -17,4 +17,3 @@ export async function setSetting(pool: Pool, key: string, value: string): Promis
 
 export const PROFILE_ISSUER_KEY = "profile:issuer";
 export const PROFILE_CERT_KEY = "profile:cert";
-export const PROFILE_RECEIPT_KEY = "profile:receipt";

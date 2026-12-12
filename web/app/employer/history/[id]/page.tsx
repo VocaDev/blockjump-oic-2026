@@ -8,7 +8,6 @@ import { useI18n } from "@/lib/i18n";
 import { errorText } from "../../../issuer/_ui/hooks";
 import { download, toCsv } from "../../csv";
 import { RowsTable, summary } from "../../RowsTable";
-import { ReceiptBox } from "../../ReceiptBox";
 
 export default function SavedCheckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -33,7 +32,6 @@ export default function SavedCheckPage({ params }: { params: Promise<{ id: strin
             <div className="u-row" style={{ justifyContent: "flex-end", marginBottom: 6 }}>
               <button className="u-btn ghost small" onClick={() => download(`${c.checkId}.csv`, toCsv(c.rows))}>{t("emp.check.export")}</button>
             </div>
-            <ReceiptBox checkId={c.checkId} receipt={c.receipt} onChange={(receipt) => setC({ ...c, receipt })} />
             <RowsTable rows={c.rows} />
           </section>
           <details className="u-card">

@@ -11,7 +11,7 @@ import { buildIssuerTar } from "@/lib/tar";
 import { rpcReader } from "@/lib/verify/chain";
 import { sha256Hex } from "@/lib/verify/hash";
 import { verifyCertificate } from "@/lib/verify/verify";
-import { bulkCheck, getCheck, listAudit, listChecks, receiptDeps, retryReceipt } from "./service";
+import { bulkCheck, getCheck, listAudit, listChecks } from "./service";
 
 const REGISTRY_URL = process.env.REGISTRY_URL ?? "http://localhost:6060";
 const RPC_URL = process.env.RPC_URL ?? "http://localhost:8545";
@@ -126,24 +126,6 @@ const hr = me(verifier.id);
     expect(auditA.some((a) => a.action === "issue" && a.target === codes.valid)).toBe(true);
     expect(auditA.some((a) => a.action === "revoke" && a.target === codes.revoked)).toBe(true);
     expect(auditA.some((a) => a.action === "bulk_check")).toBe(false); // other org's check is not visible
-  }, 180_000);
-
-  it("records a check receipt on the chain: TAR id and block time, no names or codes, retry is a no-op", async () => {
-    const res = await bulkCheck(d, hr, `code,holder_name\n${codes.valid},Arta Kellezi\nURA-ZZZZ-2222,Nobody`, chain);
-    expect(res.receipt?.state).toBe("recorded");
-    if (res.receipt?.state !== "recorded") return;
-    expect(res.receipt.tarId).toMatch(/^urn:tar:eip155\.\d+:0x[0-9a-f]{40}$/i);
-    expect(res.receipt.blockTime).toBeGreaterThan(0);
-    const raw = await d.registry.getRaw(res.receipt.tarId, 1);
-    const tar = JSON.parse(raw);
-    expect(tar).toMatchObject({ type: "UraCheckReceipt", checkId: res.checkId, verifierOrg: hr.orgId, rows: 2, unresolved: 1 });
-    expect(tar.results).toHaveLength(1);
-    expect(tar.results[0]).toMatchObject({ version: 1, verdict: "valid" });
-    for (const needle of ["Arta", "Kellezi", "Nobody", codes.valid, "URA-ZZZZ"]) expect(raw).not.toContain(needle);
-    // saved check shows the same receipt; a retry does not write a second one
-    expect((await getCheck(pool, hr, res.checkId, receiptDeps(d))).receipt).toEqual(res.receipt);
-    expect(await retryReceipt(d, hr, res.checkId)).toEqual(res.receipt);
-    await expect(retryReceipt(d, adminA, res.checkId)).rejects.toMatchObject({ status: 404 });
   }, 180_000);
 
   it("rejects an empty CSV", async () => {

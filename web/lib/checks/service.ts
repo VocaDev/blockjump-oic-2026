@@ -2,7 +2,7 @@
 // Every row runs the same verdict engine as the public page (web/lib/verify), on the server.
 import { randomBytes } from "node:crypto";
 import type { Pool } from "pg";
-import type { AuditEntry, BulkCheckResult, CheckReceipt, BulkRow, CheckInput, Me, PublicRecord, SavedCheck, SavedCheckSummary } from "@/lib/api/types";
+import type { AuditEntry, BulkCheckResult, BulkRow, CheckInput, Me, PublicRecord, SavedCheck, SavedCheckSummary } from "@/lib/api/types";
 import { audit } from "@/lib/auth/service";
 import { HttpError, publicRecord, type Deps } from "@/lib/certs/service";
 import { normCode } from "@/lib/verify/code";
@@ -12,8 +12,6 @@ import type { ChainReader } from "@/lib/verify/types";
 import { sameName } from "@/lib/tar";
 import { dataRows } from "./csv";
 import { inputCsv, inputProblem, MAX_ROWS, savedRow } from "./input";
-import { receiptPayload, type RowRef } from "./receipt";
-import { attemptReceipt, getReceipt, pgKv, recordReceipt, type ReceiptDeps } from "./receipt-service";
 
 const PARALLEL = 4;
 
@@ -34,23 +32,15 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T, i: number) =
   return out;
 }
 
-/** The receipt side of Deps: same Registry (one write at a time), state in the settings table. */
-export const receiptDeps = (d: Deps): ReceiptDeps => ({ kv: pgKv(d.pool), registry: d.registry, explorerBase: d.explorerBase });
-
 /** One row: verdict from the engine + name match against our DB (null when the code is unknown). */
-export async function checkRow(d: Deps, chain: ChainReader, row: number, input: CheckInput): Promise<BulkRow> {
-  return (await checkRowRef(d, chain, row, input)).row;
-}
-
-/** The row plus which certificate record and version the verdict is about (only for the receipt; never saved in the row). */
-export async function checkRowRef(
+export async function checkRow(
   d: Deps,
   chain: ChainReader,
   row: number,
   input: CheckInput,
-): Promise<{ row: BulkRow; ref?: RowRef }> {
+): Promise<BulkRow> {
   const problem = inputProblem(input, row);
-  if (problem) return { row: problem };
+  if (problem) return problem;
   const {holderName, source, pdfSha256} = input;
   const code = normCode(input.code);
   const base = { row, code, holderName, source, pdfSha256 };
@@ -67,8 +57,8 @@ export async function checkRowRef(
     chainFor: async () => chain,
     pdfSha256,
   });
-  if (missing) return { row: { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"] } };
-  if (!r.ok) return { row: { ...base, verdict: "error", nameMatch: null, reasons: [`${r.error}: ${r.message}`] } };
+  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"] };
+  if (!r.ok) return { ...base, verdict: "error", nameMatch: null, reasons: [`${r.error}: ${r.message}`] };
   let nameMatch: boolean | null = null;
   if (holderName.trim()) {
     const found = await d.pool.query("SELECT holder_name FROM certificates WHERE code = $1", [code]);
@@ -77,43 +67,23 @@ export async function checkRowRef(
   // the "checked: ..." line says nothing per row
   const reasons = r.result.reasons.filter((x) => !x.startsWith("checked:"));
   const trustedPdf = r.result.verdict !== "forged" || r.result.notes.some(note => note.key === "pdf_no_match");
-  const tarId = r.result.advanced.certTarId;
-  const version = r.result.versions.at(-1)?.n;
-  return {
-    row: { ...base, verdict: r.result.verdict, pdf: trustedPdf ? r.result.pdf : undefined, nameMatch, reasons },
-    ref: tarId && version ? { tarId, version, verdict: r.result.verdict } : undefined,
-  };
+  return { ...base, verdict: r.result.verdict, pdf: trustedPdf ? r.result.pdf : undefined, nameMatch, reasons };
 }
 
 export async function bulkCheck(d: Deps, user: Me, batch: string | CheckInput[], chain: ChainReader = rpcReader(serverRpcUrl())): Promise<BulkCheckResult> {
   const input = typeof batch === "string" ? dataRows(batch) : batch;
   if (input.length === 0) throw new HttpError(400, "bad_request", "csv (code,holder_name) has no rows");
   if (input.length > MAX_ROWS) throw new HttpError(400, "too_many_rows", `At most ${MAX_ROWS} rows`);
-  const checked = await mapLimit(input, PARALLEL, (x, i) => checkRowRef(d, chain, i + 1, x));
-  const rows = checked.map((c) => c.row);
+  const rows = await mapLimit(input, PARALLEL, (x, i) => checkRow(d, chain, i + 1, x));
   const checkId = "chk-" + randomBytes(6).toString("hex");
-  const inputText = typeof batch === "string" ? batch : inputCsv(batch);
   await d.pool.query("INSERT INTO saved_checks (id, user_id, input_csv, rows) VALUES ($1, $2, $3, $4)", [
     checkId,
     user.id,
-    inputText,
+    typeof batch === "string" ? batch : inputCsv(batch),
     JSON.stringify(rows),
   ]);
   await audit(d.pool, user.id, "bulk_check", checkId);
-  // The check is saved. The receipt (a Registry record without names or codes) must never take it back.
-  const receipt = await recordReceipt(
-    receiptDeps(d),
-    receiptPayload({ checkId, orgId: user.orgId, at: new Date(), inputText, rows: rows.length, refs: checked.map((c) => c.ref) }),
-  );
-  return { checkId, rows, receipt };
-}
-
-/** Try the receipt of one of the organisation's saved checks again (a no-op once it is recorded). */
-export async function retryReceipt(d: Deps, user: Me, id: string): Promise<CheckReceipt> {
-  await getCheck(d.pool, user, id); // 404 for another organisation's check
-  const rd = receiptDeps(d);
-  if (!(await getReceipt(rd, id))) throw new HttpError(404, "no_receipt", "This check has no receipt");
-  return attemptReceipt(rd, id);
+  return { checkId, rows };
 }
 
 /** Saved checks of the user's organisation, newest first. */
@@ -127,7 +97,7 @@ export async function listChecks(pool: Pool, user: Me): Promise<SavedCheckSummar
   return rows.map((r) => ({ checkId: r.id, createdAt: new Date(r.created_at).toISOString(), rowCount: Number(r.n) }));
 }
 
-export async function getCheck(pool: Pool, user: Me, id: string, receipts?: ReceiptDeps): Promise<SavedCheck> {
+export async function getCheck(pool: Pool, user: Me, id: string): Promise<SavedCheck> {
   const { rows } = await pool.query(
     `SELECT s.id, s.created_at, s.input_csv, s.rows
        FROM saved_checks s JOIN users u ON u.id = s.user_id
@@ -136,8 +106,7 @@ export async function getCheck(pool: Pool, user: Me, id: string, receipts?: Rece
   );
   const r = rows[0];
   if (!r) throw new HttpError(404, "not_found", `No saved check ${id}`);
-  const receipt = receipts ? await getReceipt(receipts, r.id).catch(() => undefined) : undefined;
-  return { checkId: r.id, createdAt: new Date(r.created_at).toISOString(), inputCsv: r.input_csv, rows: (r.rows as BulkRow[]).map(savedRow), ...(receipt ? { receipt } : {}) };
+  return { checkId: r.id, createdAt: new Date(r.created_at).toISOString(), inputCsv: r.input_csv, rows: (r.rows as BulkRow[]).map(savedRow) };
 }
 
 /**
