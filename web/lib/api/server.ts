@@ -40,13 +40,22 @@ export async function requireRole(req: NextRequest, roles: Role[] | "any"): Prom
   return user;
 }
 
-/** Sets the session cookie: `token` is the real session token (real mode); mock mode derives "mock:<id>". */
-export function withSession(res: NextResponse, user: Me, token?: string) {
+/** True when the browser reached us over HTTPS (directly, or through a proxy that says so). */
+export function isHttpsRequest(req: NextRequest): boolean {
+  const fwd = req.headers.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+  return (fwd || req.nextUrl.protocol.replace(":", "")) === "https";
+}
+
+/**
+ * Sets the session cookie: `token` is the real session token (real mode); mock mode derives "mock:<id>".
+ * `Secure` only on HTTPS: Safari drops a Secure cookie on plain http://localhost, and login would silently fail.
+ */
+export function withSession(req: NextRequest, res: NextResponse, user: Me, token?: string) {
   res.cookies.set(SESSION_COOKIE, token ?? "mock:" + user.id, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttpsRequest(req),
     maxAge: SESSION_TTL_SECONDS,
   });
   return res;
