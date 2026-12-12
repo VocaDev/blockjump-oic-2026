@@ -43,3 +43,6 @@ export function verdictKey(r: { verdict: Verdict; notes: Note[] }, fileOther = f
   if (isFileOnly(r)) return fileOther ? "forged_other" : "forged_file";
   return r.verdict;
 }
+
+/** The record itself passed the check (a file-only mismatch counts: the record is intact). Same test FourFacts uses. */
+export const isTrusted = (r: { verdict: Verdict; notes: Note[] }): boolean => r.verdict !== "forged" || isFileOnly(r);

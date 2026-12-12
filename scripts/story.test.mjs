@@ -30,6 +30,7 @@ ok((await call("GET", `/v/${code}`)).status === 200, "2 QR: /v page opens with n
 // 3. Valid (QR) and valid with the paper.
 const v3 = verify(code);
 ok(v3.ok && v3.verdict === "valid" && v3.chainOk, "3 valid: green, record = chain", JSON.stringify(v3).slice(0, 160));
+ok(v3.signature === "valid", "3 signed by the school: signature matches the key in the ISSUER TAR", v3.signature);
 const v3p = verify(code, pdfPath);
 ok(v3p.ok && v3p.verdict === "valid" && v3p.pdf === "match_latest", "3 valid: the PDF matches the record");
 

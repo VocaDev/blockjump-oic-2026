@@ -9,6 +9,8 @@ import { parseTarId } from "@/lib/chain/client";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import { findTemplate } from "@/lib/templates/store";
 import type { Registry } from "@/lib/registry/client";
+import { getOrCreateKey, orgKeyField, signingKey } from "@/lib/keys";
+import { orgKeyOf, signTar } from "@/lib/tar/sig";
 import { buildCertTar, buildIssuerTar, holderHash, newCode, newSalt, type IssuerStatus } from "./tar";
 
 export class HttpError extends Error {
@@ -67,6 +69,28 @@ async function issuerFacts(d: Deps, tarId: string): Promise<IssuerFacts> {
   if (!v) throw new HttpError(409, "issuer_not_registered", `No confirmed version of ${tarId} in our index: run the seed`);
   const data = JSON.parse(v.raw) as Record<string, unknown>;
   return { status: data.status as IssuerStatus, version: v.n, data };
+}
+
+/**
+ * The school's signing key, published in its ISSUER TAR before first use: if the latest confirmed ISSUER
+ * version does not carry the current public key, a new ISSUER version (same status) is written first.
+ * So the verify page always finds the key in the ISSUER version in force at the certificate's block.
+ */
+async function issuerSigner(d: Deps, org: IssuerOrg): Promise<{ key: CryptoKey; keyVersion: number }> {
+  const k = await getOrCreateKey(d.pool, org.id);
+  await withLock(org.tarId, async () => {
+    const f = await issuerFacts(d, org.tarId);
+    const published = orgKeyOf(f.data);
+    if (published?.public_key === k.publicSpki && published.keyVersion === k.keyVersion) return;
+    const issued = String((f.data.organization_key as { issued?: string } | undefined)?.issued ?? "1970-01-01T00:00:00Z");
+    await d.registry.put(org.tarId, {
+      ...f.data,
+      organization_key: orgKeyField(k, issued),
+      keyVersion: k.keyVersion,
+      reason: `signing key v${k.keyVersion} published`,
+    });
+  });
+  return { key: await signingKey(d.pool, org.id, k.keyVersion), keyVersion: k.keyVersion };
 }
 
 type CertRow = {
@@ -149,7 +173,8 @@ async function registerCertificate(d: Deps, user: Me, b: IssueCertBody, original
     expiresOn: b.expiresOn,
     holderHash: holderHash(salt, b.holderName, b.holderDob), pdfSha256: sha256Bytes(pdf), status: "active", supersedes: 0, reason: "",
   });
-  const w = await d.registry.post(originalPdf ? { ...tar, documentSource: "issuer_upload" } : tar);
+  const signer = await issuerSigner(d, org);
+  const w = await d.registry.post(await signTar(originalPdf ? { ...tar, documentSource: "issuer_upload" } : tar, signer.key, signer.keyVersion));
 
   const { rows } = await d.pool.query(
     `INSERT INTO certificates (code, org_id, tar_id, holder_name, holder_dob, salt, programme, grade, issued_on, latest_version, status, pdf, template_id)
@@ -196,7 +221,8 @@ export async function updateCert(d: Deps, user: Me, rawCode: string, b: UpdateCe
       }, template);
       next = { ...prev, status: "active", supersedes: last.n, reason: b.reason, pdfSha256: sha256Bytes(pdf) };
     }
-    const w = await d.registry.put(cur.tar_id, next);
+    const signer = await issuerSigner(d, org);
+    const w = await d.registry.put(cur.tar_id, await signTar(next, signer.key, signer.keyVersion));
     const status = b.action === "revoke" ? "revoked" : "active";
     const { rows } = await d.pool.query(
       `UPDATE certificates SET latest_version = $2, status = $3, grade = $4, pdf = COALESCE($5, pdf) WHERE code = $1 RETURNING ${CERT_COLS}`,
@@ -239,6 +265,7 @@ export async function setIssuerStatus(d: Deps, user: Me, issuerId: string, b: Is
       effectiveFrom: b.effectiveFrom,
       issuedAt: String((f.data.organization_key as { issued?: string } | undefined)?.issued ?? "1970-01-01T00:00:00Z"),
       reason: b.reason,
+      orgKey: orgKeyOf(f.data) ?? undefined, // a status change keeps the published key
     });
     const w = await d.registry.put(org.tarId, next);
     await audit(d.pool, user.id, "status", issuerId);

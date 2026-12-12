@@ -17,6 +17,7 @@ export function PdfDrop({
   busy,
   lookup = false,
   other = false,
+  neutral = false,
 }: {
   file: DroppedFile | null;
   onFile: (f: DroppedFile | null) => void;
@@ -25,6 +26,8 @@ export function PdfDrop({
   lookup?: boolean;
   /** the dropped file is registered for a different certificate */
   other?: boolean;
+  /** the record failed the check: show the file result without green */
+  neutral?: boolean;
 }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
@@ -98,7 +101,7 @@ export function PdfDrop({
             ) : (
               pdfResult &&
               pdfResult !== "not_given" && (
-                <strong className={pdfResult === "no_match" ? "vr-bad" : pdfResult === "match_older" ? "" : "vr-ok"}>
+                <strong className={neutral ? "" : pdfResult === "no_match" ? "vr-bad" : pdfResult === "match_older" ? "" : "vr-ok"}>
                   {t(pdfResult === "no_match" && other ? "pdf.result.other" : `pdf.result.${pdfResult}`)}
                 </strong>
               )

@@ -36,6 +36,9 @@ node scripts/secret-scan.mjs        # no private key except the public Anvil tes
 ```
 CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 
+> **Production: set `URA_KEY_ENCRYPTION_KEY`** (a random value of at least 32 characters). It encrypts every school's signing key.
+> `docker compose` uses a public demo default; a production build without the variable refuses to sign.
+
 **Hosted demo** (Tringa’s Render and Supabase accounts): see [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render, and every QR points to the live verification page.
 
 **Shadownet** (Etherlink testnet, chain 127823) instead of the local chain: put a funded key in `.env` as `SHADOWNET_PRIVATE_KEY`, then
@@ -57,7 +60,9 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Ura proxy") | **Works** |
 | `NEXT_PUBLIC_API_MOCK=1`: the UI runs on JSON mocks with a pretend chain (yellow banner says so) | **Mocked**: development only, never in the demo |
 | Accreditor identity: the demo regulator is us; one wallet signs all writes | **Mocked** (stated limit) |
-| Per-issuer signing keys / JWS, key rotation (`organization_key` field present, not used) | **Not built** |
+| School signatures: each school has its own ECDSA P-256 key; its public key is published (versioned) in the ISSUER TAR's `organization_key`, every certificate version carries `issuerSig`, and `/v` checks it in the browser against the key in force when it was recorded ("Signed by the school") | **Works** |
+| Key custody: the platform holds each school's private key, encrypted at rest; one Registry wallet writes all TARs | **Mocked** (stated limit: for the proof of concept, the platform holds school keys; a school-held key (browser/HSM) would stop a compromised platform from rotating it) |
+| Key rotation UI (the verify side already handles a new key = a new ISSUER version) | **Not built** |
 | Registry DELETE and `/sd` (broken in v0.0.9) | **Not built** |
 | Email delivery, SSO, API keys, webhooks, LMS connectors | **Not built** |
 

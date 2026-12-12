@@ -3,32 +3,13 @@
 // A non-ASCII value THROWS here: names and other free text never go on chain, so a non-ASCII
 // value in a TAR is a bug we want to see, not something to escape silently.
 import { createHash } from "node:crypto";
+import { canonical } from "./canonical";
+import type { OrgKey } from "./sig";
 
 export type IssuerStatus = "accredited" | "suspended" | "withdrawn";
 export type CertStatus = "active" | "revoked";
 
-const NON_ASCII = /[^\x20-\x7e]/;
-
-/** Canonical JSON: sorted keys at every level, no whitespace. Throws on non-ASCII, floats, NaN, undefined in arrays. */
-export function canonical(value: unknown, path = "$"): string {
-  if (value === null || typeof value === "boolean") return JSON.stringify(value);
-  if (typeof value === "number") {
-    if (!Number.isSafeInteger(value)) throw new Error(`${path}: TARs hold integers only (got ${value})`);
-    return String(value);
-  }
-  if (typeof value === "string") {
-    const bad = NON_ASCII.exec(value);
-    if (bad) throw new Error(`${path}: non-ASCII character U+${bad[0].charCodeAt(0).toString(16).padStart(4, "0").toUpperCase()} in a TAR value`);
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) return "[" + value.map((v, i) => canonical(v, `${path}[${i}]`)).join(",") + "]";
-  if (typeof value === "object") {
-    const o = value as Record<string, unknown>;
-    const keys = Object.keys(o).filter((k) => o[k] !== undefined).sort();
-    return "{" + keys.map((k) => canonical(k, `${path} key`) + ":" + canonical(o[k], `${path}.${k}`)).join(",") + "}";
-  }
-  throw new Error(`${path}: cannot put a ${typeof value} in a TAR`);
-}
+export { canonical };
 
 /** NFD, strip accents, lowercase, collapse spaces. Also used for the bulk name match. */
 export function norm(name: string): string {
@@ -58,6 +39,8 @@ export type IssuerTarInput = {
   issuedAt: string;
   reason?: string;
   keyVersion?: number;
+  /** the school's published signing key; absent = the legacy "not-used-in-poc" placeholder */
+  orgKey?: OrgKey;
 };
 
 /** ISSUER TAR (plan §3). One per issuer; each status change is a PUT of the next version. */
@@ -70,8 +53,8 @@ export function buildIssuerTar(i: IssuerTarInput) {
     accreditationRef: i.accreditationRef,
     status: i.status,
     effectiveFrom: i.effectiveFrom,
-    organization_key: { public_key: "not-used-in-poc", issued: i.issuedAt },
-    keyVersion: i.keyVersion ?? 1,
+    organization_key: i.orgKey ?? { public_key: "not-used-in-poc", issued: i.issuedAt },
+    keyVersion: i.orgKey?.keyVersion ?? i.keyVersion ?? 1,
     ...(i.reason ? { reason: i.reason } : {}),
   };
 }

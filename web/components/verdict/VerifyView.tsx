@@ -19,8 +19,10 @@ import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
-import { TONE, verdictKey, type Tone } from "./labels";
+import { TONE, isTrusted, verdictKey, type Tone } from "./labels";
 import { FourFacts } from "./FourFacts";
+import { AddToLinkedIn } from "./AddToLinkedIn";
+import { TryToFake, type FakeSource } from "./TryToFake";
 import "./verdict.css";
 
 const DIP_TONE: Record<Tone, DiplomaTone> = { green: "ok", amber: "warn", red: "bad", grey: "pending" };
@@ -30,7 +32,8 @@ const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
 
 type CheckResult = VerifyResponse | { ok: false; error: "absent"; code: string };
 
-async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean): Promise<CheckResult> {
+/** `seen.record` receives the record the check read (untrusted until verified), for the "try to fake it" demo. */
+async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean, seen: { record?: PublicRecord } = {}): Promise<CheckResult> {
   const nameInput = RECORD_SOURCE === "api" && !bundle;
   const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
   if (sample) return { ok: true, result: sample };
@@ -45,6 +48,8 @@ async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRe
       return { ok: false, error: "record_unavailable", code, message: safeMessage(e, "The record service did not answer") };
     }
   }
+  const read = fetchRecord;
+  fetchRecord = async (c) => { const r = await read(c); if (r) seen.record = r; return r; };
   return verifyCertificate(code, {
     fetchRecord,
     chainFor: async (rec) => (API_MOCK ? mockChainFromRecord(rec) : browserChain(rec)),
@@ -63,6 +68,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   const [nameState, setNameState] = useState<NameState>("unchecked");
   const [nameText, setNameText] = useState("");
   const [fileOther, setFileOther] = useState(false);
+  const [rec, setRec] = useState<PublicRecord | null>(null);
   const distinguishAbsent = !!initialFile;
   const run = useRef(0);
 
@@ -71,7 +77,8 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       const mine = ++run.current;
       setBusy(true);
       setRes(null);
-      const r = await check(code, f?.bytes, bundle, distinguishAbsent).catch(
+      const seen: { record?: PublicRecord } = {};
+      const r = await check(code, f?.bytes, bundle, distinguishAbsent, seen).catch(
         (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: safeMessage(e), code }),
       );
       // a file that differs: is it registered for ANOTHER certificate? (only a yes/no is shown, never whose)
@@ -81,6 +88,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       }
       if (mine === run.current) {
         setFileOther(other);
+        setRec(seen.record ?? null);
         setRes(r);
         setBusy(false);
       }
@@ -98,6 +106,20 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   const sample = SAMPLES_ENABLED && code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
   const bundleUrl =
     res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
+
+  // "Try to fake it" source: only under a plain green result, from bytes the check just proved against the chain.
+  const fakeSource = ((): FakeSource | null => {
+    if (!res?.ok || sample || !rec || res.result.verdict !== "valid") return null;
+    const latest = [...rec.cert.versions].sort((a, b) => a.n - b.n).at(-1);
+    const onChain = res.result.advanced.certVersions.find((v) => v.n === latest?.n)?.chainChecksum;
+    if (!latest || !onChain) return null;
+    if (res.result.pdf === "not_given") return { mode: "record", raw: latest.raw, expected: onChain };
+    if (res.result.pdf !== "match_latest" || !file) return null;
+    try {
+      const pdfSha = (JSON.parse(latest.raw) as { pdfSha256?: unknown }).pdfSha256;
+      return typeof pdfSha === "string" ? { mode: "file", bytes: file.bytes, expected: pdfSha, programme: res.result.programme } : null;
+    } catch { return null; }
+  })();
 
   if (res && !res.ok && res.error === "absent") return <>{absent ?? t("lookup.unknown")}</>;
 
@@ -137,6 +159,10 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       {res?.ok && (
         <>
           <VerdictCard r={res.result} fileOther={fileOther} />
+          {!sample && res.result.verdict === "valid" && (
+            <div className="vr-row" style={{ marginBottom: 16 }}><AddToLinkedIn r={res.result} /></div>
+          )}
+          {fakeSource && <TryToFake key={`${res.result.code}-${fakeSource.mode}`} source={fakeSource} />}
           <div className="vr-layout">
             <div className="vr-col">
               <Diploma
@@ -151,8 +177,8 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
                 statusLabel={t(`verdict.${verdictKey(res.result, fileOther)}`)}
                 stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${verdictKey(res.result, fileOther)}`) : undefined}
               />
-              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} other={fileOther} />
-              {!sample && nameInput && res.result.versions.length > 0 && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
+              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} other={fileOther} neutral={!isTrusted(res.result)} />
+              {!sample && nameInput && res.result.versions.length > 0 && isTrusted(res.result) && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />

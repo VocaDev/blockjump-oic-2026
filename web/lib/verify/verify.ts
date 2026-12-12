@@ -5,6 +5,7 @@ import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord, VersionBytes } from "@/lib/api/types";
 import { decideVerdict } from "./decide";
 import { sha256Hex } from "./hash";
+import { keyFingerprint, orgKeyOf, verifyTarSig } from "@/lib/tar/sig";
 import type { ChainReader, Facts, RecordSource, TarFacts, VerifyResponse, VersionFacts } from "./types";
 
 export class ChainUnreachable extends Error {
@@ -49,6 +50,40 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
   return { tarId, contract, owner, total, versions: out };
 }
 
+/**
+ * The school's signature on every CERT version, checked against the key published in the ISSUER version
+ * in force at that version's block (the same lookup as "accredited when recorded"). Key rotation therefore
+ * never breaks older versions: they are checked with the key that was valid when they were recorded.
+ */
+export async function checkSignatures(cert: TarFacts, issuer: TarFacts): Promise<void> {
+  let earlierSigned = false;
+  for (const v of [...cert.versions].sort((a, b) => a.n - b.n)) {
+    if (!v.data) continue;
+    const upTo = issuer.versions.filter((x) => x.blockNumber <= v.blockNumber);
+    const key = orgKeyOf(upTo.at(-1)?.data);
+    const signed = v.data.issuerSig !== undefined;
+    // "legacy" only if this certificate was never signed before AND the school had never published a key by then:
+    // otherwise an unsigned version (e.g. after a placeholder ISSUER version) is a downgrade, not an old record
+    const keyEver = upTo.some((x) => orgKeyOf(x.data) !== null);
+    const mustSign = keyEver || earlierSigned;
+    earlierSigned ||= signed;
+    if (!key) {
+      v.sig = { state: signed ? "invalid" : mustSign ? "missing" : "unsigned" };
+      continue;
+    }
+    const base = {
+      keyVersion: key.keyVersion,
+      fingerprint: await keyFingerprint(key.public_key).catch(() => undefined),
+      publishedIn: issuer.versions.find((x) => orgKeyOf(x.data)?.public_key === key.public_key)?.n,
+    };
+    if (!signed) v.sig = { state: "missing", ...base };
+    else {
+      const good = v.data.keyVersion === key.keyVersion && (await verifyTarSig(v.data, key.public_key));
+      v.sig = { state: good ? "valid" : "invalid", ...base };
+    }
+  }
+}
+
 /** Reads the chain for every version in the record and builds the Facts. Throws ChainUnreachable if the RPC fails. */
 export async function gatherFacts(code: string, record: PublicRecord | null, chain: ChainReader, pdf?: Uint8Array, suppliedHash?: string): Promise<Facts> {
   const pdfSha256 = pdf ? await sha256Hex(pdf) : suppliedHash;
@@ -58,6 +93,7 @@ export async function gatherFacts(code: string, record: PublicRecord | null, cha
       tarFacts(chain, record.cert.tarId, record.cert.versions),
       tarFacts(chain, record.issuer.tarId, record.issuer.versions),
     ]);
+    await checkSignatures(cert, issuer);
     return {
       code,
       found: true,

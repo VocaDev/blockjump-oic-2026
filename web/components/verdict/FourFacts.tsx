@@ -1,12 +1,13 @@
 "use client";
-// Four separate facts, each with its own state, so one check is never mistaken for another:
-// issuer (when recorded), award status, the file, the name. Built from what the engine already returned.
-import { Building2, FileCheck2, ListChecks, ShieldCheck, UserCheck } from "lucide-react";
+// Five separate facts, each with its own state, so one check is never mistaken for another:
+// issuer (when recorded), award status, the file, the name, the school's signature. Built from what the engine already returned.
+import { Building2, FileCheck2, ListChecks, PenLine, ShieldCheck, UserCheck } from "lucide-react";
 import { hasExpired } from "@/lib/certs/dates";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
-import { isFileOnly, statusText } from "./labels";
+import { statusText, isTrusted } from "./labels";
 import type { NameState } from "./NameCheck";
+import { signatureFact } from "./signature-fact";
 import "./verdict.css";
 
 type Tone = "green" | "amber" | "red" | "grey";
@@ -14,7 +15,7 @@ type Tone = "green" | "amber" | "red" | "grey";
 export function FourFacts({ r, name, nameInput, fileOther = false }: { r: VerifyOutcome; name: NameState; nameInput: boolean; fileOther?: boolean }) {
   const { t, time, day } = useI18n();
   // when the record itself failed the check (anything but "only the file differs"), its facts are not shown
-  const trusted = r.verdict !== "forged" || isFileOnly(r);
+  const trusted = isTrusted(r); // an invalid or missing school signature is forged, so not trusted
   const latest = r.versions.at(-1);
   const na = { tone: "grey" as Tone, state: t("f4.na"), detail: "" };
 
@@ -61,6 +62,7 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
     { id: "award", icon: <ShieldCheck size={16} aria-hidden />, ...award },
     { id: "file", icon: <FileCheck2 size={16} aria-hidden />, ...file },
     { id: "name", icon: <UserCheck size={16} aria-hidden />, ...nm },
+    ...(r.signature ? [{ id: "sig", icon: <PenLine size={16} aria-hidden />, ...(signatureFact(r, t) ?? na) }] : []),
   ];
   return (
     <section className="vr-card" data-testid="four-facts">

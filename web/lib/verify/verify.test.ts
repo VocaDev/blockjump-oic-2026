@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { PublicRecord } from "@/lib/api/types";
-import { verifyCertificate } from "./verify";
+import { checkSignatures, verifyCertificate } from "./verify";
 import { mockChainFromRecord } from "./chain";
 import { MOCK_CODES, mockOutcome } from "./mock";
 import type { ChainReader, VerifyResponse, VerifySuccess } from "./types";
+import { generateKeyPair, importPrivateKey, signTar } from "@/lib/tar/sig";
 
 const sha = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 const OWNER = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266";
@@ -401,5 +402,104 @@ describe("mock mode", () => {
     for (const [code, rec] of Object.entries(recs)) got[code] = ok(await run(rec, mockChainFromRecord(rec), undefined, code)).verdict;
     expect(Object.values(got)).not.toContain(undefined);
     expect(new Set(Object.values(got)).size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// ---- school signatures: the fifth fact ----
+
+describe("signed by the school (ES256 key published in the ISSUER TAR)", async () => {
+  const schoolB = await generateKeyPair();
+  const schoolA = await generateKeyPair();
+  const keyedIssuer = (spki: string, keyVersion: number, status = "accredited") =>
+    JSON.stringify({
+      "@context": "urn:tar:eip155.31337:0xP1", accreditationRef: "DEMO-ACC-2024-17", effectiveFrom: "2024-09-01", issuerId: "ISS-B", keyVersion,
+      name: "Demo College B", organization_key: { alg: "ES256", issued: "2026-12-12T00:00:00Z", keyCreatedAt: "2026-12-12T09:00:00Z", keyVersion, public_key: spki },
+      status, type: "UraIssuer",
+    });
+  const sign = async (raw: string, pkcs8: string, keyVersion = 1) =>
+    JSON.stringify(await signTar(JSON.parse(raw), await importPrivateKey(pkcs8), keyVersion));
+  const issuerV1 = { raw: keyedIssuer(schoolB.publicSpki, 1), block: 10 };
+
+  it("a freshly signed certificate: valid, with key version, fingerprint and the ISSUER version that published it", async () => {
+    const { chain, record } = world([{ raw: await sign(certRaw(), schoolB.privatePkcs8), block: 20 }], [accredited, issuerV1]);
+    const r = ok(await run(record, chain));
+    expect(r.verdict).toBe("valid");
+    expect(r.signature).toMatchObject({ state: "valid", keyVersion: 1, issuerVersion: 2 });
+    expect(r.signature?.fingerprint).toMatch(/^[0-9a-f]{4}( [0-9a-f]{4}){3}$/);
+  });
+
+  it("signed with ANOTHER school's key → forged: signature does not match the school's key", async () => {
+    const { chain, record } = world([{ raw: await sign(certRaw(), schoolA.privatePkcs8), block: 20 }], [issuerV1]);
+    const r = ok(await run(record, chain));
+    expect(r.verdict).toBe("forged");
+    expect(r.signature?.state).toBe("invalid");
+    expect(r.reasons[0]).toMatch(/signature does not match the school's key/);
+  });
+
+  it("a payload changed after signing (and written to the chain like that) → forged", async () => {
+    const signed = JSON.parse(await sign(certRaw(), schoolB.privatePkcs8));
+    const { chain, record } = world([{ raw: JSON.stringify({ ...signed, programme: "Brain Surgeon (Level 8)" }), block: 20 }], [issuerV1]);
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
+  });
+
+  it("no signature although the school had a key in force → forged (sig_missing)", async () => {
+    const { chain, record } = world([{ raw: certRaw(), block: 20 }], [issuerV1]);
+    const r = ok(await run(record, chain));
+    expect(r.verdict).toBe("forged");
+    expect(r.reasons[0]).toMatch(/not signed by the school/);
+  });
+
+  it("key rotation: v1 signed with key 1 stays valid after the ISSUER publishes key 2; v2 signed with key 2", async () => {
+    const keyB2 = await generateKeyPair();
+    const issuerV2 = { raw: keyedIssuer(keyB2.publicSpki, 2), block: 30 };
+    const v1 = await sign(certRaw(), schoolB.privatePkcs8, 1);
+    let { chain, record } = world([{ raw: v1, block: 20 }], [issuerV1, issuerV2]);
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "valid", signature: { state: "valid", keyVersion: 1, issuerVersion: 1 } });
+    const v2 = await sign(certRaw({ status: "revoked", supersedes: 1, reason: "issued in error" }), keyB2.privatePkcs8, 2);
+    ({ chain, record } = world([{ raw: v1, block: 20 }, { raw: v2, block: 40 }], [issuerV1, issuerV2]));
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "revoked", signature: { state: "valid", keyVersion: 2, issuerVersion: 2, keyChanged: true } });
+    // an old key used after the rotation does not count
+    const late = await sign(certRaw(), schoolB.privatePkcs8, 1);
+    ({ chain, record } = world([{ raw: late, block: 40 }], [issuerV1, issuerV2]));
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
+  });
+
+  it("legacy record (no key published, no signature) → 'not signed', verdict unchanged", async () => {
+    // recorded at block 5, before the school published its key at block 10
+    const legacy = world([{ raw: certRaw(), block: 5 }], [{ raw: issuerRaw("accredited"), block: 4 }, { raw: keyedIssuer(schoolB.publicSpki, 1), block: 10 }]);
+    expect(ok(await run(legacy.record, legacy.chain))).toMatchObject({ verdict: "valid", signature: { state: "unsigned" } });
+    const plain = world([{ raw: certRaw(), block: 20 }], [accredited]);
+    expect(ok(await run(plain.record, plain.chain))).toMatchObject({ verdict: "valid", signature: { state: "unsigned" } });
+  });
+
+  it("a signature where the school had no key yet → forged", async () => {
+    const { chain, record } = world([{ raw: await sign(certRaw(), schoolB.privatePkcs8), block: 20 }], [accredited]);
+    expect(ok(await run(record, chain)).verdict).toBe("forged");
+  });
+
+  it("downgrade: placeholder ISSUER version, then an unsigned v3 that un-revokes a signed revoked cert → forged", async () => {
+    const v1 = await sign(certRaw(), schoolB.privatePkcs8);
+    const v2 = await sign(certRaw({ status: "revoked", supersedes: 1, reason: "issued in error" }), schoolB.privatePkcs8);
+    const v3 = certRaw({ status: "active", supersedes: 2, reason: "reinstated" });
+    const placeholder = { raw: issuerRaw("accredited"), block: 40 };
+    const { chain, record } = world([{ raw: v1, block: 20 }, { raw: v2, block: 30 }, { raw: v3, block: 50 }], [issuerV1, placeholder]);
+    const r = ok(await run(record, chain));
+    expect(r.verdict).toBe("forged");
+    expect(r.notes[0]).toMatchObject({ key: "sig_missing", params: { n: 3 } });
+    expect(r.signature?.state).toBe("invalid");
+  });
+
+  it("a fresh cert recorded after a placeholder ISSUER version is still 'missing' once the school ever had a key", async () => {
+    const placeholder = { raw: issuerRaw("accredited"), block: 40 };
+    const { chain, record } = world([{ raw: certRaw(), block: 50 }], [issuerV1, placeholder]);
+    expect(ok(await run(record, chain))).toMatchObject({ verdict: "forged", signature: { state: "invalid" } });
+  });
+
+  it("an earlier signed version makes a later unsigned one 'missing', even with no key in force", async () => {
+    const facts = (raw: string, n: number, blockNumber: number) => ({ n, raw, blockNumber, sha256: "", chainChecksum: null, chainOk: true, blockTime: 0, data: JSON.parse(raw) });
+    const cert = { tarId: "c", contract: "c", owner: "o", total: 2, versions: [facts(await sign(certRaw(), schoolB.privatePkcs8), 1, 20), facts(certRaw({ supersedes: 1 }), 2, 30)] };
+    const issuer = { tarId: "i", contract: "i", owner: "o", total: 1, versions: [facts(issuerRaw("accredited"), 1, 10)] };
+    await checkSignatures(cert, issuer);
+    expect(cert.versions.map((v) => (v as { sig?: { state: string } }).sig?.state)).toEqual(["invalid", "missing"]);
   });
 });
