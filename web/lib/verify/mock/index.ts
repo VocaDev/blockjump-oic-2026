@@ -36,7 +36,7 @@ const certData = (code: string, extra: Record<string, unknown> = {}) => ({
   issuerId: "ISS-A",
   issuerTar: `urn:tar:eip155.31337:${ISSUER}`,
   programme: "Nursing Assistant (Level 4)",
-  issuedOn: "2026-12-12",
+  issuedOn: "2026-11-20",
   holderHash: "sha256:demo",
   pdfSha256: PDF1,
   status: "active",
@@ -70,35 +70,35 @@ function facts(code: string, certVersions: VersionFacts[], issuerVersions: Versi
   };
 }
 
-const accredited = v(1, 12, "2026-12-12T08:02:24Z", issuerData("accredited"));
+const accredited = v(1, 12, "2026-11-20T08:02:24Z", issuerData("accredited"));
 
 const SAMPLES: Record<string, Facts> = {
   "MOCK-VALID": facts(
     "MOCK-VALID",
-    [v(1, 20, "2026-12-12T08:04:00Z", certData("MOCK-VALID"))],
-    [accredited, v(2, 40, "2026-12-13T09:10:00Z", issuerData("suspended", { effectiveFrom: "2026-12-13", reason: "accreditation lapsed" }))],
+    [v(1, 20, "2026-11-20T08:04:00Z", certData("MOCK-VALID"))],
+    [accredited, v(2, 40, "2026-12-01T09:10:00Z", issuerData("suspended", { effectiveFrom: "2026-12-01", reason: "accreditation lapsed" }))],
   ),
   "MOCK-CHANGED": facts(
     "MOCK-CHANGED",
     [
-      v(1, 21, "2026-12-12T08:04:12Z", certData("MOCK-CHANGED")),
-      v(2, 31, "2026-12-12T10:30:00Z", certData("MOCK-CHANGED", { pdfSha256: PDF2, supersedes: 1, reason: "grade corrected" })),
+      v(1, 21, "2026-11-20T08:04:12Z", certData("MOCK-CHANGED")),
+      v(2, 31, "2026-11-20T10:30:00Z", certData("MOCK-CHANGED", { pdfSha256: PDF2, supersedes: 1, reason: "grade corrected" })),
     ],
     [accredited],
   ),
   "MOCK-REVOKED": facts(
     "MOCK-REVOKED",
     [
-      v(1, 22, "2026-12-12T08:04:24Z", certData("MOCK-REVOKED")),
-      v(2, 32, "2026-12-12T11:15:00Z", certData("MOCK-REVOKED", { status: "revoked", supersedes: 1, reason: "issued in error" })),
+      v(1, 22, "2026-11-20T08:04:24Z", certData("MOCK-REVOKED")),
+      v(2, 32, "2026-11-20T11:15:00Z", certData("MOCK-REVOKED", { status: "revoked", supersedes: 1, reason: "issued in error" })),
     ],
     [accredited],
   ),
-  "MOCK-FORGED": facts("MOCK-FORGED", [v(1, 23, "2026-12-12T08:04:36Z", certData("MOCK-FORGED"))], [accredited], "0".repeat(64)),
+  "MOCK-FORGED": facts("MOCK-FORGED", [v(1, 23, "2026-11-20T08:04:36Z", certData("MOCK-FORGED"))], [accredited], "0".repeat(64)),
   "MOCK-NOTACC": facts(
     "MOCK-NOTACC",
-    [v(1, 45, "2026-12-13T09:20:00Z", certData("MOCK-NOTACC", { issuedOn: "2026-12-13" }))],
-    [accredited, v(2, 40, "2026-12-13T09:10:00Z", issuerData("suspended", { effectiveFrom: "2026-12-13", reason: "accreditation lapsed" }))],
+    [v(1, 45, "2026-12-02T09:20:00Z", certData("MOCK-NOTACC", { issuedOn: "2026-12-02" }))],
+    [accredited, v(2, 40, "2026-12-01T09:10:00Z", issuerData("suspended", { effectiveFrom: "2026-12-01", reason: "accreditation lapsed" }))],
   ),
 };
 

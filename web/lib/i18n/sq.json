@@ -349,5 +349,9 @@
   "notice.school.other": "Statusi i institucionit sot: {status}. Kjo certifikatë u regjistrua kur institucioni ishte i verifikuar.",
   "unknown.again.title": "Kontrolloni kodin përsëri",
   "unknown.again.body": "Sigurohuni që çdo karakter përputhet me kodin e shtypur, ose skanoni përsëri kodin QR në certifikatë.",
-  "unknown.again.btn": "Shkruani kodin përsëri"
+  "unknown.again.btn": "Shkruani kodin përsëri",
+  "landing.shot.laptop": "Pamje e vërtetë e aplikacionit në laptop: faqja e verifikimit tregon një certifikatë demo të vlefshme të Demo College A.",
+  "landing.shot.phone": "Pamje e vërtetë e aplikacionit në telefon: e njëjta certifikatë demo, e vlefshme.",
+  "landing.shot.dashboard": "Pamje e vërtetë e panelit të shkollës me certifikatat demo të lëshuara.",
+  "landing.shot.share": "Pamje e vërtetë në telefon: certifikata e verifikuar, me lidhjen që i diplomuari e vendos në CV."
 }
