@@ -10,6 +10,7 @@ Review copy for Challenge 1, prepared 12 December 2026. Review with the team and
 | Contact email | gentian.voca@umib.net |
 | Code repository | https://github.com/VocaDev/blockjump-oic-2026 |
 | Demo video | [Add shareable link after filming] |
+| Live demo | [Add the Render URL after the deploy, #72 (planned: https://ura-certificates.onrender.com)] |
 
 ## 1. Scope and features
 
