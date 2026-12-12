@@ -19,7 +19,7 @@ import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
-import { TONE, verdictKey, type Tone } from "./labels";
+import { TONE, isTrusted, verdictKey, type Tone } from "./labels";
 import { FourFacts } from "./FourFacts";
 import "./verdict.css";
 
@@ -151,8 +151,8 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
                 statusLabel={t(`verdict.${verdictKey(res.result, fileOther)}`)}
                 stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${verdictKey(res.result, fileOther)}`) : undefined}
               />
-              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} other={fileOther} />
-              {!sample && nameInput && res.result.versions.length > 0 && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
+              <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} other={fileOther} neutral={!isTrusted(res.result)} />
+              {!sample && nameInput && res.result.versions.length > 0 && isTrusted(res.result) && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />
