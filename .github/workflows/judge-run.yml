@@ -1,0 +1,68 @@
+# #73: a "judge run". A fresh `git clone` (not actions/checkout), then ONLY the README's commands, timed,
+# with screenshots of every seeded verdict. Runs on pushes to claude/** and judge/** branches and by hand.
+name: judge-run
+on:
+  push:
+    branches: ["claude/**", "judge/**"]
+  workflow_dispatch:
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: machine
+        run: |
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+          { echo "## Judge run"; echo; echo "- OS: $(. /etc/os-release; echo $PRETTY_NAME)"; echo "- $(docker --version)"; echo "- $(docker compose version)"; echo "- Node $(node --version)"; echo "- Commit: ${GITHUB_SHA}"; echo; } >> "$GITHUB_STEP_SUMMARY"
+      - name: "README: git clone <this repo> ura && cd ura"
+        run: git clone --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" ura
+      - name: "README: docker compose up -d --build"
+        working-directory: ura
+        run: |
+          s=$(date +%s); docker compose up -d --build; e=$(date +%s)
+          echo "- \`docker compose up -d --build\`: $((e-s)) s" >> "$GITHUB_STEP_SUMMARY"
+      - name: "README: docker compose logs seed"
+        working-directory: ura
+        run: |
+          docker compose logs --no-color seed | tee ../seed.log
+          grep -oE 'URA-[A-Z0-9]{4}-[A-Z0-9]{4}' ../seed.log | sort -u > ../codes.txt
+          test -s ../codes.txt
+      - name: first green (the public verify page answers)
+        run: |
+          for i in $(seq 1 120); do curl -sf http://localhost:3000/v >/dev/null && break; sleep 2; done
+          curl -sf http://localhost:3000/v >/dev/null
+          echo "- **Time to first green** (clone start to /v answering): $(( $(date +%s) - T0 )) s" >> "$GITHUB_STEP_SUMMARY"
+      - name: screenshots of the README's links and every seeded code
+        run: |
+          mkdir pw && cd pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node ../ura/scripts/judge-shots.mjs ../codes.txt ../shots | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: "README tests: (cd web && npm ci) and the four commands"
+        working-directory: ura
+        env:
+          DATABASE_URL: postgres://ura:ura@localhost:5432/ura
+          REGISTRY_URL: http://localhost:6060
+          RPC_URL: http://localhost:8545
+        run: |
+          echo >> "$GITHUB_STEP_SUMMARY"; echo "### README test commands" >> "$GITHUB_STEP_SUMMARY"
+          ok=0
+          run() { s=$(date +%s); if bash -c "$1" > "../out-$2.log" 2>&1; then r=pass; else r=**FAIL**; ok=1; fi; echo "- \`$1\`: $r, $(( $(date +%s)-s )) s" >> "$GITHUB_STEP_SUMMARY"; tail -30 "../out-$2.log"; }
+          (cd web && npm ci --no-audit --no-fund >/dev/null)
+          run "node scripts/smoke.mjs" smoke
+          run "node scripts/story.test.mjs" story
+          run "(cd web && npx vitest run && npm run test:int)" tests
+          run "node scripts/secret-scan.mjs" secrets
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: judge-run
+          path: |
+            shots/
+            seed.log
+            out-*.log
+      - name: logs on failure
+        if: failure()
+        working-directory: ura
+        run: docker compose logs --tail 200
