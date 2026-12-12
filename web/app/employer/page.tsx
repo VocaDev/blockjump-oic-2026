@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
 import { csvProblem, dataRows, download, duplicateCodes, EXAMPLE_CSV, toCsv } from "./csv";
 import { RowsTable, summary } from "./RowsTable";
+import { APP_NAME } from "@/lib/brand";
 
 export default function BulkCheckPage() {
   const { t } = useI18n();
@@ -35,7 +36,7 @@ export default function BulkCheckPage() {
   }, [all]);
 
   useEffect(() => {
-    document.title = `${t("emp.nav.check")} · Ura`;
+    document.title = `${t("emp.nav.check")} · ${APP_NAME}`;
   }, [t]);
 
   async function run() {

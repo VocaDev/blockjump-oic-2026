@@ -8,6 +8,7 @@ import { UraMark } from "@/components/brand/Mark";
 import { LangToggle, useLang } from "../issuer/_ui/lang";
 import "../issuer/_ui/ui.css";
 import "./auth.css";
+import { APP_NAME } from "@/lib/brand";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { L } = useLang();
@@ -16,7 +17,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <a href="#main" className="u-skip">{L("Kalo te përmbajtja", "Skip to content")}</a>
       <section className="a-art" aria-hidden>
         <div className="a-art-bg"><span className="o1" /><span className="o2" /><span className="grid" /></div>
-        <Link href="/" className="u-logo dark" tabIndex={-1}><UraMark size={38} />Ura</Link>
+        <Link href="/" className="u-logo dark" tabIndex={-1}><UraMark size={38} />{APP_NAME}</Link>
         <div className="a-stack">
           <div className="a-cred c3"><span className="crest">DB</span><div><small>{L("Certifikatë", "Certificate")}</small><b>Demo College B</b></div><em className="warn">v2</em></div>
           <div className="a-cred c2"><span className="crest">DA</span><div><small>{L("Certifikatë", "Certificate")}</small><b>Web Development</b></div><em>v1</em></div>
@@ -42,11 +43,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <section className="a-side">
         <header className="a-top">
           <Link href="/" className="a-back"><ArrowLeft size={15} aria-hidden />{L("Faqja kryesore", "Home")}</Link>
-          <Link href="/" className="u-logo a-mlogo"><UraMark size={30} />Ura</Link>
+          <Link href="/" className="u-logo a-mlogo"><UraMark size={30} />{APP_NAME}</Link>
           <LangToggle />
         </header>
         <main className="a-main" id="main">{children}</main>
-        <footer className="a-foot">© 2026 Ura · {L("Të dhënat në demo janë sintetike.", "Demo data is synthetic.")}</footer>
+        <footer className="a-foot">© 2026 {APP_NAME} · {L("Të dhënat në demo janë sintetike.", "Demo data is synthetic.")}</footer>
       </section>
     </div>
   );

@@ -7,13 +7,14 @@ import { api } from "@/lib/api/client";
 import type { SavedCheckSummary } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../../issuer/_ui/hooks";
+import { APP_NAME } from "@/lib/brand";
 
 export default function HistoryPage() {
   const { t, time } = useI18n();
   const [list, setList] = useState<SavedCheckSummary[] | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    document.title = `${t("emp.nav.history")} · Ura`;
+    document.title = `${t("emp.nav.history")} · ${APP_NAME}`;
   }, [t]);
   useEffect(() => {
     api.listChecks().then(setList, (e) => setErr(errorText(e)));

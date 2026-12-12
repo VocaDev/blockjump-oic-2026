@@ -1,5 +1,6 @@
 // T1/T5 (Tringa): /v/URA-XXXX-XXXX, the page the QR code opens.
 import { CodePage } from "./CodePage";
+import { APP_NAME } from "@/lib/brand";
 
 export default async function Page({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -12,4 +13,4 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   return <CodePage raw={raw} />;
 }
 
-export const metadata = { title: "Verifikimi · Ura", robots: { index: false } };
+export const metadata = { title: `Verifikimi · ${APP_NAME}`, robots: { index: false } };

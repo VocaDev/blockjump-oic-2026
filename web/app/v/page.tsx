@@ -12,6 +12,7 @@ import { isRecord } from "@/lib/verify/source";
 import { VerifyView } from "@/components/verdict/VerifyView";
 import { SAMPLES_ENABLED } from "@/lib/verify/mock";
 import { PdfLookup, UnknownPdf, type SelectedPdf } from "@/components/verdict/PdfLookup";
+import { APP_NAME } from "@/lib/brand";
 
 const SHOW_SAMPLES = process.env.NEXT_PUBLIC_VERIFY_SAMPLES !== "0" && SAMPLES_ENABLED;
 
@@ -26,7 +27,7 @@ export default function CheckPage() {
   const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.title = `${t("check.title")} · Ura`;
+    document.title = `${t("check.title")} · ${APP_NAME}`;
   }, [t]);
 
   function submit(e: FormEvent) {

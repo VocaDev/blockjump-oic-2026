@@ -10,14 +10,15 @@ import { api } from "@/lib/api/client";
 import type { CertSummary, IssuerStatus, Me } from "@/lib/api/types";
 import { LangToggle, tr, useLang } from "./lang";
 import "./ui.css";
+import { APP_NAME } from "@/lib/brand";
 
 export type NavItem = { href: string; label: string; icon?: LucideIcon };
 
 export function Logo({ href = "/", dark = false }: { href?: string; dark?: boolean }) {
   const { L } = useLang();
   return (
-    <Link href={href} className={`u-logo ${dark ? "dark" : ""}`} aria-label={L("Ura, faqja kryesore", "Ura, home page")}>
-      <UraMark size={34} />Ura
+    <Link href={href} className={`u-logo ${dark ? "dark" : ""}`} aria-label={L(`${APP_NAME}, faqja kryesore`, `${APP_NAME}, home page`)}>
+      <UraMark size={34} />{APP_NAME}
     </Link>
   );
 }
@@ -120,7 +121,7 @@ export function Shell({ me, nav, children, settingsHref }: { me: Me | null; nav:
           <button className="u-icon-btn bordered u-menu-btn" onClick={() => setOpen(true)} aria-label={L("Hap menynë", "Open menu")} aria-expanded={open} aria-controls="u-side"><Menu size={18} aria-hidden /></button>
           <Logo href={home} />
           <div className="u-crumbs" aria-label={L("Ku jeni", "Where you are")}>
-            <span>{me?.orgName ?? "Ura"}</span>
+            <span>{me?.orgName ?? APP_NAME}</span>
             {current && <><ChevronRight size={14} aria-hidden /><b>{current}</b></>}
           </div>
           <div className="u-top-actions">
@@ -262,9 +263,9 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
   );
 }
 
-/** Sets the browser tab title: "<page> · Ura". */
+/** Sets the browser tab title: "<page> · <app name>". */
 export function useTitle(t: string) {
-  useEffect(() => { document.title = `${t} · Ura`; }, [t]);
+  useEffect(() => { document.title = `${t} · ${APP_NAME}`; }, [t]);
 }
 
 export { tr };
