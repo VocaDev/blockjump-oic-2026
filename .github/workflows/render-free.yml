@@ -1,0 +1,86 @@
+# The free Render setup (deploy/render-free): one container with the Registry and the site, under the
+# free plan's limits (512 MB, 0.1 CPU). Seeds once, then is stopped and started again with an EMPTY
+# filesystem (what a sleeping free instance does): the Registry files must come back from Postgres,
+# and a PUT on a record made before the restart must still work.
+name: render-free
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["deploy/render-free/**", "render.yaml", ".github/workflows/render-free.yml", "web/**", "db/**"]
+  workflow_dispatch:
+
+jobs:
+  free-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE_URL: http://localhost:10000
+      RPC_URL: http://localhost:8545
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - name: local chain + empty Postgres (stand-ins for Shadownet and Supabase)
+        run: |
+          docker run -d --name chain -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46 --host 0.0.0.0 --chain-id 31337
+          docker run -d --name db -p 5432:5432 -e POSTGRES_USER=ura -e POSTGRES_PASSWORD=ura -e POSTGRES_DB=ura -v "$PWD/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" postgres:16-alpine
+      - name: build the free image (as Render does, from the repo root)
+        run: |
+          docker build -f deploy/render-free/Dockerfile -t ura-free \
+            --build-arg NEXT_PUBLIC_RPC_URL=http://localhost:8545 --build-arg NEXT_PUBLIC_CHAIN_ID=31337 \
+            --build-arg NEXT_PUBLIC_EXPLORER_BASE= --build-arg NEXT_PUBLIC_VERIFY_BASE=http://localhost:10000 .
+          docker image ls ura-free
+      - name: first start (seeds by itself) under 512 MB / 0.1 CPU
+        run: |
+          start() { docker run -d --name "$1" --network host --memory 512m --memory-swap 512m --cpus 0.1 \
+            -e DATABASE_URL=postgres://ura:ura@127.0.0.1:5432/ura \
+            -e DCAP__PrivateKey=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
+            -e DCAP__BlockchainUrl=http://127.0.0.1:8545/ -e DCAP__BlockchainId=31337 \
+            -e RPC_URL=http://127.0.0.1:8545 -e NEXT_PUBLIC_RPC_URL=http://localhost:8545 -e NEXT_PUBLIC_CHAIN_ID=31337 \
+            -e NEXT_PUBLIC_VERIFY_BASE=http://localhost:10000 -e DEMO_MODE=0 -e NEXT_PUBLIC_API_MOCK=0 \
+            -e URA_KEY_ENCRYPTION_KEY=ci-only-key-encryption-key-not-a-secret-0123456789 ura-free; }
+          declare -f start > start.sh
+          start c1
+          for i in $(seq 1 180); do docker logs c1 2>&1 | grep -qE "seed finished|seed failed" && break; sleep 5; done
+          docker logs c1 2>&1 | tail -40
+          docker logs c1 2>&1 | grep -q "seed finished"
+          docker logs c1 2>&1 | grep -oE 'URA-[A-Z0-9]{4}-[A-Z0-9]{4}' | sort -u > codes.txt
+          docker stats --no-stream c1
+      - name: the Registry is not reachable from outside (listens on 127.0.0.1 only)
+        run: |
+          docker logs c1 2>&1 | grep -E "Now listening on: http://127.0.0.1:6060"
+      - name: seeded verdicts in a real browser
+        run: |
+          mkdir pw && cd pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node ../scripts/judge-shots.mjs ../codes.txt ../shots-before | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: sleep and wake (SIGTERM, then a NEW container with an empty /data)
+        run: |
+          docker stop -t 30 c1 && docker logs c1 2>&1 | tail -3 && docker rm c1
+          . ./start.sh; start c2
+          for i in $(seq 1 120); do curl -sf $BASE_URL/v >/dev/null && break; sleep 3; done
+          docker logs c2 2>&1 | grep -E "restored [1-9][0-9]* Registry file"
+          docker logs c2 2>&1 | grep -q "already seeded"
+      - name: a PUT on a record made before the restart still works (revoke a seeded certificate)
+        run: |
+          node --input-type=module -e '
+            import { call, login } from "./scripts/lib.mjs";
+            const staff = await login("staff@college-a.demo");
+            const certs = (await call("GET", "/api/certs", { cookie: staff })).data ?? [];
+            const c = certs.find((x) => x.holderName === "Gentiana Rexhepi");
+            const r = await call("PUT", `/api/certs/${c.code}`, { cookie: staff, body: { action: "revoke", reason: "restart test" } });
+            console.log(c.code, r.status, JSON.stringify(r.data));
+            if (r.status !== 200 || r.data?.status !== "revoked") process.exit(1);'
+      - name: the full demo story on the woken container
+        run: node scripts/story.test.mjs
+      - name: memory after the story
+        if: always()
+        run: docker stats --no-stream c2 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: render-free, path: "shots-before/" }
+      - name: logs on failure
+        if: failure()
+        run: for c in c1 c2; do echo "== $c"; docker logs --tail 150 $c 2>&1 || true; done
