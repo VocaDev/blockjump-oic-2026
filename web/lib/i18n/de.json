@@ -230,5 +230,15 @@
   "emp.stat.rows": "Zeilen",
   "emp.stat.ok": "Gültig",
   "emp.stat.problems": "Prüfen",
-  "emp.result.title": "Ergebnis"
+  "emp.result.title": "Ergebnis",
+  "name.title": "Namen auf dem Dokument prüfen",
+  "name.intro": "Geben Sie den Namen ein, wie er auf dem Papier oder im PDF steht. Ura antwortet nur mit Ja oder Nein: Der registrierte Name wird nie angezeigt.",
+  "name.label": "Name auf dem Dokument",
+  "name.placeholder": "Vorname Nachname",
+  "name.button": "Namen prüfen",
+  "name.checking": "Name wird geprüft…",
+  "name.match": "Der Name stimmt mit dem registrierten Inhaber überein",
+  "name.mismatch": "Der Name stimmt NICHT mit dem registrierten Inhaber überein: Dieses Zertifikat gehört jemand anderem",
+  "name.limit": "Zu viele Versuche für dieses Zertifikat. Bitte in ein paar Minuten erneut versuchen.",
+  "name.error": "Die Namensprüfung hat nicht funktioniert. Bitte erneut versuchen."
 }

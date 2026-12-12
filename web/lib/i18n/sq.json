@@ -230,5 +230,15 @@
   "emp.stat.rows": "Rreshta",
   "emp.stat.ok": "Të vlefshme",
   "emp.stat.problems": "Duan vëmendje",
-  "emp.result.title": "Rezultati"
+  "emp.result.title": "Rezultati",
+  "name.title": "Kontrolloni emrin në dokument",
+  "name.intro": "Shkruani emrin siç është shtypur në letër ose në PDF. Ura përgjigjet vetëm po ose jo: nuk e shfaq kurrë emrin e regjistruar.",
+  "name.label": "Emri në dokument",
+  "name.placeholder": "Emri Mbiemri",
+  "name.button": "Kontrollo emrin",
+  "name.checking": "Duke kontrolluar emrin…",
+  "name.match": "Emri përputhet me mbajtësin e regjistruar",
+  "name.mismatch": "Emri NUK përputhet me mbajtësin e regjistruar: kjo certifikatë i përket dikujt tjetër",
+  "name.limit": "Shumë përpjekje për këtë certifikatë. Provoni përsëri pas disa minutash.",
+  "name.error": "Kontrolli i emrit nuk funksionoi. Provoni përsëri."
 }

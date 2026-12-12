@@ -14,6 +14,7 @@ import { RECORD_SOURCE, recordFetcher } from "@/lib/verify/source";
 import type { RecordSource, VerifyResponse } from "@/lib/verify/types";
 import { verifyCertificate } from "@/lib/verify/verify";
 import { AdvancedPanel } from "./Advanced";
+import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
@@ -56,6 +57,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   const [res, setRes] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(true);
   const [file, setFile] = useState<DroppedFile | null>(initialFile ?? null);
+  const [nameState, setNameState] = useState<NameState>("unchecked");
   const distinguishAbsent = !!initialFile;
   const run = useRef(0);
 
@@ -138,6 +140,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
                 stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${res.result.verdict}`) : undefined}
               />
               <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
+              {!sample && !bundle && RECORD_SOURCE === "api" && res.result.versions.length > 0 && <NameCheck code={res.result.code} onState={setNameState} />}
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />

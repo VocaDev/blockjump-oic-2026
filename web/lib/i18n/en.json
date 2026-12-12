@@ -230,5 +230,15 @@
   "emp.stat.rows": "Rows",
   "emp.stat.ok": "Valid",
   "emp.stat.problems": "Need a look",
-  "emp.result.title": "Result"
+  "emp.result.title": "Result",
+  "name.title": "Check the name on the document",
+  "name.intro": "Type the name printed on the paper or PDF. Ura only answers yes or no: it never shows the registered name.",
+  "name.label": "Name on the document",
+  "name.placeholder": "First name Last name",
+  "name.button": "Check name",
+  "name.checking": "Checking the name…",
+  "name.match": "Name matches the registered holder",
+  "name.mismatch": "Name does NOT match the registered holder: this certificate belongs to someone else",
+  "name.limit": "Too many attempts for this certificate. Try again in a few minutes.",
+  "name.error": "The name check did not work. Try again."
 }
