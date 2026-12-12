@@ -1,14 +1,14 @@
 // Shared file (owner: Arianit). Ask for changes in an issue.
 // Visual identity v3 ("Midnight Registry"): fonts load here once, from files committed in ./fonts (SIL OFL, licences next to them).
 // No download at build or run time, so `docker compose up --build` works offline.
-// Plus Jakarta Sans: interface and display. Source Serif 4: only the diploma document itself. JetBrains Mono: codes and hashes.
+// Geist: interface and display (clear at small sizes, good ë/ç). Source Serif 4: only the diploma document itself. JetBrains Mono: codes and hashes.
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { APP_NAME } from "@/lib/brand";
 import { PwaRegister } from "./_pwa/PwaRegister";
 
-const body = localFont({ src: "./fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", variable: "--font-body", display: "swap" });
+const body = localFont({ src: "./fonts/Geist-Variable.woff2", weight: "100 900", variable: "--font-body", display: "swap" });
 const serif = localFont({ src: "./fonts/SourceSerif4-Variable.woff2", weight: "200 900", variable: "--font-serif", display: "swap" });
 const mono = localFont({
   src: [
