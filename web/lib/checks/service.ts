@@ -2,7 +2,7 @@
 // Every row runs the same verdict engine as the public page (web/lib/verify), on the server.
 import { randomBytes } from "node:crypto";
 import type { Pool } from "pg";
-import type { AuditEntry, BulkCheckResult, BulkRow, Me, PublicRecord, SavedCheck, SavedCheckSummary } from "@/lib/api/types";
+import type { AuditEntry, BulkCheckResult, BulkRow, CheckInput, Me, PublicRecord, SavedCheck, SavedCheckSummary } from "@/lib/api/types";
 import { audit } from "@/lib/auth/service";
 import { HttpError, publicRecord, type Deps } from "@/lib/certs/service";
 import { normCode } from "@/lib/verify/code";
@@ -11,8 +11,8 @@ import { verifyCertificate } from "@/lib/verify/verify";
 import type { ChainReader } from "@/lib/verify/types";
 import { norm } from "@/lib/tar";
 import { dataRows } from "./csv";
+import { inputCsv, inputProblem, MAX_ROWS, savedRow } from "./input";
 
-export const MAX_ROWS = 500;
 const PARALLEL = 4;
 
 /** The RPC the SERVER reads (inside compose that is http://chain:8545, not the browser's localhost). */
@@ -37,40 +37,49 @@ export async function checkRow(
   d: Deps,
   chain: ChainReader,
   row: number,
-  rawCode: string,
-  holderName: string,
+  input: CheckInput,
 ): Promise<BulkRow> {
-  const code = normCode(rawCode);
-  if (!rawCode.trim()) return { row, code: "", holderName, verdict: "error", nameMatch: null, reasons: ["missing code"] };
+  const problem = inputProblem(input, row);
+  if (problem) return problem;
+  const {holderName, source, pdfSha256} = input;
+  const code = normCode(input.code);
+  const base = { row, code, holderName, source, pdfSha256 };
+  let missing = false;
   const r = await verifyCertificate(code, {
     fetchRecord: async (c): Promise<PublicRecord | null> => {
       try {
         return await publicRecord(d, c, { audit: false });
       } catch (e) {
-        if (e instanceof HttpError && e.status === 404) return null;
+        if (e instanceof HttpError && e.status === 404) { missing = true; return null; }
         throw e;
       }
     },
     chainFor: async () => chain,
+    pdfSha256,
   });
-  const found = await d.pool.query("SELECT holder_name FROM certificates WHERE code = $1", [code]);
-  const nameMatch = found.rows[0] ? norm(found.rows[0].holder_name) === norm(holderName) : null;
-  if (!r.ok) return { row, code, holderName, verdict: "error", nameMatch, reasons: [`${r.error}: ${r.message}`] };
+  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"] };
+  if (!r.ok) return { ...base, verdict: "error", nameMatch: null, reasons: [`${r.error}: ${r.message}`] };
+  let nameMatch: boolean | null = null;
+  if (holderName.trim()) {
+    const found = await d.pool.query("SELECT holder_name FROM certificates WHERE code = $1", [code]);
+    if (found.rows[0]?.holder_name) nameMatch = norm(found.rows[0].holder_name) === norm(holderName);
+  }
   // the "checked: ..." line says nothing per row
   const reasons = r.result.reasons.filter((x) => !x.startsWith("checked:"));
-  return { row, code, holderName, verdict: r.result.verdict, nameMatch, reasons };
+  const trustedPdf = r.result.verdict !== "forged" || r.result.notes.some(note => note.key === "pdf_no_match");
+  return { ...base, verdict: r.result.verdict, pdf: trustedPdf ? r.result.pdf : undefined, nameMatch, reasons };
 }
 
-export async function bulkCheck(d: Deps, user: Me, csv: string, chain: ChainReader = rpcReader(serverRpcUrl())): Promise<BulkCheckResult> {
-  const input = dataRows(csv);
+export async function bulkCheck(d: Deps, user: Me, batch: string | CheckInput[], chain: ChainReader = rpcReader(serverRpcUrl())): Promise<BulkCheckResult> {
+  const input = typeof batch === "string" ? dataRows(batch) : batch;
   if (input.length === 0) throw new HttpError(400, "bad_request", "csv (code,holder_name) has no rows");
   if (input.length > MAX_ROWS) throw new HttpError(400, "too_many_rows", `At most ${MAX_ROWS} rows`);
-  const rows = await mapLimit(input, PARALLEL, (x, i) => checkRow(d, chain, i + 1, x.code, x.holderName));
+  const rows = await mapLimit(input, PARALLEL, (x, i) => checkRow(d, chain, i + 1, x));
   const checkId = "chk-" + randomBytes(6).toString("hex");
   await d.pool.query("INSERT INTO saved_checks (id, user_id, input_csv, rows) VALUES ($1, $2, $3, $4)", [
     checkId,
     user.id,
-    csv,
+    typeof batch === "string" ? batch : inputCsv(batch),
     JSON.stringify(rows),
   ]);
   await audit(d.pool, user.id, "bulk_check", checkId);
@@ -97,7 +106,7 @@ export async function getCheck(pool: Pool, user: Me, id: string): Promise<SavedC
   );
   const r = rows[0];
   if (!r) throw new HttpError(404, "not_found", `No saved check ${id}`);
-  return { checkId: r.id, createdAt: new Date(r.created_at).toISOString(), inputCsv: r.input_csv, rows: r.rows as BulkRow[] };
+  return { checkId: r.id, createdAt: new Date(r.created_at).toISOString(), inputCsv: r.input_csv, rows: (r.rows as BulkRow[]).map(savedRow) };
 }
 
 /**

@@ -125,6 +125,7 @@ export function FactsCard({ r }: { r: VerifyOutcome }) {
         <Field icon={<Hash size={s} aria-hidden />} label={t("field.code")}><span className="vr-code">{r.code}</span></Field>
         {r.programme && <Field icon={<GraduationCap size={s} aria-hidden />} label={t("field.programme")}>{r.programme}</Field>}
         {r.issuedOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.issuedOn")}>{day(r.issuedOn)}</Field>}
+        {r.expiresOn && <Field icon={<CalendarDays size={s} aria-hidden />} label={t("field.expiresOn")}>{day(r.expiresOn)}</Field>}
         <Field icon={<Clock size={s} aria-hidden />} label={t("field.recordedAt")}>{time(r.recordedAt)}</Field>
         <Field icon={<Building2 size={s} aria-hidden />} label={t("field.issuer")}>{r.issuerName ?? "—"}</Field>
         <Field icon={<ShieldCheck size={s} aria-hidden />} label={t("field.issuerOnDay")}>{statusText(t, r.issuerStatusOnDay)}</Field>

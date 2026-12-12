@@ -80,6 +80,7 @@ export type CertTarInput = {
   issuerTar: string;
   programme: string;
   issuedOn: string;
+  expiresOn?: string;
   holderHash: string;
   /** SHA-256 hex of the exact PDF bytes (binds the grade without putting it on chain) */
   pdfSha256: string;
@@ -99,6 +100,7 @@ export function buildCertTar(i: CertTarInput) {
     issuerTar: i.issuerTar,
     programme: i.programme,
     issuedOn: i.issuedOn,
+    ...(i.expiresOn !== undefined ? { expiresOn: i.expiresOn } : {}),
     holderHash: i.holderHash,
     pdfSha256: i.pdfSha256,
     status: i.status,

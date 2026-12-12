@@ -79,7 +79,7 @@ const hr = await login("hr@employer.demo");
 const csv = ["code,holder_name", `${code.toLowerCase().replace(/-/g, " ")},arta k.`, `${other.data?.code},Besnik D.`, `${b1?.code},Wrong Name`, `${b2?.code},Fatmir Berisha`, "URA-ZZZZ-2222,Nobody"].join("\n");
 const bulk = await call("POST", "/api/checks/bulk", { cookie: hr, body: { csv } });
 const got = (bulk.data?.rows ?? []).map((r) => `${r.verdict}/${r.nameMatch}`).join(",");
-ok(bulk.status === 200 && got === "changed/true,revoked/true,valid/false,not_accredited_on_day/true,forged/null", "6 bulk: 5 rows with verdict + name match", got);
+ok(bulk.status === 200 && got === "changed/true,revoked/true,valid/false,not_accredited_on_day/true,unregistered/null", "6 bulk: 5 rows with verdict + name match", got);
 const list = (await call("GET", "/api/checks", { cookie: hr })).data ?? [];
 ok(list.some((c) => c.checkId === bulk.data?.checkId), "6 bulk: check saved");
 const audit = (await call("GET", "/api/audit", { cookie: hr })).data ?? [];

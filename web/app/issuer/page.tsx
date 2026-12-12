@@ -72,7 +72,7 @@ export default function IssuerDashboard() {
           <p className="u-sub" style={{ margin: 0 }}>{issuer?.name ? `${issuer.name}. ` : ""}{L("Çdo certifikatë ka një kod QR që punëdhënësit e kontrollojnë falas.", "Every certificate has a QR code that employers check for free.")}</p>
         </div>
         <div className="u-row" style={{ gap: 8 }}>
-          <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Lësho me CSV", "Issue from CSV")}</Link>
+          <Link href="/issuer/bulk" className="u-btn ghost"><FileSpreadsheet size={16} aria-hidden /> {L("Certifikatat e klasës", "Class certificates")}</Link>
           <Link href="/issuer/issue" className="u-btn"><Plus size={16} aria-hidden /> {L("Lësho certifikatë", "Issue certificate")}</Link>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function IssuerDashboard() {
               {L("Lëshoni të parën: merr më pak se një minutë dhe del me kod QR.", "Issue the first one: it takes under a minute and comes with a QR code.")}
               <div className="u-row" style={{ marginTop: 16, justifyContent: "center" }}>
                 <Link href="/issuer/issue" className="u-btn">{L("Lësho të parën", "Issue the first one")}</Link>
-                <Link href="/issuer/bulk" className="u-btn ghost">{L("Ngarko një listë CSV", "Upload a CSV list")}</Link>
+                <Link href="/issuer/bulk" className="u-btn ghost">{L("Lësho për një klasë", "Issue for a class")}</Link>
               </div>
             </div>
           )}

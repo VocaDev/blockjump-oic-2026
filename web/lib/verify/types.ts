@@ -16,6 +16,7 @@ export type NoteKey =
   | "wrong_owner"
   | "pdf_no_match"
   | "revoked"
+  | "expired"
   | "not_accredited_on_day"
   | "no_issuer_on_day"
   | "changed"

@@ -7,9 +7,10 @@ const q = (v: string) => (/[",\r\n;]/.test(v) || /^[=+\-@]/.test(v) ? `"${(/^[=+
 
 /** Export of a checked list. `=`/`+`/`-`/`@` at the start are neutralised (no formula injection in Excel). */
 export function toCsv(rows: BulkRow[]): string {
-  const head = ["row", "code", "holder_name", "verdict", "name_match", "reasons"];
+  const head = ["row", "code", "holder_name", "verdict", "name_match", "reasons", "source", "check_type", "pdf_result", "pdf_sha256"];
   const lines = rows.map((r) =>
-    [String(r.row), r.code, r.holderName, r.verdict, r.nameMatch === null ? "" : r.nameMatch ? "yes" : "no", r.reasons.join("; ")].map(q).join(","),
+    [String(r.row), r.code, r.holderName, r.verdict, r.nameMatch === null ? "" : r.nameMatch ? "yes" : "no", r.reasons.join("; "),
+      r.source ?? "", r.pdfSha256 ? "certificate_pdf" : "code_reference", r.pdf ?? "", r.pdfSha256 ?? ""].map(q).join(","),
   );
   return "﻿" + [head.join(","), ...lines].join("\r\n") + "\r\n";
 }

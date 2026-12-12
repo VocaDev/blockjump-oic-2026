@@ -9,6 +9,7 @@ import { createRegistry } from "@/lib/registry/client";
 import { issueCert, publicRecord, setIssuerStatus, updateCert, type Deps } from "@/lib/certs/service";
 import { buildIssuerTar } from "@/lib/tar";
 import { rpcReader } from "@/lib/verify/chain";
+import { sha256Hex } from "@/lib/verify/hash";
 import { verifyCertificate } from "@/lib/verify/verify";
 import { bulkCheck, getCheck, listAudit, listChecks } from "./service";
 
@@ -110,7 +111,7 @@ const hr = me(verifier.id);
       [2, "revoked", true],
       [3, "changed", false],
       [4, "not_accredited_on_day", true],
-      [5, "forged", null],
+      [5, "unregistered", null],
     ]);
     expect(res.rows[0].code).toBe(codes.valid);
     expect(res.rows[1].reasons[0]).toMatch(/issued in error/);
@@ -130,4 +131,18 @@ const hr = me(verifier.id);
   it("rejects an empty CSV", async () => {
     await expect(bulkCheck(d, hr, "code,holder_name\n", chain)).rejects.toMatchObject({ status: 400 });
   });
+
+  it("saves reference-only checks, older PDFs and altered PDF results without guessing a holder name", async () => {
+    const record = await publicRecord(d, codes.changed, {audit: false});
+    const originalHash = JSON.parse(record.cert.versions[0].raw).pdfSha256;
+    const res = await bulkCheck(d, hr, [
+      {code: codes.valid, holderName: "", source: "CV.docx"},
+      {code: codes.changed, holderName: "", source: "Original.pdf", pdfSha256: originalHash},
+      {code: codes.changed, holderName: "", source: "Edited.pdf", pdfSha256: await sha256Hex("edited bytes")},
+    ], chain);
+    expect(res.rows.map(r => [r.verdict, r.pdf, r.nameMatch])).toEqual([
+      ["valid", "not_given", null], ["changed", "match_older", null], ["forged", "no_match", null],
+    ]);
+    expect((await getCheck(pool, hr, res.checkId)).rows).toEqual(res.rows);
+  }, 120_000);
 });

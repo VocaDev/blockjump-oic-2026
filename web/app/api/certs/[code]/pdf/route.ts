@@ -12,12 +12,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   if (!isMock())
     return guarded(async (d) =>
       new NextResponse(new Uint8Array(await certPdf(d, user, code)), {
-        headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="${code}.pdf"` },
+        headers: { "content-security-policy": "sandbox", "cache-control": "private, no-store", "x-content-type-options": "nosniff", "content-type": "application/pdf", "content-disposition": `inline; filename="${code}.pdf"` },
       }),
     );
   const cert = store().certs.find((c) => c.summary.code === code && c.orgId === user.orgId);
   if (!cert) return apiError(404, "not_found", `No certificate ${code} in your organisation`);
-  return new NextResponse(Buffer.from(mockPdf(cert.summary)), {
+  return new NextResponse(Buffer.from(cert.pdf ?? mockPdf(cert.summary)), {
     headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="${code}.pdf"` },
   });
 }

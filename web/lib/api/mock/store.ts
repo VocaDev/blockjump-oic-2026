@@ -4,16 +4,24 @@
 // Mock sessions: cookie `ura_session` = "mock:<userId>". Every mock account uses the password below.
 export const MOCK_PASSWORD = "demo1234";
 import { createHash, randomBytes } from "node:crypto";
+import { renderCertificatePdf } from "@/lib/pdf/certificate";
+import type { PdfTemplate } from "@/lib/templates/layout";
+import type { IssueCertBody } from "../types";
+import { hasExpired } from "@/lib/certs/dates";
 import usersJson from "./users.json";
 import certsJson from "./certs.json";
 import issuersJson from "./issuers.json";
 import recordsJson from "./public-records.json";
 import checksJson from "./checks.json";
 import auditJson from "./audit.json";
+import { dataRows } from "@/lib/checks/csv";
+import { inputCsv, inputProblem } from "@/lib/checks/input";
+import { normCode as normalizeReference } from "@/lib/verify/code";
 import type {
   AuditAction,
   AuditEntry,
   BulkRow,
+  CheckInput,
   CertSummary,
   IssuerSummary,
   Me,
@@ -23,7 +31,7 @@ import type {
   Verdict,
 } from "../types";
 
-type MockCert = { orgId: string; summary: CertSummary };
+type MockCert = { orgId: string; summary: CertSummary; template?: PdfTemplate; grade?: string; pdf?: Uint8Array };
 type MockCheck = SavedCheck & { orgId: string };
 type MockAudit = AuditEntry & { orgId: string };
 type Store = {
@@ -95,7 +103,7 @@ function issuerOf(orgId: string): IssuerSummary | undefined {
   return store().issuers.find((i) => i.name === org?.orgName);
 }
 
-export function issueCert(user: Me, body: { holderName: string; programme: string; issuedOn: string }): CertSummary {
+export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTemplate | null): Promise<CertSummary> {
   const s = store();
   const issuer = issuerOf(user.orgId);
   if (!issuer) throw new Error("user org is not an issuer");
@@ -105,6 +113,8 @@ export function issueCert(user: Me, body: { holderName: string; programme: strin
     code = `URA-${r.slice(0, 4)}-${r.slice(4, 8)}`;
   } while (s.records[code]);
   const tarId = tarHex();
+  const verifyUrl = `${process.env.NEXT_PUBLIC_VERIFY_BASE || "http://localhost:3000"}/v/${code}`;
+  const pdf = await renderCertificatePdf({ ...body, code, issuerName: user.orgName, verifyUrl }, template);
   const issuerRec = Object.values(s.records).find((r) => r.issuer.name === issuer.name)!.issuer;
   const v1 = {
     "@context": "urn:tar:eip155.31337:0x00000000000000000000000000000000000000a2",
@@ -114,8 +124,9 @@ export function issueCert(user: Me, body: { holderName: string; programme: strin
     issuerTar: issuer.tarId,
     programme: body.programme.replace(/[^\x20-\x7e]/g, "?"),
     issuedOn: body.issuedOn,
+    ...(body.expiresOn ? { expiresOn: body.expiresOn } : {}),
     holderHash: "sha256:" + createHash("sha256").update(randomBytes(16)).digest("hex"),
-    pdfSha256: createHash("sha256").update(`mock-pdf|${code}`).digest("hex"),
+    pdfSha256: createHash("sha256").update(pdf).digest("hex"),
     status: "active",
     supersedes: 0,
     reason: "",
@@ -135,31 +146,30 @@ export function issueCert(user: Me, body: { holderName: string; programme: strin
     holderName: body.holderName,
     programme: body.programme,
     issuedOn: body.issuedOn,
-    verifyUrl: `${process.env.NEXT_PUBLIC_VERIFY_BASE || "http://localhost:3000"}/v/${code}`,
+    ...(body.expiresOn ? { expiresOn: body.expiresOn } : {}),
+    verifyUrl,
     pdfUrl: `/api/certs/${code}/pdf`,
     readBack: true,
     ...(issuer.status !== "accredited"
       ? { warning: `${issuer.name} is ${issuer.status}; verify will say not_accredited_on_day.` }
       : {}),
   };
-  s.certs.push({ orgId: user.orgId, summary });
+  s.certs.push({ orgId: user.orgId, summary, template: template ?? undefined, grade: body.grade, pdf });
   addAudit(user, "issue", code);
   return summary;
 }
 
-export function updateCert(user: Me, cert: MockCert, action: "revoke" | "correct", reason: string): CertSummary {
+export async function updateCert(user: Me, cert: MockCert, action: "revoke" | "correct", reason: string, grade?: string): Promise<CertSummary> {
   const rec = store().records[cert.summary.code];
   const last = JSON.parse(rec.cert.versions.at(-1)!.raw) as Record<string, unknown>;
-  const next =
-    action === "revoke"
-      ? { ...last, status: "revoked", supersedes: rec.cert.versions.length, reason }
-      : {
-          ...last,
-          status: "active",
-          supersedes: rec.cert.versions.length,
-          reason,
-          pdfSha256: createHash("sha256").update(`mock-pdf|${cert.summary.code}|v${rec.cert.versions.length + 1}`).digest("hex"),
-        };
+  const next: Record<string, unknown> = { ...last, status: action === "revoke" ? "revoked" : "active", supersedes: rec.cert.versions.length, reason };
+  if (action === "correct") {
+    const newGrade = grade ?? cert.grade ?? "";
+    const pdf = await renderCertificatePdf({ ...cert.summary, grade: newGrade, issuerName: user.orgName }, cert.template);
+    cert.pdf = pdf;
+    cert.grade = newGrade;
+    next.pdfSha256 = createHash("sha256").update(pdf).digest("hex");
+  }
   rec.cert.versions.push({ n: rec.cert.versions.length + 1, raw: canonical(next), blockNumber: store().nextBlock++ });
   cert.summary.version = rec.cert.versions.length;
   cert.summary.status = action === "revoke" ? "revoked" : "active";
@@ -189,38 +199,42 @@ export function setIssuerStatus(
 /** Rough mock of decideVerdict from the record alone (no chain, no PDF). The real one is T2's. */
 export function mockVerdict(rec: PublicRecord | undefined): { verdict: Verdict; reasons: string[] } {
   if (!rec) return { verdict: "forged", reasons: ["not registered"] };
-  const latest = JSON.parse(rec.cert.versions.at(-1)!.raw) as { status: string; reason: string };
+  const latest = JSON.parse(rec.cert.versions.at(-1)!.raw) as { status: string; reason: string; expiresOn?: string };
   if (latest.status === "revoked") return { verdict: "revoked", reasons: [latest.reason] };
   const v1Block = rec.cert.versions[0].blockNumber;
   const onDay = rec.issuer.versions.filter((v) => v.blockNumber <= v1Block).at(-1);
   const statusOnDay = onDay ? (JSON.parse(onDay.raw) as { status: string }).status : "unknown";
   if (statusOnDay !== "accredited")
     return { verdict: "not_accredited_on_day", reasons: [`${rec.issuer.name} was ${statusOnDay} when this was recorded`] };
+  if (latest.expiresOn && hasExpired(latest.expiresOn))
+    return { verdict: "expired", reasons: [`Last valid day: ${latest.expiresOn} (UTC)`] };
   if (rec.cert.versions.length > 1) return { verdict: "changed", reasons: [latest.reason] };
   return { verdict: "valid", reasons: [] };
 }
 
-/** CSV `code,holder_name` (header optional) → rows. Minimal parser: no quoted commas. */
-export function bulkCheck(user: Me, csv: string): SavedCheck {
+export function bulkCheck(user: Me, batch: string | CheckInput[]): SavedCheck {
   const s = store();
-  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines[0] && /^code\s*,/i.test(lines[0])) lines.shift();
-  const rows: BulkRow[] = lines.map((line, i) => {
-    const [rawCode = "", ...nameParts] = line.split(",");
-    const holderName = nameParts.join(",").trim();
-    const code = normCode(rawCode);
-    if (!rawCode.trim()) return { row: i + 1, code, holderName, verdict: "error", nameMatch: null, reasons: ["missing code"] };
+  const input: CheckInput[] = typeof batch === "string" ? dataRows(batch) : batch;
+  const rows: BulkRow[] = input.map((entry, i) => {
+    const problem = inputProblem(entry, i + 1);
+    if (problem) return problem;
+    const code = normalizeReference(entry.code);
+    const base = { ...entry, row: i + 1, code };
     const rec = s.records[code];
+    if (!rec) return { ...base, verdict: "unregistered", reasons: ["No Ura record for this code"], nameMatch: null };
     const { verdict, reasons } = mockVerdict(rec);
     const cert = s.certs.find((c) => c.summary.code === code);
-    const nameMatch = cert ? normName(cert.summary.holderName) === normName(holderName) : null;
-    return { row: i + 1, code, holderName, verdict, nameMatch, reasons };
+    const nameMatch = cert && entry.holderName.trim() ? normName(cert.summary.holderName) === normName(entry.holderName) : null;
+    if (!entry.pdfSha256) return { ...base, verdict, nameMatch, reasons };
+    const hashes = rec.cert.versions.map(v => JSON.parse(v.raw).pdfSha256);
+    if (!hashes.includes(entry.pdfSha256)) return { ...base, verdict: "forged", pdf: "no_match", nameMatch, reasons: ["File does not match the demo record"] };
+    return { ...base, verdict, nameMatch, reasons, pdf: hashes.at(-1) === entry.pdfSha256 ? "match_latest" : "match_older" };
   });
   const check: SavedCheck & { orgId: string } = {
     checkId: "chk-" + String(s.checks.length + 1).padStart(4, "0"),
     orgId: user.orgId,
     createdAt: new Date().toISOString(),
-    inputCsv: csv,
+    inputCsv: typeof batch === "string" ? batch : inputCsv(batch),
     rows,
   };
   s.checks.push(check);
@@ -236,6 +250,7 @@ export function mockPdf(c: CertSummary): Uint8Array {
     `Holder: ${c.holderName}`,
     `Programme: ${c.programme}`,
     `Issued on: ${c.issuedOn}`,
+    ...(c.expiresOn ? [`Valid through: ${c.expiresOn}`] : []),
     `Code: ${c.code}  (version ${c.version}, ${c.status})`,
     `Check: ${c.verifyUrl}`,
   ];

@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { FileCheck2, FileUp, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
+import { MAX_FILE_BYTES } from "@/lib/checks/input";
 
 export type DroppedFile = { name: string; bytes: Uint8Array };
 
@@ -14,21 +15,33 @@ export function PdfDrop({
   onFile,
   pdfResult,
   busy,
+  lookup = false,
 }: {
   file: DroppedFile | null;
   onFile: (f: DroppedFile | null) => void;
   pdfResult?: VerifyOutcome["pdf"];
   busy?: boolean;
+  lookup?: boolean;
 }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [err, setErr] = useState("");
+  const request = useRef(0);
 
   async function take(f: File | undefined) {
     setErr("");
-    if (!f) return;
-    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (!f || busy) return;
+    const mine = ++request.current;
+    if (lookup) onFile(null);
+    if (lookup && f.size > MAX_FILE_BYTES) {
+      setErr(t("lookup.tooLarge"));
+      return;
+    }
+    let bytes: Uint8Array;
+    try { bytes = new Uint8Array(await f.arrayBuffer()); }
+    catch { if (mine === request.current) setErr(t("lookup.unreadable")); return; }
+    if (mine !== request.current) return;
     if (!isPdf(bytes)) {
       setErr(t("pdf.notPdf"));
       return;
@@ -44,7 +57,7 @@ export function PdfDrop({
 
   return (
     <section className="vr-card">
-      <h2><FileCheck2 size={18} aria-hidden /> {t("pdf.title")}</h2>
+      <h2><FileCheck2 size={18} aria-hidden /> {t(lookup ? "lookup.title" : "pdf.title")}</h2>
       <div
         className={`vr-drop${over ? " over" : ""}`}
         onDragOver={(e) => {
@@ -56,7 +69,7 @@ export function PdfDrop({
         data-testid="pdf-drop"
       >
         <span className="ic" aria-hidden><FileUp size={20} /></span>
-        <p>{over ? t("pdf.drop") : t("pdf.intro")}</p>
+        <p>{over ? t("pdf.drop") : t(lookup ? "lookup.intro" : "pdf.intro")}</p>
         <input
           ref={input}
           type="file"

@@ -1,9 +1,12 @@
+import { readSubmission } from "@/lib/certs/submission";
 import { NextResponse, type NextRequest } from "next/server";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
-import { apiError, isDate, isMock, isText, readJson, requireRole } from "@/lib/api/server";
+import { apiError, isDate, isMock, isText, requireRole } from "@/lib/api/server";
 import { issueCert as mockIssue, store } from "@/lib/api/mock/store";
 import { guarded } from "@/lib/certs/deps";
 import { issueCert, listCerts } from "@/lib/certs/service";
+import { validExpiry } from "@/lib/certs/dates";
+import { findTemplate } from "@/lib/templates/store";
 
 const ISSUERS = ["issuer_admin", "issuer_staff"] as const;
 
@@ -18,13 +21,22 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = await requireRole(req, [...ISSUERS]);
   if (user instanceof NextResponse) return user;
-  const b = await readJson<IssueCertBody>(req);
+  const submission = await readSubmission<IssueCertBody>(req);
+  if (submission instanceof NextResponse) return submission;
+  const { body: b, pdf } = submission;
+  if (pdf && isMock()) return apiError(400, "real_registry_required", "Original PDF registration requires the real Registry.");
   if (!b || !isText(b.holderName) || !isText(b.programme) || !isText(b.grade, 20) || !isDate(b.holderDob) || !isDate(b.issuedOn))
     return apiError(400, "bad_request", "holderName, holderDob (YYYY-MM-DD), programme, grade and issuedOn (YYYY-MM-DD) are required");
-  if (!isMock()) return guarded(async (d) => NextResponse.json<CertSummary>(await issueCert(d, user, b), { status: 201 }));
+  if (!validExpiry(b.expiresOn, b.issuedOn))
+    return apiError(400, "bad_request", "expiresOn must be a calendar date (YYYY-MM-DD) on or after issuedOn");
+  if (b.templateId !== undefined && !isText(b.templateId, 80))
+    return apiError(400, "invalid_template", "Invalid design ID.");
+  if (!isMock()) return guarded(async (d) => NextResponse.json<CertSummary>(await issueCert(d, user, b, pdf), { status: 201 }));
   // Review focus 2: Registry answers 201 but the chain write fails -> 502, never "issued".
   // Mock: a holder name containing "fail" simulates it (same rule as Flutura's UI mock).
   if (b.holderName.toLowerCase().includes("fail"))
     return apiError(502, "read_back_failed", "The Registry answered, but the chain did not confirm the write");
-  return NextResponse.json<CertSummary>(mockIssue(user, b), { status: 201 });
+  const template = b.templateId ? await findTemplate(null, user.orgId, b.templateId) : null;
+  if (b.templateId && !template) return apiError(404, "template_missing", "This design is unavailable.");
+  return NextResponse.json<CertSummary>(await mockIssue(user, b, template), { status: 201 });
 }

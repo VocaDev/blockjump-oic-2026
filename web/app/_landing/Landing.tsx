@@ -82,12 +82,12 @@ export function Landing() {
 
         <div className="u-band">
           <section className="u-section" aria-labelledby="roles-title">
-            <h2 id="roles-title">{L("Tre role, një regjistër", "Three roles, one register")}</h2>
-            <p>{L("Çdo veprim shkruhet si version i ri në Compellio Registry. Asgjë nuk fshihet pa lënë gjurmë.", "Every action is written as a new version on the Compellio Registry. Nothing disappears without a trace.")}</p>
+            <h2 id="roles-title">{L("Për shkollat dhe punëdhënësit", "For schools and employers")}</h2>
+            <p>{L("Shkollat dhe kurset lëshojnë certifikata. Punëdhënësit i kontrollojnë para punësimit.", "Schools and training providers issue certificates. Employers check them during hiring.")}</p>
             <div className="u-roles">
               <article>
-                <h3>{L("Institucioni", "Institution")}</h3>
-                <p>{L("Lëshon certifikata me kod QR, një nga një ose me CSV.", "Issues certificates with a QR code, one by one or by CSV.")}</p>
+                <h3>{L("Shkolla ose kursi", "School or course")}</h3>
+                <p>{L("Përdor një model për një nxënës ose për të gjithë klasën.", "Uses a saved design for one learner or an entire class.")}</p>
                 <ul>
                   <li>{L("PDF gati për printim", "Print-ready PDF")}</li>
                   <li>{L("Revokim dhe korrigjim me arsye publike", "Revoke or correct, with a public reason")}</li>
@@ -95,17 +95,10 @@ export function Landing() {
               </article>
               <article>
                 <h3>{L("Punëdhënësi", "Employer")}</h3>
-                <p>{L("Kontrollon një certifikatë falas, ose një listë të tërë me CSV.", "Checks one certificate for free, or a whole list by CSV.")}</p>
+                <p>{L("Kontrollon dokumentet e kandidatëve veçmas ose në grup.", "Checks candidates’ documents individually or in a batch.")}</p>
                 <ul>
                   <li>{L("Përgjigje: e vlefshme, e ndryshuar, e revokuar, e falsifikuar", "Answer: valid, changed, revoked, forged")}</li>
                   <li>{L("Pa thirrje telefonike te kolegji", "No phone calls to the college")}</li>
-                </ul>
-              </article>
-              <article>
-                <h3>{L("Akreditori", "Accreditor")}</h3>
-                <p>{L("Akrediton, pezullon ose tërheq akreditimin e institucioneve.", "Accredits, suspends or withdraws institutions.")}</p>
-                <ul>
-                  <li>{L("Certifikatat ruajnë statusin e ditës kur u lëshuan", "Certificates keep the status of the day they were issued")}</li>
                 </ul>
               </article>
             </div>

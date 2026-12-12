@@ -7,6 +7,7 @@ import type {
   ApiErrorBody,
   AuditEntry,
   BulkCheckResult,
+  CheckInput,
   CertSummary,
   IssueCertBody,
   IssuerStatusBody,
@@ -34,6 +35,14 @@ export type ClientOptions = {
   fetch?: typeof fetch;
 };
 
+function certificateSubmission(body: IssueCertBody | UpdateCertBody, file?: File) {
+  if (!file) return body;
+  const form = new FormData();
+  form.set("metadata", JSON.stringify(body));
+  form.set("file", file);
+  return form;
+}
+
 export function createApiClient(opts: ClientOptions = {}) {
   const base = opts.baseUrl ?? "";
   const doFetch = opts.fetch ?? fetch;
@@ -43,10 +52,10 @@ export function createApiClient(opts: ClientOptions = {}) {
       method,
       credentials: "same-origin",
       headers: {
-        ...(body === undefined ? {} : { "content-type": "application/json" }),
+        ...(body === undefined || body instanceof FormData ? {} : { "content-type": "application/json" }),
         ...opts.headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
     });
     if (!res.ok) {
       let code = "http_" + res.status;
@@ -77,9 +86,9 @@ export function createApiClient(opts: ClientOptions = {}) {
 
     // certificates (issuer_admin, issuer_staff)
     listCerts: () => json<CertSummary[]>("GET", "/api/certs"),
-    issueCert: (body: IssueCertBody) => json<CertSummary>("POST", "/api/certs", body),
-    updateCert: (code: string, body: UpdateCertBody) =>
-      json<CertSummary>("PUT", `/api/certs/${seg(code)}`, body),
+    issueCert: (body: IssueCertBody, file?: File) => json<CertSummary>("POST", "/api/certs", certificateSubmission(body, file)),
+    updateCert: (code: string, body: UpdateCertBody, file?: File) =>
+      json<CertSummary>("PUT", `/api/certs/${seg(code)}`, certificateSubmission(body, file)),
     certPdf: async (code: string) =>
       new Uint8Array(await (await send("GET", `/api/certs/${seg(code)}/pdf`)).arrayBuffer()),
     /** For <a href> and <iframe src>: the PDF URL, no fetch. */
@@ -94,11 +103,12 @@ export function createApiClient(opts: ClientOptions = {}) {
 
     // public (no login)
     publicRecord: (code: string) => json<PublicRecord>("GET", `/api/public/records/${seg(code)}`),
+    publicPdfCodes: (hash: string) => json<{ codes: string[] }>("GET", `/api/public/pdf/${seg(hash)}`),
     bundle: (code: string) => json<PublicRecord>("GET", `/api/bundle/${seg(code)}`),
     bundleUrl: (code: string) => `${base}/api/bundle/${seg(code)}`,
 
     // checks (verifier)
-    bulkCheck: (csv: string) => json<BulkCheckResult>("POST", "/api/checks/bulk", { csv }),
+    bulkCheck: (input: string | CheckInput[]) => json<BulkCheckResult>("POST", "/api/checks/bulk", typeof input === "string" ? { csv: input } : { rows: input }),
     listChecks: () => json<SavedCheckSummary[]>("GET", "/api/checks"),
     getCheck: (id: string) => json<SavedCheck>("GET", `/api/checks/${seg(id)}`),
 

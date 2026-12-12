@@ -10,6 +10,7 @@ Runtime dependencies of `web/` (versions pinned in `web/package-lock.json`):
 | pg | 8.16.3 | MIT |
 | pdf-lib | 1.17.1 | MIT |
 | pdfjs-dist | 6.5.438 | Apache-2.0 |
+| fflate | 0.8.4 | MIT |
 | qrcode | 1.5.4 | MIT |
 | lucide-react | 1.90.0 | ISC |
 | sonner | 2.0.8 | MIT |

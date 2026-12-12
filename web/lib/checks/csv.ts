@@ -24,9 +24,18 @@ export function parseCsv(text: string): string[][] {
 }
 
 /** Data rows (header `code,holder_name` dropped if present). */
+export function tableColumns(header: string[]) {
+  const keys = header.map(s => s.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  return {
+    code: keys.findIndex(k => ["code", "uracode", "certificatecode", "verificationcode", "verifyurl", "verificationlink"].includes(k)),
+    name: keys.findIndex(k => ["holdername", "name", "fullname", "candidatename", "studentname"].includes(k)),
+  };
+}
+
 export function dataRows(text: string): { code: string; holderName: string }[] {
   const rows = parseCsv(text);
-  if (rows[0] && /^\s*code\s*$/i.test(rows[0][0] ?? "")) rows.shift();
-  return rows.map((r) => ({ code: (r[0] ?? "").trim(), holderName: (r[1] ?? "").trim() }));
+  const {code, name} = tableColumns(rows[0] ?? []);
+  const body = code < 0 ? rows : rows.slice(1);
+  return body.map(r => ({ code: (r[code < 0 ? 0 : code] ?? "").trim(), holderName: (r[code < 0 ? 1 : name] ?? "").trim() }));
 }
 

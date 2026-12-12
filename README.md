@@ -15,7 +15,7 @@ git clone <this repo> ura && cd ura
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the six demo codes and the verdict each must show
 ```
-Open **http://localhost:3000/login** → demo buttons (password for all accounts: `demo1234`):
+Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
 
 | Account | Role | Lands on |
 |---|---|---|

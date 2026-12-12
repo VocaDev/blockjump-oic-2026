@@ -10,6 +10,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import QRCode from "qrcode";
+import { fieldNames, type PdfTemplate } from "@/lib/templates/layout";
 
 export type CertificatePdfInput = {
   code: string; // e.g. "URA-7K2M-9QXD"
@@ -17,6 +18,7 @@ export type CertificatePdfInput = {
   programme: string;
   grade: string;
   issuedOn: string; // "YYYY-MM-DD"
+  expiresOn?: string;
   issuerName: string;
   verifyUrl: string; // NEXT_PUBLIC_VERIFY_BASE + "/v/" + code; the QR decodes to exactly this
   accreditationRef?: string;
@@ -34,6 +36,7 @@ const LABELS = {
     programme: "Programi",
     grade: "Nota",
     issuedOn: "Lëshuar më",
+    expiresOn: "Vlen deri më",
     code: "Kodi i verifikimit",
     accreditation: "Akreditimi",
     scan: "Skanoni kodin QR ose hapni lidhjen për ta verifikuar këtë certifikatë falas:",
@@ -44,6 +47,7 @@ const LABELS = {
     programme: "Programme",
     grade: "Grade",
     issuedOn: "Issued on",
+    expiresOn: "Valid through",
     code: "Verification code",
     accreditation: "Accreditation",
     scan: "Scan the QR code or open the link to verify this certificate for free:",
@@ -121,13 +125,15 @@ function isJpeg(b: Uint8Array) {
   return b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 }
 
-export async function renderCertificatePdf(input: CertificatePdfInput): Promise<Uint8Array> {
+export async function renderCertificatePdf(input: CertificatePdfInput, template?: PdfTemplate | null): Promise<Uint8Array> {
   if (!input.verifyUrl) throw new Error("verifyUrl is required");
   const date = fixedDate(input.issuedOn);
   const L = LABELS[input.language ?? "sq"];
   const colour = parseColour(input.colour);
 
-  const doc = await PDFDocument.create({ updateMetadata: false });
+  const doc = template
+    ? await PDFDocument.load(template.background, { updateMetadata: false })
+    : await PDFDocument.create({ updateMetadata: false });
   doc.setTitle(`${L.title} ${input.code}`);
   doc.setSubject(input.programme);
   doc.setAuthor(input.issuerName);
@@ -139,6 +145,35 @@ export async function renderCertificatePdf(input: CertificatePdfInput): Promise<
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const t = (s: string, f: PDFFont = regular) => safeText(f, s);
+
+  if (template) {
+    const page = doc.getPage(0);
+    const { width, height } = page.getSize();
+    const scale = Math.min(width, height) / 595;
+    for (const key of fieldNames) {
+      const pos = template.layout[key];
+      const cx = width * pos.x / 100;
+      const cy = height * (1 - pos.y / 100);
+      const size = pos.size * scale;
+      if (key === "qr") {
+        drawQr(page, input.verifyUrl, Math.max(0, Math.min(width - size, cx - size / 2)),
+          Math.max(0, Math.min(height - size, cy - size / 2)), size);
+        continue;
+      }
+      const value = input[key];
+      if (!value) continue;
+      const font = key === "holderName" ? bold : regular;
+      const str = t(value.replace(/\s+/g, " "), font);
+      const fitted = Math.min(size, (width - 12 * scale) / Math.max(font.widthOfTextAtSize(str, 1), 0.001));
+      const w = font.widthOfTextAtSize(str, fitted);
+      page.drawText(str, {
+        x: Math.max(0, Math.min(width - w, cx - w / 2)),
+        y: Math.max(fitted * 0.2, Math.min(height - fitted, cy - fitted * 0.35)),
+        font, size: fitted,
+      });
+    }
+    return doc.save({ useObjectStreams: false, updateFieldAppearances: false });
+  }
 
   const page = doc.addPage(A4);
   const [W, H] = A4;
@@ -181,6 +216,7 @@ export async function renderCertificatePdf(input: CertificatePdfInput): Promise<
     [L.grade, input.grade],
     [L.issuedOn, input.issuedOn],
   ];
+  if (input.expiresOn) rows.push([L.expiresOn, input.expiresOn]);
   let y = H - 370;
   for (const [k, v] of rows) {
     page.drawText(t(k), { x: 140, y, size: 12, font: regular, color: rgb(0.35, 0.35, 0.35) });

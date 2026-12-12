@@ -5,9 +5,12 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, CircleCheck, EyeOff, Lock, Plus } from "lucide-react";
 import { renderCertificatePdf } from "@/lib/pdf/certificate";
 import { useIssuerMe } from "../_ui/me-context";
+import { DesignPicker } from "../_ui/DesignPicker";
+import type { TemplateInfo } from "@/lib/templates/layout";
 import { PdfPreview } from "../_ui/PdfPreview";
-import { api } from "@/lib/api/client";
+import { api, MOCK } from "@/lib/api/client";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
+import { isDate, validExpiry } from "@/lib/certs/dates";
 import { CopyButton, PdfButton, QrImage, Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
 import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
@@ -23,6 +26,9 @@ export default function IssuePage() {
   const { L } = useLang();
   const STEPS = [L("Plotëso", "Fill in"), L("Kontrollo", "Check"), L("Gati", "Done")];
   const [f, setF] = useState<IssueCertBody>(empty);
+  const [design, setDesign] = useState<TemplateInfo>();
+  const [editingDesign, setEditingDesign] = useState(false);
+  const [original, setOriginal] = useState<File>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<CertSummary | null>(null);
@@ -33,28 +39,44 @@ export default function IssuePage() {
   useEffect(() => {
     if (!review) return;
     let live = true;
-    renderCertificatePdf({
-      code: "URA-XXXX-XXXX", holderName: f.holderName, programme: f.programme, grade: f.grade, issuedOn: f.issuedOn,
-      issuerName: me?.orgName ?? "", verifyUrl: `${window.location.origin}/v/URA-XXXX-XXXX`,
-    }).then((b) => live && setPreview(b), () => live && setPreview(null));
+    async function makePreview() {
+      if (original) return new Uint8Array(await original.arrayBuffer());
+      let template;
+      if (design) {
+        const response = await fetch("/api/templates/" + encodeURIComponent(design.id), { cache: "no-store" });
+        if (!response.ok) throw new Error("The selected design is unavailable.");
+        template = { background: new Uint8Array(await response.arrayBuffer()), layout: design.layout };
+      }
+      return renderCertificatePdf({
+        code: "URA-XXXX-XXXX", holderName: f.holderName, programme: f.programme, grade: f.grade, issuedOn: f.issuedOn,
+        expiresOn: f.expiresOn, issuerName: me?.orgName ?? "", verifyUrl: window.location.origin + "/v/URA-XXXX-XXXX",
+      }, template);
+    }
+    makePreview().then(bytes => { if (live) setPreview(bytes); }).catch(error => {
+      if (live) { setPreview(null); setErr(errorText(error)); }
+    });
     return () => { live = false; setPreview(null); };
-  }, [review, f, me]);
+  }, [review, f, me, original, design]);
   useTitle(done ? L("Certifikata u lëshua", "Certificate issued") : L("Lësho certifikatë", "Issue certificate"));
-  const set = (k: keyof IssueCertBody) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof IssueCertBody) => (e: { target: { value: string } }) => setF({ ...f, [k]: k === "expiresOn" && !e.target.value ? undefined : e.target.value });
 
   const [tried, setTried] = useState(false);
-  const fieldErr = (k: keyof IssueCertBody): string | undefined => {
-    if (!tried) return undefined;
+  const fields = ["holderName", "holderDob", "programme", "grade", "issuedOn", "expiresOn"] as const;
+  type FieldName = (typeof fields)[number];
+  const validationError = (k: FieldName): string | undefined => {
+    if (k === "expiresOn") return validExpiry(f.expiresOn, f.issuedOn) ? undefined : L("Zgjidhni datën e lëshimit ose një datë të mëvonshme.", "Choose the issue date or a later date.");
+    if (k === "grade" && original) return undefined;
     if (!f[k].trim()) return L("E detyrueshme", "Required");
+    if ((k === "holderDob" || k === "issuedOn") && !isDate(f[k])) return L("Vendosni një datë të vlefshme.", "Enter a valid date.");
     if (k === "holderDob" && f.holderDob >= f.issuedOn) return L("Duhet të jetë para datës së lëshimit", "Must be before the issue date");
     if (k === "issuedOn" && f.issuedOn > today()) return L("Nuk mund të jetë në të ardhmen", "Cannot be in the future");
     return undefined;
   };
+  const fieldErr = (k: FieldName) => tried ? validationError(k) : undefined;
   function submit(e: FormEvent) {
     e.preventDefault();
     setTried(true);
-    const bad = (Object.keys(f) as (keyof IssueCertBody)[]).some((k) => !f[k].trim())
-      || f.holderDob >= f.issuedOn || f.issuedOn > today();
+    const bad = fields.some((k) => validationError(k));
     if (bad) {
       setErr(L("Disa fusha duhen rregulluar. I kemi shënuar me të kuqe.", "Some fields need fixing. They are marked in red."));
       requestAnimationFrame(() => (document.querySelector('.u-field.bad input') as HTMLInputElement | null)?.focus());
@@ -66,7 +88,7 @@ export default function IssuePage() {
   async function confirm() {
     setBusy(true); setErr("");
     try {
-      const c = await api.issueCert({ ...f, holderName: f.holderName.trim().replace(/\s+/g, " ") });
+      const c = await api.issueCert({ ...f, templateId: original ? undefined : design?.id, grade: f.grade.trim() || "N/A", holderName: f.holderName.trim().replace(/\s+/g, " ") }, original);
       setDone(c); setReview(false);
       toast.success(L(`Certifikata ${c.code} u regjistrua`, `Certificate ${c.code} registered`), { description: c.readBack ? L("E konfirmuar nga zinxhiri.", "Confirmed by the chain.") : L("Ende pa konfirmim nga zinxhiri.", "Not yet confirmed by the chain.") });
     }
@@ -94,17 +116,18 @@ export default function IssuePage() {
               <dl className="u-dl">
                 <dt>{L("Mbajtësi", "Holder")}</dt><dd>{done.holderName}</dd>
                 <dt>{L("Programi", "Programme")}</dt><dd>{done.programme}</dd>
+                {done.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd>{done.expiresOn}</dd></>}
                 <dt>{L("Lidhja", "Link")}</dt>
                 <dd><a className="u-link u-mono" href={done.verifyUrl} target="_blank" rel="noreferrer">{done.verifyUrl}</a><CopyButton text={done.verifyUrl} label={L("Kopjo lidhjen", "Copy link")} /></dd>
               </dl>
             </div>
           </div>
-          <div className="u-alert info" style={{ marginTop: 18, marginBottom: 0 }}><b>{L("Hapi tjetër:", "Next step:")}</b> {L("shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap lidhjen e verifikimit.", "download the PDF and give it to the holder. The QR code on the PDF opens the verification link.")}</div>
+          <div className="u-alert info" style={{ marginTop: 18, marginBottom: 0 }}><b>{L("Hapi tjetër:", "Next step:")}</b> {original ? L("Jepini mbajtësit PDF-në origjinale dhe lidhjen ose kodin QR veçmas.", "Give the holder the original PDF and its separate verification link or QR code.") : L("shkarkoni PDF-në dhe jepjani mbajtësit. Kodi QR në PDF hap lidhjen e verifikimit.", "download the PDF and give it to the holder. The QR code on the PDF opens the verification link.")}</div>
           <div className="u-actions">
             <PdfButton cert={done} className="u-btn" />
             <Link className="u-btn ghost" href={`/issuer/certs/${encodeURIComponent(done.code)}`}>{L("Hap certifikatën", "Open certificate")}</Link>
             <span className="u-spacer" />
-            <button className="u-btn ghost" onClick={() => { setDone(null); setTried(false); setF({ ...empty(), programme: f.programme, issuedOn: f.issuedOn }); }}><Plus size={16} aria-hidden /> {L("Një tjetër, i njëjti program", "Another, same programme")}</button>
+            <button className="u-btn ghost" onClick={() => { setOriginal(undefined); setDone(null); setTried(false); setF({ ...empty(), programme: f.programme, issuedOn: f.issuedOn }); }}><Plus size={16} aria-hidden /> {L("Një tjetër, i njëjti program", "Another, same programme")}</button>
           </div>
         </div>
       </>
@@ -120,7 +143,7 @@ export default function IssuePage() {
         {err && <div className="u-alert err" role="alert">{err}</div>}
         <div className="u-split">
           <div className="u-card" style={{ marginBottom: 0 }}>
-            <div className="u-section-title"><div><b>{L("Pamja paraprake e PDF-së", "PDF preview")}</b><small>{L("Kodi dhe QR-ja këtu janë shembull; të vërtetat krijohen kur regjistroni.", "The code and QR here are placeholders; the real ones are created when you register.")}</small></div></div>
+            <div className="u-section-title"><div><b>{L("Pamja paraprake e PDF-së", "PDF preview")}</b><small>{original ? L("Kontrolloni dokumentin e institucionit tuaj para regjistrimit.", "Confirm this is the document your institution issued. Its original bytes will be registered.") : L("Kodi dhe QR-ja këtu janë shembull; të vërtetat krijohen kur regjistroni.", "The code and QR here are placeholders; the real ones are created when you register.")}</small></div></div>
             <PdfPreview bytes={preview} label={L("Pamja paraprake e certifikatës", "Certificate preview")} />
           </div>
           <aside>
@@ -132,9 +155,10 @@ export default function IssuePage() {
                 <dt>{L("Programi", "Programme")}</dt><dd>{f.programme}</dd>
                 <dt>{L("Nota", "Grade")}</dt><dd>{f.grade}</dd>
                 <dt>{L("Lëshuar më", "Issued on")}</dt><dd>{f.issuedOn}</dd>
+                {f.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd>{f.expiresOn}</dd></>}
               </dl>
               <div className="u-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                <button className="u-btn lg" onClick={confirm} disabled={busy} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
+                <button className="u-btn lg" onClick={confirm} disabled={busy || !preview} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
                 <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> {L("Ndrysho të dhënat", "Edit details")}</button>
               </div>
               {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.", "The Registry writes a version and we read it back from the chain. This usually takes a few seconds.")}</p>}
@@ -150,9 +174,26 @@ export default function IssuePage() {
       <Stepper steps={STEPS} at={0} />
       <PageHeader title={L("Lësho certifikatë", "Issue certificate")} sub={L("Plotësoni të dhënat. Në hapin tjetër shihni PDF-në para se të regjistrohet.", "Fill in the details. The next step shows the PDF before anything is registered.")} />
       <NotAccreditedBanner issuer={issuer} />
+      {!original && <DesignPicker selected={design?.id ?? ""} onSelect={(_, item) => setDesign(item)} onEditChange={setEditingDesign} />}
       {err && <div className="u-alert err" role="alert">{err}</div>}
-      <div className="u-split">
+      <div className="u-split" style={editingDesign ? {display:"none"} : undefined}>
         <form className="u-card" onSubmit={submit} noValidate style={{ marginBottom: 0 }}>
+          {!MOCK && <label className="u-field" style={{ marginBottom: 20 }}>
+            <span>{L("Regjistro një PDF ekzistuese (opsionale)", "Register an existing PDF (optional)")}</span>
+            <small>{L("Përdorni vetëm një dokument të lëshuar nga institucioni juaj. Lidhja e verifikimit jepet veçmas.", "Choose a document issued by your institution. Its verification link is supplied separately. Leave this empty to generate a certificate.")}</small>
+            <input type="file" accept="application/pdf,.pdf" onChange={e => {
+              const file = e.target.files?.[0];
+              if (file && file.size > 10 * 1024 * 1024) {
+                e.target.value = ""; setOriginal(undefined); setErr(L("Maksimumi 10 MB.", "Choose a PDF up to 10 MB.")); return;
+              }
+              setOriginal(file); if (file) setDesign(undefined); setErr("");
+            }} />
+            {original && <button className="u-btn ghost small" type="button" onClick={e => {
+              const input = e.currentTarget.parentElement?.querySelector("input");
+              if (input) input.value = "";
+              setOriginal(undefined);
+            }}>{L("Përdor një model", "Use a design")}</button>}
+          </label>}
           <div className="u-section-title"><div><b>{L("Mbajtësi", "Holder")}</b><small>{L("Nuk del në regjistrimin publik; mbetet te PDF-ja dhe te institucioni.", "Not in the public record; it stays on the PDF and with the institution.")}</small></div></div>
           <div className="u-grid2">
             <Field label={L("Emri i plotë", "Full name")} error={fieldErr("holderName")}>{(a) => <input className="u-input" {...a} value={f.holderName} onChange={set("holderName")} placeholder={L("p.sh. Arta K.", "e.g. Arta K.")} autoComplete="off" />}</Field>
@@ -161,8 +202,9 @@ export default function IssuePage() {
           <div className="u-section-title" style={{ marginTop: 24 }}><div><b>{L("Certifikata", "Certificate")}</b><small>{L("Programi dhe data dalin te verifikimi publik.", "The programme and date appear on the public check.")}</small></div></div>
           <div className="u-grid2">
             <Field label={L("Programi", "Programme")} error={fieldErr("programme")}>{(a) => <input className="u-input" {...a} value={f.programme} onChange={set("programme")} placeholder={L("p.sh. Nursing Assistant (Level 4)", "e.g. Nursing Assistant (Level 4)")} />}</Field>
-            <Field label={L("Nota", "Grade")} error={fieldErr("grade")}>{(a) => <input className="u-input" {...a} value={f.grade} onChange={set("grade")} placeholder={L("p.sh. 9", "e.g. 9")} />}</Field>
+            <Field label={L("Nota", "Grade")} optional={!!original} error={fieldErr("grade")}>{(a) => <input className="u-input" {...a} value={f.grade} onChange={set("grade")} placeholder={L("p.sh. 9", "e.g. 9")} />}</Field>
             <Field label={L("Data e lëshimit", "Issue date")} error={fieldErr("issuedOn")} hint={L("Sot ose më herët.", "Today or earlier.")}>{(a) => <input className="u-input" type="date" {...a} max={today()} value={f.issuedOn} onChange={set("issuedOn")} />}</Field>
+            <Field label={L("Vlen deri më", "Valid through")} optional error={fieldErr("expiresOn")} hint={L("Dita e fundit e vlefshmërisë (UTC).", "Last day of validity (UTC).")}>{(a) => <input className="u-input" type="date" {...a} min={f.issuedOn} value={f.expiresOn ?? ""} onChange={set("expiresOn")} />}</Field>
           </div>
           <div className="u-actions">
             <button className="u-btn lg">{L("Vazhdo te kontrolli", "Continue to check")}</button>

@@ -18,8 +18,8 @@ describe("employer CSV (T6)", () => {
       { row: 1, code: "URA-7K2M-9QXD", holderName: "Këllezi, Arta", verdict: "valid", nameMatch: true, reasons: [] },
       { row: 2, code: "X", holderName: "=HYPERLINK(1)", verdict: "error", nameMatch: null, reasons: ["missing code", 'bad "x"'] },
     ]);
-    expect(csv.startsWith("﻿row,code,holder_name,verdict,name_match,reasons\r\n")).toBe(true);
-    expect(csv).toContain('1,URA-7K2M-9QXD,"Këllezi, Arta",valid,yes,\r\n');
+    expect(csv.startsWith("﻿row,code,holder_name,verdict,name_match,reasons,source,check_type,pdf_result,pdf_sha256\r\n")).toBe(true);
+    expect(csv).toContain('1,URA-7K2M-9QXD,"Këllezi, Arta",valid,yes,,,code_reference,,\r\n');
     expect(csv).toContain(`2,X,"'=HYPERLINK(1)",error,,"missing code; bad ""x"""`);
   });
 });

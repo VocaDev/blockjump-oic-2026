@@ -1,6 +1,7 @@
 // T2 (Tringa): decideVerdict (plan §3 "Verdict rules", first match wins).
 // Pure: it only reads Facts. All chain reading happens in gatherFacts (verify.ts).
 import type { AdvancedVersion, Facts, Note, RecordSource, TarFacts, Verdict, VerifyOutcome, VersionFacts } from "./types";
+import { hasExpired, validExpiry } from "@/lib/certs/dates";
 
 const iso = (t: number | null | undefined) => (t == null ? "" : new Date(t * 1000).toISOString());
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
@@ -18,6 +19,7 @@ export function noteText(n: Note): string {
     case "wrong_issuer": return "record does not match the chain: the certificate names another issuer record";
     case "wrong_owner": return "record does not match the chain: the certificate was not written by the issuer's registry";
     case "pdf_no_match": return "file does not match the record";
+    case "expired": return `Last valid day: ${p.date} (UTC)`;
     case "revoked": return `revoked on ${p.at}${p.reason ? `: ${p.reason}` : ""}`;
     case "not_accredited_on_day": return `${p.issuer} was ${p.status} when this was recorded (${p.at})`;
     case "no_issuer_on_day": return `${p.issuer} had no accreditation record when this was recorded (${p.at})`;
@@ -73,6 +75,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
   const latest = cert?.versions.at(-1);
   const first = cert?.versions[0];
   const latestData = latest?.data ?? {};
+  const expiresOn = str(latestData.expiresOn);
   const firstData = first?.data ?? {};
 
   const issuerLatest = issuer?.versions.at(-1);
@@ -97,6 +100,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     if (p) return p;
     for (const v of cert.versions) {
       const d = v.data!;
+      if (!validExpiry(d.expiresOn, d.issuedOn)) return { key: "record_unreadable", params: { n: v.n } };
       if (d.type !== "UraCertificate" || d.code !== f.code) return { key: "wrong_code", params: { other: String(d.code ?? "?") } };
       if (!issuer || d.issuerTar !== issuer.tarId) return { key: "wrong_issuer" };
     }
@@ -124,6 +128,9 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     const name = issuerName ?? "the issuer";
     if (!onDay || !statusOnDay) notes.push({ key: "no_issuer_on_day", params: { issuer: name, at: iso(first!.blockTime) } });
     else notes.push({ key: "not_accredited_on_day", params: { issuer: name, status: statusOnDay, at: iso(first!.blockTime) } });
+  } else if (expiresOn && hasExpired(expiresOn)) {
+    verdict = "expired";
+    notes.push({ key: "expired", params: { date: expiresOn } });
   } else if (latest!.n > 1 || pdf === "match_older") {
     // 4. changed
     verdict = "changed";
@@ -155,6 +162,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     code: f.code,
     programme: str(latestData.programme) ?? str(firstData.programme),
     issuedOn: str(latestData.issuedOn) ?? str(firstData.issuedOn),
+    ...(expiresOn && !forged ? { expiresOn } : {}),
     recordedAt: first?.blockTime != null ? iso(first.blockTime) : undefined,
     issuerName,
     issuerStatusOnDay: statusOnDay,

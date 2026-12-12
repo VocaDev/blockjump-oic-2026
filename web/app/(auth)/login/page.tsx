@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api, MOCK } from "@/lib/api/client";
-import { Building2, Briefcase, Fingerprint, History, Landmark, LogIn, QrCode, Users, type LucideIcon } from "lucide-react";
+import { Building2, Briefcase, Fingerprint, History, LogIn, QrCode, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/api/types";
 import { errorText, homeFor } from "../../issuer/_ui/hooks";
 import { Logo, Spinner, useTitle } from "../../issuer/_ui/components";
@@ -22,9 +22,7 @@ export default function LoginPage() {
   const { L } = useLang();
   useTitle(L("Hyrja", "Sign in"));
   const DEMO: { role: Role; label: string; hint: string; icon: LucideIcon }[] = [
-    { role: "issuer_admin", label: L("Admin i kolegjit", "College admin"), hint: L("lëshon, revokon, sheh akreditimin", "issues, revokes, sees accreditation"), icon: Building2 },
-    { role: "issuer_staff", label: L("Staf i kolegjit", "College staff"), hint: L("lëshon dhe revokon", "issues and revokes"), icon: Users },
-    { role: "accreditor", label: L("Akreditori", "Accreditor"), hint: L("pezullon ose akrediton kolegjet", "suspends or accredits colleges"), icon: Landmark },
+    { role: "issuer_admin", label: L("Shkolla ose kursi", "School or course"), hint: L("stafi lëshon dhe menaxhon certifikatat", "staff issue and manage certificates"), icon: Building2 },
     { role: "verifier", label: L("Punëdhënësi", "Employer"), hint: L("kontrollon lista certifikatash", "checks lists of certificates"), icon: Briefcase },
   ];
 
@@ -44,7 +42,7 @@ export default function LoginPage() {
       <section className="u-login-art" aria-hidden>
         <Logo />
         <h2>{L("Certifikata që kushdo i verifikon me një skanim.", "Certificates anyone can verify with one scan.")}</h2>
-        <p>{L("Institucionet lëshojnë, akreditori mbikëqyr, punëdhënësi kontrollon. Çdo version regjistrohet në Compellio Registry dhe lexohet përsëri nga zinxhiri.", "Institutions issue, the accreditor oversees, the employer checks. Every version is registered on the Compellio Registry and read back from the chain.")}</p>
+        <p>{L("Shkollat dhe kurset lëshojnë certifikata. Punëdhënësit i kontrollojnë. Çdo version regjistrohet në Compellio Registry dhe lexohet përsëri nga zinxhiri.", "Schools and courses issue certificates. Employers check them. Every version is registered on the Compellio Registry and read back from the chain.")}</p>
         <ul className="u-login-points">
           <li><Fingerprint size={18} />{L("Gjurma e çdo versioni ruhet në zinxhir; një ndryshim i fshehtë del menjëherë.", "Each version\u2019s fingerprint lives on the chain; a hidden change shows up at once.")}</li>
           <li><QrCode size={18} />{L("Verifikimi është falas dhe pa llogari: skanoni kodin QR.", "Verifying is free and needs no account: scan the QR code.")}</li>
@@ -55,7 +53,7 @@ export default function LoginPage() {
         <div className="u-login-card">
           <div className="u-login-top"><Logo /><LangToggle /></div>
           <h1>{L("Mirë se vini", "Welcome")}</h1>
-          <p className="u-sub">{L("Hyrja është për institucionet, akreditorët dhe punëdhënësit.", "Sign-in is for institutions, accreditors and employers.")}</p>
+          <p className="u-sub">{L("Hyni si pjesë e stafit të shkollës, kursit ose punëdhënësit tuaj.", "Sign in with your school, course provider or employer account.")}</p>
           {err && <div className="u-alert err" role="alert">{err}</div>}
           <form onSubmit={submit} style={{ display: "grid", gap: 14 }} noValidate>
             <label className="u-field">

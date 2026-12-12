@@ -1,5 +1,5 @@
 // T2 (Tringa): the verdict engine on the A2 go/no-go fixture + hand-made cases.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { PublicRecord } from "@/lib/api/types";
@@ -57,12 +57,13 @@ const t = (block: number) => 1797000000 + block * 12;
 
 const issuerRaw = (status: string, extra = "") =>
   `{"@context":"urn:tar:eip155.31337:0xP1","accreditationRef":"DEMO-ACC-2024-17","effectiveFrom":"2024-09-01","issuerId":"ISS-B","keyVersion":1,"name":"Demo College B","organization_key":{"issued":"2026-12-12T00:00:00Z","public_key":"not-used-in-poc"},${extra}"status":"${status}","type":"UraIssuer"}`;
-const certRaw = (o: { code?: string; status?: string; pdf?: Uint8Array; supersedes?: number; reason?: string; issuerTar?: string } = {}) =>
+const certRaw = (o: { code?: string; status?: string; pdf?: Uint8Array; supersedes?: number; reason?: string; issuerTar?: string; expiresOn?: string } = {}) =>
   JSON.stringify({
     "@context": "urn:tar:eip155.31337:0xP2",
     code: o.code ?? "URA-7K2M-9QXD",
     holderHash: "sha256:9f1c",
     issuedOn: "2026-12-12",
+    expiresOn: o.expiresOn,
     issuerId: "ISS-B",
     issuerTar: o.issuerTar ?? tarId(ISSUER),
     pdfSha256: sha(o.pdf ?? PDF_V1),
@@ -102,7 +103,26 @@ function ok(r: VerifyResponse): VerifySuccess["result"] {
 const accredited = { raw: issuerRaw("accredited"), block: 10 };
 const suspended = { raw: issuerRaw("suspended", '"reason":"accreditation lapsed",'), block: 30 };
 
-describe("decideVerdict via verifyCertificate: the 5 verdicts", () => {
+describe("decideVerdict via verifyCertificate", () => {
+  it("uses the full last UTC day and only trusts an authenticated expiry", async () => {
+    const { chain, record } = world([{ raw: certRaw({ expiresOn: "2028-02-29" }), block: 20 }], [accredited]);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2028-02-29T23:59:59.999Z"));
+      expect(ok(await run(record, chain))).toMatchObject({ verdict: "valid", expiresOn: "2028-02-29" });
+      vi.setSystemTime(new Date("2028-03-01T00:00:00Z"));
+      expect(ok(await run(record, chain, PDF_V1))).toMatchObject({ verdict: "expired", pdf: "match_latest" });
+      expect(ok(await run(record, chain, PDF_V2)).verdict).toBe("forged");
+      record.cert.versions[0].raw = certRaw({ expiresOn: "2030-03-01" });
+      const altered = ok(await run(record, chain));
+      expect(altered.verdict).toBe("forged");
+      expect(altered.expiresOn).toBeUndefined();
+      const revoked = world([{ raw: certRaw({ expiresOn: "2028-02-29", status: "revoked" }), block: 20 }], [accredited]);
+      expect(ok(await run(revoked.record, revoked.chain)).verdict).toBe("revoked");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("valid: hash = chain, issuer accredited on the day", async () => {
     const { chain, record } = world([{ raw: certRaw(), block: 20 }], [accredited]);
     const r = ok(await run(record, chain));
