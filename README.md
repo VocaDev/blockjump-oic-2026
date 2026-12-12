@@ -6,8 +6,6 @@ and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
 ## Run it (judges)
 
-For the hosted demo on Tringa’s Render and Supabase accounts, follow [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render. Every QR points to the live verification page.
-
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash
@@ -37,6 +35,8 @@ node scripts/story.test.mjs         # the 6-step demo story, end to end (same as
 node scripts/secret-scan.mjs        # no private key except the public Anvil test key
 ```
 CI (`.github/workflows/smoke.yml`) runs all of these on every push.
+
+**Hosted demo** (Tringa’s Render and Supabase accounts): see [the cloud setup](docs/HOSTED-DEMO.md). The full web app and the private Compellio Registry run on Render, and every QR points to the live verification page.
 
 **Shadownet** (Etherlink testnet, chain 127823) instead of the local chain: put a funded key in `.env` as `SHADOWNET_PRIVATE_KEY`, then
 `docker compose -f docker-compose.yml -f docker-compose.shadownet.yml up -d --build`. The demo video is filmed there.
