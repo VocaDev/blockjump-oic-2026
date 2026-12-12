@@ -23,7 +23,9 @@ export type NoteKey =
   | "pdf_older"
   | "issuer_today"
   | "checked_record"
-  | "checked_pdf";
+  | "checked_pdf"
+  | "sig_invalid"
+  | "sig_missing";
 
 /** Read-only view of the chain. Every call may throw (RPC down): the engine then reports an error, never a verdict. */
 export interface ChainReader {
@@ -56,7 +58,26 @@ export type VersionFacts = {
   blockTime: number | null;
   /** parsed raw; null if it is not a JSON object */
   data: Record<string, unknown> | null;
+  /** CERT versions only: the school's signature, checked against the ISSUER version in force at this block */
+  sig?: SigCheck;
 };
+
+/**
+ * valid: signed with the key the school had published at this block · invalid: the signature (or its key version)
+ * does not match that key · missing: no signature although the school had a published key · unsigned: no signature
+ * and no key published yet (records from before school keys).
+ */
+export type SigCheck = {
+  state: "valid" | "invalid" | "missing" | "unsigned";
+  keyVersion?: number;
+  /** short SHA-256 of the public key */
+  fingerprint?: string;
+  /** the ISSUER TAR version that first published this key */
+  publishedIn?: number;
+};
+
+/** The fifth fact "Signed by the school" (the latest version, or the first bad one). */
+export type SignatureFact = { state: "valid" | "invalid" | "unsigned"; keyVersion?: number; fingerprint?: string; issuerVersion?: number };
 
 export type TarFacts = { tarId: string; contract: string; owner: string; total: number; versions: VersionFacts[] };
 
@@ -79,6 +100,8 @@ export type VerifyOutcome = VerifyResult & {
   notes: Note[];
   /** time the issuer's status changed to today's status (unix s), when it differs from the day */
   issuerTodaySince?: number;
+  /** undefined when there is no certificate to check */
+  signature?: SignatureFact;
   advanced: {
     certTarId?: string;
     issuerTarId?: string;

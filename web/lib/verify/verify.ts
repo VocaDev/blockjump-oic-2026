@@ -5,6 +5,7 @@ import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord, VersionBytes } from "@/lib/api/types";
 import { decideVerdict } from "./decide";
 import { sha256Hex } from "./hash";
+import { keyFingerprint, orgKeyOf, verifyTarSig } from "@/lib/tar/sig";
 import type { ChainReader, Facts, RecordSource, TarFacts, VerifyResponse, VersionFacts } from "./types";
 
 export class ChainUnreachable extends Error {
@@ -49,6 +50,34 @@ async function tarFacts(chain: ChainReader, tarId: string, versions: VersionByte
   return { tarId, contract, owner, total, versions: out };
 }
 
+/**
+ * The school's signature on every CERT version, checked against the key published in the ISSUER version
+ * in force at that version's block (the same lookup as "accredited when recorded"). Key rotation therefore
+ * never breaks older versions: they are checked with the key that was valid when they were recorded.
+ */
+export async function checkSignatures(cert: TarFacts, issuer: TarFacts): Promise<void> {
+  for (const v of cert.versions) {
+    if (!v.data) continue;
+    const inForce = issuer.versions.filter((x) => x.blockNumber <= v.blockNumber).at(-1);
+    const key = orgKeyOf(inForce?.data);
+    const signed = v.data.issuerSig !== undefined;
+    if (!key) {
+      v.sig = { state: signed ? "invalid" : "unsigned" };
+      continue;
+    }
+    const base = {
+      keyVersion: key.keyVersion,
+      fingerprint: await keyFingerprint(key.public_key).catch(() => undefined),
+      publishedIn: issuer.versions.find((x) => orgKeyOf(x.data)?.public_key === key.public_key)?.n,
+    };
+    if (!signed) v.sig = { state: "missing", ...base };
+    else {
+      const good = v.data.keyVersion === key.keyVersion && (await verifyTarSig(v.data, key.public_key));
+      v.sig = { state: good ? "valid" : "invalid", ...base };
+    }
+  }
+}
+
 /** Reads the chain for every version in the record and builds the Facts. Throws ChainUnreachable if the RPC fails. */
 export async function gatherFacts(code: string, record: PublicRecord | null, chain: ChainReader, pdf?: Uint8Array, suppliedHash?: string): Promise<Facts> {
   const pdfSha256 = pdf ? await sha256Hex(pdf) : suppliedHash;
@@ -58,6 +87,7 @@ export async function gatherFacts(code: string, record: PublicRecord | null, cha
       tarFacts(chain, record.cert.tarId, record.cert.versions),
       tarFacts(chain, record.issuer.tarId, record.issuer.versions),
     ]);
+    await checkSignatures(cert, issuer);
     return {
       code,
       found: true,

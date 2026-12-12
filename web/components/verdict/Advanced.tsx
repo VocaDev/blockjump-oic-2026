@@ -96,6 +96,15 @@ export function AdvancedPanel({ r, bundleUrl, open = false }: { r: VerifyOutcome
           {a.certTarId && <Row label={t("adv.certTar")}><Copyable value={a.certTarId} /></Row>}
           {r.chain.certContract && <Row label={t("adv.contract")}><Copyable value={r.chain.certContract} /></Row>}
           {a.issuerTarId && <Row label={t("adv.issuerTar")}><Copyable value={a.issuerTarId} /></Row>}
+          {r.signature && (
+            <Row label={t("adv.sig")}>
+              <span className="vr-mono" data-testid="adv-sig">
+                {r.signature.keyVersion !== undefined
+                  ? t("adv.sig.v", { v: r.signature.keyVersion, fp: r.signature.fingerprint ?? t("adv.none"), iv: r.signature.issuerVersion ?? t("adv.none") })
+                  : t("adv.sig.none")}
+              </span>
+            </Row>
+          )}
           <Row label={t("adv.chainId")}><span className="vr-mono">{r.chain.chainId || t("adv.none")}</span></Row>
           {a.ownerAddress && <Row label={t("adv.owner")}><Copyable value={a.ownerAddress} /></Row>}
           <Row label={t("adv.rpc")}>

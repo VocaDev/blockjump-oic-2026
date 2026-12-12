@@ -23,7 +23,7 @@ async function main() {
     pdf: pdfPath ? new Uint8Array(readFileSync(pdfPath)) : undefined,
   });
   const out = r.ok
-    ? { ok: true, verdict: r.result.verdict, pdf: r.result.pdf, reasons: r.result.reasons, issuerStatusToday: r.result.issuerStatusToday, chainOk: r.result.versions.every((v) => v.chainOk), versions: r.result.versions.length }
+    ? { ok: true, verdict: r.result.verdict, pdf: r.result.pdf, reasons: r.result.reasons, issuerStatusToday: r.result.issuerStatusToday, signature: r.result.signature?.state, chainOk: r.result.versions.every((v) => v.chainOk), versions: r.result.versions.length }
     : { ok: false, error: r.error, message: r.message };
   console.log(JSON.stringify(out));
 }

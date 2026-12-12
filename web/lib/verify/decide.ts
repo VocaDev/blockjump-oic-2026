@@ -1,6 +1,6 @@
 // T2 (Tringa): decideVerdict (plan §3 "Verdict rules", first match wins).
 // Pure: it only reads Facts. All chain reading happens in gatherFacts (verify.ts).
-import type { AdvancedVersion, Facts, Note, RecordSource, TarFacts, Verdict, VerifyOutcome, VersionFacts } from "./types";
+import type { AdvancedVersion, Facts, Note, RecordSource, SignatureFact, TarFacts, Verdict, VerifyOutcome, VersionFacts } from "./types";
 import { hasExpired, validExpiry } from "@/lib/certs/dates";
 
 const iso = (t: number | null | undefined) => (t == null ? "" : new Date(t * 1000).toISOString());
@@ -28,6 +28,8 @@ export function noteText(n: Note): string {
     case "issuer_today": return `issuer today: ${p.status} since ${p.since}`;
     case "checked_record": return "checked: the record (QR or code)";
     case "checked_pdf": return "checked: the record and the file";
+    case "sig_invalid": return `signature does not match the school's key (version ${p.n ?? "?"})`;
+    case "sig_missing": return `not signed by the school although its key was published (version ${p.n ?? "?"})`;
   }
 }
 
@@ -91,6 +93,15 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     pdf = hit.length === 0 ? "no_match" : hit.some((v) => v === latest) ? "match_latest" : "match_older";
   }
 
+  const badSig = cert?.versions.find((v) => v.sig?.state === "invalid" || v.sig?.state === "missing");
+  const sigOf = (badSig ?? latest)?.sig;
+  const signature: SignatureFact | undefined = cert && latest ? {
+    state: sigOf?.state === "valid" ? "valid" : sigOf && sigOf.state !== "unsigned" ? "invalid" : "unsigned",
+    ...(sigOf?.keyVersion !== undefined ? { keyVersion: sigOf.keyVersion } : {}),
+    ...(sigOf?.fingerprint ? { fingerprint: sigOf.fingerprint } : {}),
+    ...(sigOf?.publishedIn !== undefined ? { issuerVersion: sigOf.publishedIn } : {}),
+  } : undefined;
+
   let verdict: Verdict;
   // 1. forged
   const forged = ((): Note | null => {
@@ -111,6 +122,9 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
       if (cert.owner.toLowerCase() !== signer || issuer.owner.toLowerCase() !== signer) return { key: "wrong_owner" };
       if (issuer.versions.some(v => v.data?.type !== "UraIssuer" || v.data.issuerId !== firstData.issuerId)) return { key: "wrong_issuer" };
     }
+    // School signature: a bad or missing one (once the school has a published key) means the school did not
+    // authorise this version. No signature and no key yet = a record from before school keys: no change.
+    if (badSig) return { key: badSig.sig!.state === "missing" ? "sig_missing" : "sig_invalid", params: { n: badSig.n } };
     if (pdf === "no_match") return { key: "pdf_no_match" };
     return null;
   })();
@@ -168,6 +182,7 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     issuerStatusOnDay: statusOnDay,
     issuerStatusToday: statusToday,
     issuerTodaySince,
+    ...(signature ? { signature } : {}),
     pdf,
     versions: (cert?.versions ?? []).map((v) => ({
       n: v.n,
