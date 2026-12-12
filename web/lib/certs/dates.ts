@@ -5,6 +5,14 @@ export function isDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+/**
+ * Issue date after today. Today is read in UTC with one day of slack, so an issuer ahead of UTC
+ * (e.g. Kosovo, just after midnight) can still issue "today".
+ */
+export function isFutureDate(issuedOn: string, now = new Date()): boolean {
+  return issuedOn > new Date(now.getTime() + 24 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
 export function validExpiry(expiresOn: unknown, issuedOn: unknown): boolean {
   return expiresOn === undefined || (isDate(expiresOn) && isDate(issuedOn) && expiresOn >= issuedOn);
 }

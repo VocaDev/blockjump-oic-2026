@@ -12,6 +12,7 @@ export const ISSUE_TEXT: Record<CheckIssue, string> = {
   too_large: "The file exceeds the 10 MB limit.",
   too_complex: "The document exceeds the extraction limit.",
   lookup_failed: "The fingerprint lookup is unavailable. Retry the check.",
+  no_code_column: "The CSV needs a `code` column: first line `code,holder_name`.",
 };
 
 export class DocumentIssue extends Error {

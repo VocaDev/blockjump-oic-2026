@@ -7,6 +7,7 @@ import { MemoryTarIndex } from "./index-store";
 const TAR = "urn:tar:eip155.31337:5fbdb2315678afecb367f032d93f642f64180aa3";
 
 // Fake chain: the Registry "writes" by pushing onto this list. `rpcFailures` makes the next N reads throw.
+const readFrom: bigint[] = [];
 const chain = { versions: [] as string[], rpcFailures: 0, dieAfterWrite: false };
 function rpc() {
   if (chain.rpcFailures > 0) {
@@ -21,7 +22,7 @@ vi.mock("@/lib/chain/client", async (orig) => {
     createChainClient: () => ({ getBlockNumber: async () => 100n }),
     totalVersions: async () => (rpc(), chain.versions.length),
     getChecksum: async (_c: unknown, _a: unknown, i: number) => (rpc(), `0x${sha256Hex(chain.versions[i])}`),
-    readVersion: async (_c: unknown, _a: unknown, i: number) => (rpc(), {
+    readVersion: async (_c: unknown, _a: unknown, i: number, from?: bigint) => (rpc(), readFrom.push(from ?? -1n), {
       index: i, checksum: `0x${sha256Hex(chain.versions[i])}`, blockNumber: BigInt(200 + i), blockTime: 1_700_000_000 + i,
     }),
   };
@@ -34,6 +35,7 @@ beforeEach(() => {
   chain.versions = [];
   chain.rpcFailures = 0;
   chain.dieAfterWrite = false;
+  readFrom.length = 0;
   puts = 0;
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -116,5 +118,34 @@ describe("registry PUT when the chain is ahead of our index", () => {
     await expect(reg.put(TAR, { s: "revoked" })).rejects.toMatchObject({ code: "chain_ahead_of_index" });
     expect(confirmed(index)).toEqual([1]);
     expect(puts).toBe(1);
+  });
+
+  it("the sync message does not claim nothing was written, and the sync starts from the last known block, not block 0", async () => {
+    const { reg, index } = make();
+    await reg.post({ s: "active" });
+    chain.dieAfterWrite = true;
+    await reg.put(TAR, { s: "revoked" }).catch(() => undefined);
+    chain.rpcFailures = 0;
+    chain.dieAfterWrite = false;
+    const err = await reg.put(TAR, { s: "again" }).catch((e) => e);
+    expect(err.code).toBe("chain_ahead_of_index");
+    expect(err.message).not.toMatch(/nothing was written/i);
+    expect(err.message).toMatch(/synced/);
+    expect(confirmed(index)).toEqual([1, 2]);
+    expect(readFrom).toContain(200n); // v1's block: the search for v2 starts there
+    expect(readFrom).not.toContain(0n);
+  });
+
+  it("our record ahead of a lagging chain answer is refused with a plain message, nothing repaired, nothing written", async () => {
+    const { reg, index } = make();
+    await reg.post({ s: "active" });
+    await reg.put(TAR, { s: "revoked" });
+    chain.versions.pop(); // the RPC now shows only v1
+    const before = puts;
+    const err = await reg.put(TAR, { s: "x" }).catch((e) => e);
+    expect(err).toMatchObject({ code: "chain_ahead_of_index" });
+    expect(err.message).toMatch(/ahead of the chain/);
+    expect(puts).toBe(before);
+    expect(confirmed(index)).toEqual([1, 2]);
   });
 });

@@ -138,24 +138,32 @@ export function createRegistry(cfg: RegistryConfig) {
    * looks at the real state first. Never writes a second time blindly.
    */
   async function reconcile(tarId: string, contract: `0x${string}`, onChain: number): Promise<void> {
-    const have = new Set((await index.versions(tarId)).filter((r) => r.readBackOk && r.blockNumber !== null).map((r) => r.n));
+    const rows = (await index.versions(tarId)).filter((r) => r.readBackOk && r.blockNumber !== null);
+    const have = new Set(rows.map((r) => r.n));
     const missing: number[] = [];
     for (let n = 1; n <= onChain; n++) if (!have.has(n)) missing.push(n);
     if (missing.length === 0 && have.size === onChain) return;
+    if (missing.length === 0)
+      // our record is AHEAD of what this RPC shows (a lagging node): nothing to repair, just retry later
+      throw new RegistryError("chain_ahead_of_index", `Our record of ${tarId} is ahead of the chain answer (${have.size} vs ${onChain} version(s)). Nothing was changed; try again in a moment.`);
     try {
       for (const n of missing) {
         const raw = await http("GET", `${API}/version/raw/${encodeURIComponent(`${tarId}:${n}`)}`);
         if (raw.status !== 200) throw new Error(`Registry answered ${raw.status} for v${n}`);
         const sha = sha256Hex(raw.text);
-        const v = await readVersion(chain, contract, n - 1, 0n);
+        // search only from the last version we already have confirmed, not from block 0
+        const from = rows.filter((r) => r.n < n).reduce((m, r) => Math.max(m, r.blockNumber as number), 0);
+        const v = await readVersion(chain, contract, n - 1, BigInt(from));
         if (v.checksum.toLowerCase() !== (`0x${sha}` as Hex) || (await getChecksum(chain, contract, n - 1)).toLowerCase() !== v.checksum.toLowerCase())
           throw new Error(`the Registry's bytes for v${n} do not match the chain checksum`);
-        await index.record({ tarId, n, raw: raw.text, sha256: sha, blockNumber: Number(v.blockNumber), readBackOk: true });
+        const row = { tarId, n, raw: raw.text, sha256: sha, blockNumber: Number(v.blockNumber), readBackOk: true };
+        await index.record(row);
+        rows.push(row);
       }
     } catch (e) {
-      throw new RegistryError("chain_ahead_of_index", `The chain has ${onChain} version(s) of ${tarId} that our record does not: nothing was written. Could not sync (${safeMessage(e)})`);
+      throw new RegistryError("chain_ahead_of_index", `An earlier change to this record is already on the chain but our copy is behind, and syncing it failed (${safeMessage(e)}). Try again in a moment.`);
     }
-    throw new RegistryError("chain_ahead_of_index", `The chain already had ${onChain} version(s) of ${tarId} that our record was missing (an earlier write was not confirmed). Our record is now in sync; nothing was written. Check the current status, then try again.`);
+    throw new RegistryError("chain_ahead_of_index", `An earlier change to this record (up to version ${onChain}) was already on the chain; our copy is now synced. Check the current status, then try again.`);
   }
 
   return {

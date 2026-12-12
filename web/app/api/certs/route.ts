@@ -5,7 +5,7 @@ import { apiError, isDate, isMock, isText, requireRole } from "@/lib/api/server"
 import { issueCert as mockIssue, store } from "@/lib/api/mock/store";
 import { guarded } from "@/lib/certs/deps";
 import { issueCert, listCerts } from "@/lib/certs/service";
-import { validExpiry } from "@/lib/certs/dates";
+import { isFutureDate, validExpiry } from "@/lib/certs/dates";
 import { findTemplate } from "@/lib/templates/store";
 
 const ISSUERS = ["issuer_admin", "issuer_staff"] as const;
@@ -27,6 +27,8 @@ export async function POST(req: NextRequest) {
   if (pdf && isMock()) return apiError(400, "real_registry_required", "Original PDF registration requires the real Registry.");
   if (!b || !isText(b.holderName) || !isText(b.programme) || !isText(b.grade, 20) || !isDate(b.holderDob) || !isDate(b.issuedOn))
     return apiError(400, "bad_request", "holderName, holderDob (YYYY-MM-DD), programme, grade and issuedOn (YYYY-MM-DD) are required");
+  if (isFutureDate(b.issuedOn))
+    return apiError(400, "bad_request", "issuedOn cannot be in the future");
   if (!validExpiry(b.expiresOn, b.issuedOn))
     return apiError(400, "bad_request", "expiresOn must be a calendar date (YYYY-MM-DD) on or after issuedOn");
   if (b.templateId !== undefined && !isText(b.templateId, 80))

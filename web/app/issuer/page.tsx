@@ -14,6 +14,7 @@ import { NotAccreditedBanner } from "./_ui/NotAccreditedBanner";
 import { ProofPanel } from "./_ui/ProofPanel";
 import { useOwnIssuer } from "./_ui/useOwnIssuer";
 
+const PAGE = 20; // rows shown at a time; the rest is behind "Show more" or the search
 type Filter = "all" | "active" | "corrected" | "revoked";
 const isCorrected = (c: CertSummary) => c.status === "active" && c.version > 1;
 const match: Record<Filter, (c: CertSummary) => boolean> = {
@@ -34,6 +35,7 @@ export default function IssuerDashboard() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [sel, setSel] = useState<string | null>(null);
+  const [limit, setLimit] = useState(PAGE);
   const proofRef = useRef<HTMLElement>(null);
 
   const load = () => { setErr(""); setCerts(null); api.listCerts().then(setCerts, (e) => setErr(errorText(e))); };
@@ -52,6 +54,8 @@ export default function IssuerDashboard() {
       .filter((c) => !n || `${c.code}${c.holderName}${c.programme}`.toLowerCase().replace(/\s+/g, "").includes(n))
       .sort((a, b) => b.issuedOn.localeCompare(a.issuedOn));
   }, [certs, q, filter]);
+
+  useEffect(() => setLimit(PAGE), [q, filter]);
 
   const months = useMemo(() => {
     const ms = lastMonths(lang, 6);
@@ -164,7 +168,7 @@ export default function IssuerDashboard() {
               <div className="u-chips" role="group" aria-label={L("Filtro sipas gjendjes", "Filter by status")}>
                 {FILTERS.map(([k, label]) => <button key={k} type="button" className="u-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}<span className="n">{counts[k]}</span></button>)}
               </div>
-              <span className="u-muted" aria-live="polite">{L(`${shown.length} nga ${certs.length}`, `${shown.length} of ${certs.length}`)}</span>
+              <span className="u-muted" aria-live="polite">{L(`${Math.min(limit, shown.length)} nga ${shown.length}${shown.length < certs.length ? ` (${certs.length} gjithsej)` : ""}`, `${Math.min(limit, shown.length)} of ${shown.length}${shown.length < certs.length ? ` (${certs.length} in total)` : ""}`)}</span>
             </div>
           )}
           {certs === null && !err && <div className="u-skel-rows"><Skeleton rows={6} /></div>}
@@ -190,7 +194,7 @@ export default function IssuerDashboard() {
               <caption className="u-sr">{L("Certifikatat. Zgjidhni një rresht për të parë provën në blockchain.", "Certificates. Select a row to see its blockchain proof.")}</caption>
               <thead><tr><th>{L("Kodi", "Code")}</th><th>{L("Mbajtësi", "Holder")}</th><th>{L("Lëshuar", "Issued")}</th><th>{L("Gjendja", "Status")}</th><th><span className="u-sr">{L("Hap", "Open")}</span></th></tr></thead>
               <tbody>
-                {shown.map((c) => (
+                {shown.slice(0, limit).map((c) => (
                   <tr key={c.code} className={`u-tr-link ${sel === c.code ? "sel" : ""}`} onClick={() => pick(c)} onKeyDown={(e) => onKey(e, c)} tabIndex={0} aria-selected={sel === c.code}>
                     <td data-label={L("Kodi", "Code")}><span className="u-serial">{c.code}</span></td>
                     <td data-label={L("Mbajtësi", "Holder")}><span><span className="u-cell-main">{c.holderName}</span><span className="u-cell-sub">{c.programme}</span></span></td>
@@ -208,6 +212,13 @@ export default function IssuerDashboard() {
                 ))}
               </tbody>
             </table>
+          )}
+          {shown.length > limit && (
+            <div className="u-row" style={{ justifyContent: "center", padding: 14 }}>
+              <button type="button" className="u-btn ghost small" onClick={() => setLimit(limit + PAGE)}>
+                {L(`Shfaq ${Math.min(PAGE, shown.length - limit)} të tjera`, `Show ${Math.min(PAGE, shown.length - limit)} more`)} · {limit} / {shown.length}
+              </button>
+            </div>
           )}
         </div>
         <aside ref={proofRef} style={{ scrollMarginTop: 72 }}>
