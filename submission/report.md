@@ -8,7 +8,7 @@ Review copy for Challenge 1, prepared 12 December 2026. Review with the team and
 | Team or applicant | BlockChainers |
 | Members and roles | Gentian Voca — integration, backend and testing; Flutura Hyseni — issuer workflows, certificates and report; Tringa Hyseni — verification, translations and demo; Arianit Xhafa — Registry client, certificate API and database groundwork |
 | Contact email | gentian.voca@umib.net |
-| Code repository | https://github.com/VocaDev/blockjump-oic-2026/tree/codex/backend-integration |
+| Code repository | https://github.com/VocaDev/blockjump-oic-2026 |
 | Demo video | [Add shareable link after filming] |
 
 ## 1. Scope and features
@@ -23,7 +23,7 @@ The public verifier hashes the downloaded record versions and compares them with
 
 An employer can import CSV, XLSX, DOCX and PDF files. A code found in a CV checks the referenced credential. A certificate PDF can be checked byte for byte. A supplied candidate name is compared with the school’s stored name. A matching name alone cannot identify the person presenting it.
 
-To reproduce the demo, check out the integration branch and run docker compose up -d --build. Open localhost:3000/login and choose the school or employer demo. The repository includes a blank school design, a ten-student roster and a walkthrough. On the tested application revision, 93 unit tests and 32 local integration tests passed. The optional outage test that stops the chain was skipped. GitHub’s full-stack run also exercised issuance, correction, revocation, employer checks and independent verification of an exported evidence bundle. [Test evidence](https://github.com/VocaDev/blockjump-oic-2026/actions/runs/48952282371) · [Rehearsal files](https://github.com/VocaDev/blockjump-oic-2026/tree/codex/backend-integration/docs/demo-files)
+To reproduce the demo, clone the repository and run docker compose up -d --build. Open localhost:3000/login and choose the school or employer demo. The repository includes a blank school design, a ten-student roster and a walkthrough. On the tested application revision, 93 unit tests and 32 local integration tests passed. The optional outage test that stops the chain was skipped. GitHub’s full-stack run also exercised issuance, correction, revocation, employer checks and independent verification of an exported evidence bundle. [Test evidence](https://github.com/VocaDev/blockjump-oic-2026/actions/runs/48952282371) · [Rehearsal files](https://github.com/VocaDev/blockjump-oic-2026/tree/main/docs/demo-files)
 
 ## 2. Market potential
 
