@@ -11,7 +11,7 @@ const chain = { versions: [] as string[], rpcFailures: 0, dieAfterWrite: false }
 function rpc() {
   if (chain.rpcFailures > 0) {
     chain.rpcFailures--;
-    throw new Error("RPC timeout");
+    throw new Error("HTTP request failed.\n\nURL: http://chain:8545/\nRequest body: {\"method\":\"eth_call\"}");
   }
 }
 vi.mock("@/lib/chain/client", async (orig) => {
@@ -69,7 +69,9 @@ describe("registry read-back retries", () => {
   it("(b) read-back never succeeds: an error, and nothing is marked confirmed", async () => {
     const { reg, index } = make();
     chain.rpcFailures = 1000;
-    await expect(reg.post({ a: 1 })).rejects.toMatchObject({ code: "chain_unreachable" });
+    const err = await reg.post({ a: 1 }).catch((e) => e);
+    expect(err).toMatchObject({ code: "chain_unreachable" });
+    expect(err.message).not.toMatch(/chain:8545|eth_call|Request body/); // no internal URL or request body for the user
     expect(confirmed(index)).toEqual([]);
   });
 });

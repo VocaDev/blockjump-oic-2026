@@ -4,6 +4,7 @@
 import type { Hex, PublicClient } from "viem";
 import { createChainClient, getChecksum, parseTarId, readVersion, totalVersions } from "@/lib/chain/client";
 import { canonicalJson, sha256Hex } from "./canonical";
+import { safeMessage } from "@/lib/chain/safe-message";
 import { RegistryError } from "./errors";
 import { MemoryTarIndex, type TarIndex } from "./index-store";
 
@@ -34,6 +35,8 @@ export type WriteResult = {
 
 const API = "/api/v1/TAR";
 const READ_BACK_ATTEMPTS = 5;
+/** A user never waits longer than this for the read-back to settle (each chain call is ~4 s at worst). */
+const READ_BACK_BUDGET_MS = 9_000;
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 export function createRegistry(cfg: RegistryConfig) {
@@ -61,7 +64,8 @@ export function createRegistry(cfg: RegistryConfig) {
       });
       return { status: res.status, text: await res.text() };
     } catch (e) {
-      throw new RegistryError("registry_unreachable", `Registry not reachable at ${base}: ${(e as Error).message}`);
+      console.error("Registry request failed", method, path, e);
+      throw new RegistryError("registry_unreachable", `The Registry did not answer (${safeMessage(e)})`);
     }
   }
 
@@ -70,7 +74,8 @@ export function createRegistry(cfg: RegistryConfig) {
     try {
       return await chain.getBlockNumber({ cacheTime: 0 });
     } catch (e) {
-      throw new RegistryError("chain_unreachable", `Could not read the chain head before writing: ${(e as Error).message}`);
+      console.error("chain head read failed", e);
+      throw new RegistryError("chain_unreachable", `The chain did not answer, so nothing was written (${safeMessage(e)})`);
     }
   }
 
@@ -99,8 +104,13 @@ export function createRegistry(cfg: RegistryConfig) {
   async function readBack(tarId: string, expectedVersion: number, raw: string, fromBlock: bigint): Promise<WriteResult> {
     const sha = sha256Hex(raw);
     let last: Error = new Error("no attempt");
+    const started = Date.now();
     for (let i = 0; i < READ_BACK_ATTEMPTS; i++) {
-      if (i > 0) await sleep(backoff * 2 ** (i - 1));
+      if (i > 0) {
+        const pause = backoff * 2 ** (i - 1);
+        if (Date.now() - started + pause > READ_BACK_BUDGET_MS) break;
+        await sleep(pause);
+      }
       try {
         const out = await readBackOnce(tarId, expectedVersion, raw, fromBlock);
         await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: out.blockNumber, readBackOk: true });
@@ -118,7 +128,8 @@ export function createRegistry(cfg: RegistryConfig) {
       await index.record({ tarId, n: expectedVersion, raw, sha256: sha, blockNumber: null, readBackOk: false }).catch(() => undefined);
       throw new RegistryError("read_back_failed", last.message);
     }
-    throw new RegistryError("chain_unreachable", `Could not read ${tarId} back from the chain after ${READ_BACK_ATTEMPTS} attempts: ${last.message}`);
+    console.error("read-back failed", tarId, last);
+    throw new RegistryError("chain_unreachable", `The chain did not answer for the read-back; the write may have happened and is checked before the next write (${safeMessage(last)})`);
   }
 
   /**
@@ -142,7 +153,7 @@ export function createRegistry(cfg: RegistryConfig) {
         await index.record({ tarId, n, raw: raw.text, sha256: sha, blockNumber: Number(v.blockNumber), readBackOk: true });
       }
     } catch (e) {
-      throw new RegistryError("chain_ahead_of_index", `The chain has ${onChain} version(s) of ${tarId} that our record does not: nothing was written. Could not sync: ${(e as Error).message}`);
+      throw new RegistryError("chain_ahead_of_index", `The chain has ${onChain} version(s) of ${tarId} that our record does not: nothing was written. Could not sync (${safeMessage(e)})`);
     }
     throw new RegistryError("chain_ahead_of_index", `The chain already had ${onChain} version(s) of ${tarId} that our record was missing (an earlier write was not confirmed). Our record is now in sync; nothing was written. Check the current status, then try again.`);
   }
@@ -169,7 +180,8 @@ export function createRegistry(cfg: RegistryConfig) {
         try {
           before = await totalVersions(chain, contract);
         } catch (e) {
-          throw new RegistryError("chain_unreachable", `Chain not reachable before the write: ${(e as Error).message}`);
+          console.error("totalVersions failed before write", e);
+          throw new RegistryError("chain_unreachable", `The chain did not answer, so nothing was written (${safeMessage(e)})`);
         }
         await reconcile(tarId, contract, before);
         const fromBlock = await writeStartBlock();

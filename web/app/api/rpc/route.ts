@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: body.id ?? 1, method: body.method, params: body.params ?? [] }),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(4_000),
       cache: "no-store",
     });
     return new NextResponse(await res.text(), { status: res.status, headers: { "content-type": "application/json" } });

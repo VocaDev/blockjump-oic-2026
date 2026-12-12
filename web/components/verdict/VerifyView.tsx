@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link";
 import { ArrowLeft, Blocks, Database, Fingerprint, Info, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { safeMessage } from "@/lib/chain/safe-message";
 import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import { browserChain, mockChainFromRecord } from "@/lib/verify/chain";
@@ -41,7 +42,7 @@ async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRe
       if (!record) return { ok: false, error: "absent", code };
       fetchRecord = async () => record;
     } catch (e) {
-      return { ok: false, error: "record_unavailable", code, message: e instanceof Error ? e.message : String(e) };
+      return { ok: false, error: "record_unavailable", code, message: safeMessage(e, "The record service did not answer") };
     }
   }
   return verifyCertificate(code, {
@@ -70,7 +71,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
       setBusy(true);
       setRes(null);
       const r = await check(code, f?.bytes, bundle, distinguishAbsent).catch(
-        (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: String(e), code }),
+        (e): VerifyResponse => ({ ok: false, error: "chain_unreachable", message: safeMessage(e), code }),
       );
       if (mine === run.current) {
         setRes(r);
