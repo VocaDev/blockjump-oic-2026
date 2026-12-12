@@ -18,7 +18,8 @@ import { NameCheck, type NameState } from "./NameCheck";
 import { PdfDrop, type DroppedFile } from "./PdfDrop";
 import { ErrorCard, FactsCard, ProofStrip, VerdictCard, VersionsCard } from "./VerdictCard";
 import { Diploma, type DiplomaTone } from "@/app/issuer/_ui/Diploma";
-import { TONE, type Tone } from "./labels";
+import { TONE, verdictKey, type Tone } from "./labels";
+import { FourFacts } from "./FourFacts";
 import "./verdict.css";
 
 const DIP_TONE: Record<Tone, DiplomaTone> = { green: "ok", amber: "warn", red: "bad", grey: "pending" };
@@ -29,6 +30,7 @@ const API_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
 type CheckResult = VerifyResponse | { ok: false; error: "absent"; code: string };
 
 async function check(code: string, pdf: Uint8Array | undefined, bundle: PublicRecord | undefined, distinguishAbsent: boolean): Promise<CheckResult> {
+  const nameInput = RECORD_SOURCE === "api" && !bundle;
   const sample = code.startsWith("MOCK-") ? mockOutcome(code, pdf ? await sha256Hex(pdf) : undefined) : null;
   if (sample) return { ok: true, result: sample };
   const source: RecordSource = bundle ? "bundle" : RECORD_SOURCE;
@@ -58,6 +60,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
   const [busy, setBusy] = useState(true);
   const [file, setFile] = useState<DroppedFile | null>(initialFile ?? null);
   const [nameState, setNameState] = useState<NameState>("unchecked");
+  const [nameText, setNameText] = useState("");
   const distinguishAbsent = !!initialFile;
   const run = useRef(0);
 
@@ -83,6 +86,7 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go, file]);
 
+  const nameInput = RECORD_SOURCE === "api" && !bundle;
   const sample = code.startsWith("MOCK-") && res?.ok && res.result.advanced.recordSource === "mock";
   const bundleUrl =
     res?.ok && !sample && !bundle && RECORD_SOURCE === "api" && res.result.verdict !== "forged" ? api.bundleUrl(code) : undefined;
@@ -136,14 +140,15 @@ export function VerifyView({ code, bundle, initialFile, absent, showAnother = tr
                 verifyUrl={typeof window !== "undefined" ? `${window.location.origin}/v/${res.result.code}` : undefined}
                 version={res.result.versions.length || undefined}
                 tone={DIP_TONE[TONE[res.result.verdict]]}
-                statusLabel={t(`verdict.${res.result.verdict}`)}
-                stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${res.result.verdict}`) : undefined}
+                statusLabel={t(`verdict.${verdictKey(res.result)}`)}
+                stamp={res.result.verdict === "revoked" || res.result.verdict === "forged" ? t(`verdict.${verdictKey(res.result)}`) : undefined}
               />
               <PdfDrop file={file} onFile={setFile} pdfResult={res.result.pdf} busy={busy} />
-              {!sample && !bundle && RECORD_SOURCE === "api" && res.result.versions.length > 0 && <NameCheck code={res.result.code} onState={setNameState} />}
+              {!sample && nameInput && res.result.versions.length > 0 && <NameCheck code={res.result.code} name={nameText} onName={setNameText} state={nameState} onState={setNameState} />}
             </div>
             <div className="vr-col">
               <ProofStrip r={res.result} />
+              <FourFacts r={res.result} name={nameState} nameInput={nameInput} />
               <FactsCard r={res.result} />
               <VersionsCard r={res.result} />
             </div>

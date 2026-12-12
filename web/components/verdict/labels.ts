@@ -30,3 +30,10 @@ export function noteLine(n: Note, t: T, time: Time): string {
 }
 
 export const statusText = (t: T, s: string | undefined) => (s ? t(`status.${s}`) : "—");
+
+/** The record is intact and only the dropped file differs: same red verdict, but the card says what happened. */
+export function isFileOnly(r: { verdict: Verdict; notes: Note[] }): boolean {
+  return r.verdict === "forged" && r.notes.some((n) => n.key === "pdf_no_match");
+}
+/** i18n key suffix for the headline: "forged_file" when only the file differs, else the verdict. */
+export const verdictKey = (r: { verdict: Verdict; notes: Note[] }): string => (isFileOnly(r) ? "forged_file" : r.verdict);

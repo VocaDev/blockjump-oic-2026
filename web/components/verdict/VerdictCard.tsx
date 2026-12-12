@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { TONE, noteLine, statusText, type Tone } from "./labels";
+import { TONE, noteLine, statusText, verdictKey, type Tone } from "./labels";
 import "./verdict.css";
 
 const VERDICT_ICON: Record<Tone, ReactNode> = {
@@ -28,8 +28,8 @@ export function VerdictCard({ r }: { r: VerifyOutcome }) {
       <span className="vr-icon" aria-hidden>{VERDICT_ICON[tone]}</span>
       <div style={{ minWidth: 0 }}>
         <span className="vr-chip">{r.code}</span>
-        <h1>{t(`verdict.${r.verdict}`)}</h1>
-        <p>{t(`verdict.${r.verdict}.line`, { issuer: r.issuerName ?? "—" })}</p>
+        <h1>{t(`verdict.${verdictKey(r)}`)}</h1>
+        <p>{t(`verdict.${verdictKey(r)}.line`, { issuer: r.issuerName ?? "—" })}</p>
         {lines.length > 0 && (
           <ul>
             {lines.map((n, i) => (

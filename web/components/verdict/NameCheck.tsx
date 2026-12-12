@@ -9,11 +9,12 @@ import { useI18n } from "@/lib/i18n";
 
 export type NameState = "unchecked" | "match" | "mismatch";
 
-export function NameCheck({ code, onState }: { code: string; onState?: (s: NameState) => void }) {
+// The text and the result live in the parent, so they survive the result view reloading (e.g. a PDF dropped).
+export function NameCheck({ code, name, onName, state, onState }: {
+  code: string; name: string; onName: (v: string) => void; state: NameState; onState: (s: NameState) => void;
+}) {
   const { t } = useI18n();
-  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [state, setState] = useState<NameState>("unchecked");
   const [err, setErr] = useState("");
 
   async function submit(e: FormEvent) {
@@ -24,11 +25,9 @@ export function NameCheck({ code, onState }: { code: string; onState?: (s: NameS
     try {
       const { match } = await api.checkName(code, name);
       const next: NameState = match ? "match" : "mismatch";
-      setState(next);
-      onState?.(next);
+      onState(next);
     } catch (x) {
-      setState("unchecked");
-      onState?.("unchecked");
+      onState("unchecked");
       setErr(t(x instanceof ApiError && x.status === 429 ? "name.limit" : "name.error"));
     } finally {
       setBusy(false);
@@ -49,11 +48,8 @@ export function NameCheck({ code, onState }: { code: string; onState?: (s: NameS
           autoComplete="off"
           placeholder={t("name.placeholder")}
           onChange={(e) => {
-            setName(e.target.value);
-            if (state !== "unchecked") {
-              setState("unchecked");
-              onState?.("unchecked");
-            }
+            onName(e.target.value);
+            if (state !== "unchecked") onState("unchecked");
           }}
         />
         <button className="vr-btn ghost small" type="submit" disabled={busy || !name.trim()}>
