@@ -30,6 +30,9 @@ export type CertSummary = {
   pdfUrl: string;
   readBack: boolean;
   warning?: string;
+  /** public checks of this certificate (not counting the school's own staff) */
+  checkedCount?: number;
+  lastCheckedAt?: string;
 };
 export type IssuerSummary = {
   issuerId: string;

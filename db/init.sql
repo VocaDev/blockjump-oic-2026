@@ -90,3 +90,7 @@ CREATE TABLE IF NOT EXISTS certificate_templates (
 );
 CREATE INDEX IF NOT EXISTS certificate_templates_org_idx ON certificate_templates (org_id, created_at DESC);
 ALTER TABLE certificates ADD COLUMN IF NOT EXISTS template_id text REFERENCES certificate_templates (id);
+
+-- "Checked by employers": counts only (db/migrations/002-check-counts.sql for an existing database).
+ALTER TABLE certificates ADD COLUMN IF NOT EXISTS checked_count integer NOT NULL DEFAULT 0;
+ALTER TABLE certificates ADD COLUMN IF NOT EXISTS last_checked_at timestamptz;

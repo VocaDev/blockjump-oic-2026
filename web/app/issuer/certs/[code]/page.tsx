@@ -12,6 +12,7 @@ import { PageHeader } from "../../_ui/kit";
 import { ProofPanel } from "../../_ui/ProofPanel";
 import { useLang } from "../../_ui/lang";
 import { Diploma } from "../../_ui/Diploma";
+import { CheckedBy } from "../../_ui/CheckedBy";
 import { useIssuerMe } from "../../_ui/me-context";
 
 type Mode = "revoke" | "correct" | null;
@@ -75,6 +76,7 @@ export default function CertDetail() {
           />
           <div className="u-card" style={{ marginTop: 18 }}>
             <div className="u-section-title"><div><b>{L("Lidhja e verifikimit", "Verification link")}</b><small>{L("Kjo është lidhja që hap kodi QR. Ndajeni me mbajtësin ose punëdhënësin.", "This is the link the QR code opens. Share it with the holder or the employer.")}</small></div></div>
+            <p style={{ margin: "0 0 8px" }}><CheckedBy count={cert.checkedCount ?? 0} lastAt={cert.lastCheckedAt} /></p>
             {cert.expiresOn && <p className="u-muted" style={{ margin: "0 0 8px" }}>{L("Vlen deri më", "Valid through")} <span className="u-mono">{cert.expiresOn}</span></p>}
             <div className="u-row" style={{ gap: 8 }}>
               <a className="u-link u-mono" href={cert.verifyUrl} target="_blank" rel="noreferrer">{cert.verifyUrl}</a>

@@ -92,6 +92,14 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     expect(tar.expiresOn).toBe(body.expiresOn);
     const pdf = await certPdf(d, adminA, code);
     expect(sha(pdf)).toBe(tar.pdfSha256);
+    // Checked by employers: a public view counts, the owning school's own staff do not.
+    const checked = async () => Number((await pool.query("SELECT checked_count FROM certificates WHERE code = $1", [code])).rows[0].checked_count);
+    await publicRecord(d, code, { audit: true });
+    expect(await checked()).toBe(1);
+    await publicRecord(d, code, { audit: true, viewerOrgId: adminA.orgId });
+    expect(await checked()).toBe(1);
+    await publicRecord(d, code, { audit: true, viewerOrgId: adminB.orgId });
+    expect(await checked()).toBe(2);
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
   }, 90_000);
 
