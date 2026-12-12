@@ -31,13 +31,13 @@
   --line-strong: #cdd4e4;
   --text: #0b1233;
   --text-2: #3b4566;
-  --muted: #646e8f;
+  --muted: #5b647f;
   --faint: #9aa3bf;
 
   /* status (meaning only, never decoration) */
-  --ok: #0a9b6c;      --ok-bg: #e8f8f1;   --ok-line: #b6ead5;
-  --warn: #b86a04;    --warn-bg: #fff6e6; --warn-line: #f6dca8;
-  --err: #d92a4b;     --err-bg: #fdecef;  --err-line: #f6c2cc;
+  --ok: #0a9b6c;      --ok-ink: #067a55; --ok-bg: #e8f8f1;   --ok-line: #b6ead5;
+  --warn: #b86a04;    --warn-ink: #8a5200; --warn-bg: #fff6e6; --warn-line: #f6dca8;
+  --err: #d92a4b;     --err-ink: #b8183a; --err-bg: #fdecef;  --err-line: #f6c2cc;
   --info: var(--blue-600); --info-bg: var(--blue-50); --info-line: #cfd9ff;
 
   /* type */

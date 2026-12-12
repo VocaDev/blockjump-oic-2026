@@ -5,7 +5,7 @@ import { Building2, FileCheck2, ListChecks, PenLine, ShieldCheck, UserCheck } fr
 import { hasExpired } from "@/lib/certs/dates";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyOutcome } from "@/lib/verify/types";
-import { statusText, isTrusted } from "./labels";
+import { statusText, isRed, isTrusted } from "./labels";
 import type { NameState } from "./NameCheck";
 import { signatureFact } from "./signature-fact";
 import "./verdict.css";
@@ -57,6 +57,8 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
     detail: name === "unchecked" && nameInput ? t("f4.name.hint") : "",
   };
 
+  const red = isRed(r); // a red verdict shows no green sub-result: true facts stay, but in grey
+  const calm = <T extends { tone: Tone }>(x: T): T => (red && x.tone === "green" ? { ...x, tone: "grey" as Tone } : x);
   const rows = [
     { id: "issuer", icon: <Building2 size={16} aria-hidden />, ...issuer },
     { id: "award", icon: <ShieldCheck size={16} aria-hidden />, ...award },
@@ -64,11 +66,12 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
     { id: "name", icon: <UserCheck size={16} aria-hidden />, ...nm },
     ...(r.signature ? [{ id: "sig", icon: <PenLine size={16} aria-hidden />, ...(signatureFact(r, t) ?? na) }] : []),
   ];
+  const shown = rows.map((x) => calm(x));
   return (
     <section className="vr-card" data-testid="four-facts">
       <h2><ListChecks size={18} aria-hidden /> {t("f4.title")}</h2>
       <ul className="vr-f4">
-        {rows.map((x) => (
+        {shown.map((x) => (
           <li key={x.id} data-fact={x.id} data-tone={x.tone}>
             <span className="vr-f4-label">{x.icon}{t(`f4.${x.id}`)}</span>
             <span className={`vr-badge ${x.tone}`}>{x.state}</span>

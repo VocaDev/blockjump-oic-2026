@@ -283,7 +283,7 @@
   "f4.name.unchecked": "Nuk u kontrollua",
   "f4.name.hint": "Shkruani emrin e shtypur në dokument për ta kontrolluar.",
   "f4.na": "Nuk vlen: vetë regjistrimi nuk e kaloi kontrollin",
-  "verdict.forged_file": "Skedari nuk përputhet",
+  "verdict.forged_file": "Nuk është skedari origjinal",
   "verdict.forged_file.line": "Vetë regjistrimi është në rregull, por ky skedar ndryshon nga skedari i regjistruar (i redaktuar ose i ruajtur përsëri si PDF e re). Kërkoni PDF-në origjinale nga institucioni.",
   "verdict.not_found": "Asnjë certifikatë me këtë kod",
   "verdict.not_found.line": "Ura nuk ka regjistrim për këtë kod. Kontrolloni kodin për gabime shkrimi ose pyesni institucionin.",
@@ -292,5 +292,12 @@
   "note.pdf_other": "Skedari është i regjistruar për një certifikatë tjetër.",
   "pdf.result.other": "Ky skedar i përket një certifikate tjetër.",
   "f4.file.other": "I përket një certifikate tjetër",
-  "proof.hash.na": "Asgjë për t'u rillogaritur"
+  "proof.hash.na": "Asgjë për t'u rillogaritur",
+  "proof.hash.bad": "Gjurma e skedarit ndryshon",
+  "proof.hash.bad.d": "Ky skedar nuk është ai i regjistruar",
+  "notice.school.suspended": "Institucioni është i pezulluar sot; kjo certifikatë u regjistrua kur institucioni ishte i akredituar.",
+  "notice.school.other": "Statusi i institucionit sot: {status}. Kjo certifikatë u regjistrua kur institucioni ishte i akredituar.",
+  "unknown.again.title": "Kontrolloni kodin përsëri",
+  "unknown.again.body": "Sigurohuni që çdo karakter përputhet me kodin e shtypur, ose skanoni përsëri kodin QR në certifikatë.",
+  "unknown.again.btn": "Shkruani kodin përsëri"
 }
