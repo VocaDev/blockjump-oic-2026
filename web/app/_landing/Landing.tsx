@@ -6,9 +6,9 @@
 // Motion (#87): a soft fade-in when a section appears and short hover changes only; no endless loops.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowRight, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
+  ArrowRight, ArrowUp, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
   GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Sparkles, Users,
 } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
@@ -26,6 +26,14 @@ export function Landing() {
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   useReveal();
+  // Round "back to top" button: shows once the first screen has scrolled away (the nav scrolls with the page).
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const on = () => setShowTop(window.scrollY > window.innerHeight * 0.6);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   function check(e: FormEvent) {
     e.preventDefault();
@@ -219,6 +227,11 @@ export function Landing() {
         </section>
       </main>
 
+      <button type="button" className={`p-top ${showTop ? "on" : ""}`} aria-hidden={!showTop} tabIndex={showTop ? 0 : -1}
+        aria-label={L("Kthehu në fillim", "Back to top")} title={L("Kthehu në fillim", "Back to top")}
+        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+        <ArrowUp size={20} aria-hidden />
+      </button>
       <PublicFooter />
     </div>
   );

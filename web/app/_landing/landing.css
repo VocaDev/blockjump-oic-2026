@@ -204,12 +204,14 @@
 @media (max-width: 420px) { .h-field input::placeholder { font-size: 13.5px; } }
 
 /* ---------- one section, one screen (laptop and up) ----------
-   The landing nav scrolls away with the page instead of staying fixed, so a nav link lands the section at the very
-   top. Each section is at least one screen tall with its content centred and sized to fit a 1280 x 720 window,
-   so it reads at a glance without scrolling inside it. */
+   The landing nav scrolls away with the page (Zoje, #90), so a nav link lands its section at the very top; a round
+   "back to top" button (.p-top) appears once you scroll and brings the nav back. Each section is one screen tall with
+   its content centred and sized to fit a 1280 x 720 window, so it reads at a glance without scrolling inside it. */
 .p-page.landing .p-nav-wrap { position: absolute; }
 @media (min-width: 1000px) and (min-height: 620px) {
   .p-sec.fit { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 32px; }
+  #demo .d-note { display: none; }
+  #demo .p-head { margin-bottom: 20px; }
   .p-sec.fit > .p-in { width: 100%; }
   .p-sec.fit .p-head { margin-bottom: 28px; }
   .p-sec.fit .p-head h2, .p-sec.fit .p-h2 { font-size: clamp(1.9rem, 1.1rem + 1.6vw, 2.6rem); margin-bottom: 12px; }
@@ -254,3 +256,10 @@
   #studentet .st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; gap: 12px; }
   #studentet .st-cards > div { padding: 18px; }
 }
+
+/* back to top */
+.p-top { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); box-shadow: var(--sh-3); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s ease-out, visibility .2s, border-color .2s ease-out, color .2s ease-out; }
+.p-top.on { opacity: 1; visibility: visible; }
+.p-top:hover { border-color: var(--blue-600); color: var(--blue-700); }
+.p-top:focus-visible { outline: none; box-shadow: var(--ring), var(--sh-3); }
+@media (min-width: 900px) { .p-top { right: 28px; bottom: 28px; } }
