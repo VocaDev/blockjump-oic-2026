@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { VerifyError, VerifyOutcome } from "@/lib/verify/types";
-import { TONE, isFileOnly, noteLine, statusText, verdictKey, type Tone } from "./labels";
+import { TONE, isFileOnly, isTrusted, noteLine, statusText, verdictKey, type Tone } from "./labels";
 import "./verdict.css";
 
 const VERDICT_ICON: Record<Tone, ReactNode> = {
@@ -57,7 +57,7 @@ export function ProofStrip({ r }: { r: VerifyOutcome }) {
   const icon = (s: string) => (s === "ok" ? <Check size={16} strokeWidth={3} /> : s === "bad" ? <X size={16} strokeWidth={3} /> : <Minus size={16} strokeWidth={3} />);
   return (
     <ul className="vr-proof" aria-label={t("adv.title")}>
-      <li className={found ? "ok" : "na"}>
+      <li className={found && !failed ? "ok" : "na"}>
         <span className="ic" aria-hidden>{found ? <Database size={16} /> : icon("na")}</span>
         <span style={{ minWidth: 0 }}>
           <b>{found ? t("proof.record") : t("proof.record.none")}</b>
@@ -147,6 +147,8 @@ const STATUS_TONE: Record<string, string> = { active: "#079455", revoked: "#d92d
 export function VersionsCard({ r }: { r: VerifyOutcome }) {
   const { t, time } = useI18n();
   if (r.versions.length === 0) return null;
+  const neutral = !isTrusted(r); // a record that failed the check shows no green here
+
   return (
     <section className="vr-card">
       <h2><Clock size={18} aria-hidden /> {t("history.title")}</h2>
@@ -156,12 +158,12 @@ export function VersionsCard({ r }: { r: VerifyOutcome }) {
             <span className="dot" aria-hidden />
             <div className="head">
               <strong>{t("history.v", { n: v.n })}</strong>
-              <span className={`vr-badge ${v.status === "revoked" ? "red" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
+              <span className={`vr-badge ${neutral ? "grey" : v.status === "revoked" ? "red" : v.status === "active" ? "green" : "amber"}`}>{statusText(t, v.status)}</span>
               {v.reason ? <span>{v.reason}</span> : null}
             </div>
             <div className="meta">
               <span>{t("history.recorded", { at: time(v.recordedAt) })}</span>
-              <span className={v.chainOk ? "vr-ok" : "vr-bad"}>
+              <span className={!v.chainOk ? "vr-bad" : neutral ? "" : "vr-ok"}>
                 {v.chainOk ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}
                 {v.chainOk ? t("history.chainOk") : t("history.chainBad")}
               </span>
