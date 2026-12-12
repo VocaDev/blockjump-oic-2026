@@ -1,5 +1,5 @@
 // T2 (Tringa): types for the verdict engine. VerifyResult itself is the frozen §2.1 type.
-import type { PublicRecord, Verdict, VerifyResult } from "@/lib/api/types";
+import type { Accreditation, PublicRecord, Verdict, VerifyResult } from "@/lib/api/types";
 
 export type { PublicRecord, Verdict, VerifyResult };
 
@@ -102,6 +102,8 @@ export type Facts = {
 /** VerifyResult (§2.1) plus what the UI needs to translate and to fill the Advanced panel. */
 export type VerifyOutcome = VerifyResult & {
   notes: Note[];
+  issuerNui?: string;
+  issuerAccreditation?: Accreditation;
   /** time the issuer's status changed to today's status (unix s), when it differs from the day */
   issuerTodaySince?: number;
   /** undefined when there is no certificate to check */

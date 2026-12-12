@@ -6,7 +6,7 @@ import type { Me } from "@/lib/api/types";
 import { DEMO_USERS, seedDemoUsers } from "@/lib/auth/demo-users";
 import { PgTarIndex } from "@/lib/db/tar-index";
 import { createRegistry } from "@/lib/registry/client";
-import { issueCert, publicRecord, setIssuerStatus, updateCert, type Deps } from "@/lib/certs/service";
+import { issueCert, issueSeedSuspendedCertificate, publicRecord, setIssuerStatus, updateCert, type Deps } from "@/lib/certs/service";
 import { buildIssuerTar } from "@/lib/tar";
 import { rpcReader } from "@/lib/verify/chain";
 import { sha256Hex } from "@/lib/verify/hash";
@@ -70,8 +70,8 @@ const hr = me(verifier.id);
     codes.changed = (await issueCert(d, adminA, { ...base, holderName: "Drita Morina" })).code;
     await updateCert(d, adminA, codes.changed, { action: "correct", reason: "grade corrected", grade: "10" });
     codes.b1 = (await issueCert(d, staffB, { ...base, holderName: "Elira Shala" })).code;
-    await setIssuerStatus(d, acc, "ISS-B", { status: "suspended", effectiveFrom: "2026-12-13", accreditationRef: "DEMO-ACC-2024-17", reason: "accreditation lapsed" });
-    codes.b2 = (await issueCert(d, staffB, { ...base, holderName: "Fatmir Berisha" })).code;
+    await setIssuerStatus(d, acc, "ISS-B", { status: "suspended", effectiveFrom: "2026-12-13", reason: "Registration suspended" });
+    codes.b2 = (await issueSeedSuspendedCertificate(d, staffB, { ...base, holderName: "Fatmir Berisha" })).code;
   }, 300_000);
 
   it("the engine gives every expected verdict on the real chain, with real block times", async () => {

@@ -8,7 +8,9 @@ CREATE TABLE orgs (
   issuer_id     text UNIQUE,            -- 'ISS-A', only for issuers
   issuer_tar_id text,                   -- the ISSUER TAR in the Registry
   logo_url      text,
-  colour        text
+  colour        text,
+  nui           text,
+  nui_needs_verification boolean NOT NULL DEFAULT false
 );
 
 CREATE TABLE users (

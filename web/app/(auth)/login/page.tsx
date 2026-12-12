@@ -22,12 +22,12 @@ export default function LoginPage() {
   const [err, setErr] = useState("");
   const [tried, setTried] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const { L } = useLang();
+  const { L, t } = useLang();
   useTitle(L("Hyrja", "Sign in"));
   const DEMO: { role: Role; label: string; hint: string; icon: LucideIcon }[] = [
     { role: "issuer_admin", label: L("Shkolla ose kursi", "School or course"), hint: L("stafi lëshon dhe menaxhon certifikatat", "staff issue and manage certificates"), icon: Building2 },
     { role: "verifier", label: L("Punëdhënësi", "Employer"), hint: L("kontrollon lista certifikatash", "checks lists of certificates"), icon: Briefcase },
-    { role: "accreditor", label: L("Akreditori", "Accreditor"), hint: L("vendos statusin e akreditimit të institucioneve", "sets each institution's accreditation status"), icon: ShieldCheck },
+    { role: "accreditor", label: t("role.schoolVerifier"), hint: t("verifier.demoHint"), icon: ShieldCheck },
   ];
 
   async function go(p: Promise<{ role: Role }>, which: string) {
@@ -49,7 +49,7 @@ export default function LoginPage() {
       <div className="a-card">
         <span className="u-eyebrow"><Lock size={12} aria-hidden />{L("Hapësira e punës", "Workspace")}</span>
         <h1>{L("Mirë se u kthyet", "Welcome back")}</h1>
-        <p className="a-lead">{L("Hyrja është për institucionet, akreditorin dhe punëdhënësit. Llogaritë krijohen nga institucioni juaj; nuk ka regjistrim publik.", "Sign-in is for institutions, the accreditor and employers. Accounts are created by your organisation; there is no public sign-up.")}</p>
+        <p className="a-lead">{t("verifier.signIn")}</p>
         {err && <div className="u-alert err" role="alert">{err}</div>}
         <form onSubmit={submit} className="a-form" noValidate>
           <div className={`u-field ${emailBad ? "bad" : ""}`}>

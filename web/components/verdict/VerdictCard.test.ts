@@ -61,4 +61,11 @@ describe("school suspended today", () => {
     expect(render(SchoolNotice, { ...susp, verdict: "revoked" } as unknown as VerifyOutcome)).toBe("");
     expect(render(SchoolNotice, base)).toBe("");
   });
+  it("works with the verified status and with legacy accredited", () => {
+    const v = (onDay: string, today: string) => ({ ...base, issuerStatusOnDay: onDay, issuerStatusToday: today }) as unknown as VerifyOutcome;
+    expect(render(SchoolNotice, v("verified", "suspended")).match(/data-testid="school-notice"/g)).toHaveLength(1);
+    expect(render(SchoolNotice, v("verified", "verified"))).toBe("");
+    expect(render(SchoolNotice, v("accredited", "verified"))).toBe("");
+    expect(render(SchoolNotice, v("accredited", "suspended"))).toContain("school-notice");
+  });
 });

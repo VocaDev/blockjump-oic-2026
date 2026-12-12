@@ -4,6 +4,7 @@
 // In the browser, calls go to the same origin and send the `ura_session` cookie.
 
 import type {
+  Accreditation,
   ApiErrorBody,
   AuditEntry,
   BulkCheckResult,
@@ -96,10 +97,16 @@ export function createApiClient(opts: ClientOptions = {}) {
     /** URL the browser can open to download the PDF (async so a mock may build a blob URL). */
     pdfHref: async (c: Pick<CertSummary, "code" | "pdfUrl">) => c.pdfUrl || `${base}/api/certs/${seg(c.code)}/pdf`,
 
-    // issuers (GET: any login; PUT: accreditor)
+    // issuers
     listIssuers: () => json<IssuerSummary[]>("GET", "/api/issuers"),
+    issuerProfile: () => json<IssuerSummary>("GET", "/api/issuers/profile"),
+    updateIssuerNui: (nui: string) => json<IssuerSummary>("PUT", "/api/issuers/profile", { nui }),
     setIssuerStatus: (issuerId: string, body: IssuerStatusBody) =>
       json<IssuerSummary>("PUT", `/api/issuers/${seg(issuerId)}/status`, body),
+    setIssuerAccreditation: (issuerId: string, body: Accreditation) =>
+      json<IssuerSummary>("PUT", `/api/issuers/${seg(issuerId)}/accreditation`, body),
+    removeIssuerAccreditation: (issuerId: string) =>
+      json<IssuerSummary>("DELETE", `/api/issuers/${seg(issuerId)}/accreditation`),
 
     // public (no login)
     publicRecord: (code: string) => json<PublicRecord>("GET", `/api/public/records/${seg(code)}`),

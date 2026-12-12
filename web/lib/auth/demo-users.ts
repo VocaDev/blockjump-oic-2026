@@ -3,14 +3,16 @@
 import type { Pool } from "pg";
 import type { Role } from "@/lib/api/types";
 import { hashPassword } from "./password";
+import { ensureNuiColumns } from "@/lib/issuers/schema";
 
 export const DEMO_PASSWORD = "demo1234";
 
 export const DEMO_ORGS = [
-  { id: "org-acc", kind: "accreditor", name: "Demo Accreditation Agency", issuerId: null, colour: null },
-  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", colour: "#1d4ed8" },
-  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", colour: "#047857" },
-  { id: "org-emp", kind: "employer", name: "Demo Employer Ltd", issuerId: null, colour: null },
+  { id: "org-acc", kind: "accreditor", name: "Demo Verifier (AKK)", issuerId: null, colour: null, nui: null },
+  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", colour: "#1d4ed8", nui: "810000001" },
+  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", colour: "#047857", nui: "810000002" },
+  { id: "org-c", kind: "issuer", name: "Demo College C", issuerId: "ISS-C", colour: "#6d28d9", nui: "810000003" },
+  { id: "org-emp", kind: "employer", name: "Demo Employer Ltd", issuerId: null, colour: null, nui: null },
 ] as const;
 
 export const DEMO_USERS: { id: string; email: string; role: Role; orgId: string }[] = [
@@ -19,16 +21,19 @@ export const DEMO_USERS: { id: string; email: string; role: Role; orgId: string 
   { id: "u-a-staff", email: "staff@college-a.demo", role: "issuer_staff", orgId: "org-a" },
   { id: "u-b-admin", email: "admin@college-b.demo", role: "issuer_admin", orgId: "org-b" },
   { id: "u-b-staff", email: "staff@college-b.demo", role: "issuer_staff", orgId: "org-b" },
+  { id: "u-c-admin", email: "admin@college-c.demo", role: "issuer_admin", orgId: "org-c" },
+  { id: "u-c-staff", email: "staff@college-c.demo", role: "issuer_staff", orgId: "org-c" },
   { id: "u-emp", email: "hr@employer.demo", role: "verifier", orgId: "org-emp" },
 ];
 
 /** Insert the demo orgs and users if missing. A rerun changes nothing (passwords are not reset). */
 export async function seedDemoUsers(pool: Pool): Promise<{ orgs: number; users: number }> {
+  await ensureNuiColumns(pool);
   let orgs = 0;
   for (const o of DEMO_ORGS) {
     const r = await pool.query(
-      `INSERT INTO orgs (id, kind, name, issuer_id, colour) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING`,
-      [o.id, o.kind, o.name, o.issuerId, o.colour],
+      `INSERT INTO orgs (id, kind, name, issuer_id, colour, nui) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING`,
+      [o.id, o.kind, o.name, o.issuerId, o.colour, o.nui],
     );
     orgs += r.rowCount ?? 0;
   }

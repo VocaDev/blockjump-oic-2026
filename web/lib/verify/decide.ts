@@ -2,6 +2,7 @@
 // Pure: it only reads Facts. All chain reading happens in gatherFacts (verify.ts).
 import type { AdvancedVersion, Facts, Note, RecordSource, SignatureFact, TarFacts, Verdict, VerifyOutcome, VersionFacts } from "./types";
 import { hasExpired, validExpiry } from "@/lib/certs/dates";
+import { isNui, isVerified, readAccreditation, verificationStatus } from "@/lib/issuers/details";
 
 const iso = (t: number | null | undefined) => (t == null ? "" : new Date(t * 1000).toISOString());
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
@@ -21,8 +22,8 @@ export function noteText(n: Note): string {
     case "pdf_no_match": return "file does not match the record";
     case "expired": return `Last valid day: ${p.date} (UTC)`;
     case "revoked": return `revoked on ${p.at}${p.reason ? `: ${p.reason}` : ""}`;
-    case "not_accredited_on_day": return `${p.issuer} was ${p.status} when this was recorded (${p.at})`;
-    case "no_issuer_on_day": return `${p.issuer} had no accreditation record when this was recorded (${p.at})`;
+    case "not_accredited_on_day": return p.status === "suspended" ? `School was suspended when this was recorded (${p.at})` : `School was not verified when this was recorded (${p.at})`;
+    case "no_issuer_on_day": return `School was not verified when this was recorded (${p.at})`;
     case "changed": return `changed on ${p.at}${p.reason ? `: ${p.reason}` : ""}; earlier version readable`;
     case "pdf_older": return "the file matches an earlier version, not the latest";
     case "issuer_today": return `issuer today: ${p.status} since ${p.since}`;
@@ -137,8 +138,8 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     // 2. revoked
     verdict = "revoked";
     notes.push({ key: "revoked", params: { at: iso(latest!.blockTime), reason: str(latestData.reason) ?? "" } });
-  } else if (!issuer || statusOnDay !== "accredited") {
-    // 3. not accredited on the day (also: no issuer record at all at that block)
+  } else if (!isVerified(statusOnDay)) {
+    // 3. School was unverified at the recorded block.
     verdict = "not_accredited_on_day";
     const name = issuerName ?? "the issuer";
     if (!onDay || !statusOnDay) notes.push({ key: "no_issuer_on_day", params: { issuer: name, at: iso(first!.blockTime) } });
@@ -157,10 +158,10 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
 
   // "issuer today" line whenever today differs from the day (plan §3, rule 5; useful on every verdict but forged)
   let issuerTodaySince: number | undefined;
-  if (verdict !== "forged" && issuer && issuerLatest && statusToday && statusToday !== statusOnDay) {
+  if (verdict !== "forged" && issuer && issuerLatest && statusToday && verificationStatus(statusToday) !== verificationStatus(statusOnDay ?? "")) {
     // when did today's status start? the first version of the final run with that status
     let start = issuerLatest;
-    for (let i = issuer.versions.length - 1; i >= 0 && str(issuer.versions[i].data?.status) === statusToday; i--) start = issuer.versions[i];
+    for (let i = issuer.versions.length - 1; i >= 0 && verificationStatus(str(issuer.versions[i].data?.status) ?? "") === verificationStatus(statusToday); i--) start = issuer.versions[i];
     issuerTodaySince = start.blockTime ?? undefined;
     notes.push({ key: "issuer_today", params: { status: statusToday, since: iso(start.blockTime) } });
   }
@@ -169,6 +170,9 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
 
   const explorerUrl =
     f.explorerBase && cert ? `${f.explorerBase.replace(/\/+$/, "")}/address/${cert.contract}` : undefined;
+  const issuerData = !forged || forged.key === "pdf_no_match" ? issuerLatest?.data : undefined;
+  const issuerNui = issuerData?.nui;
+  const issuerAccreditation = readAccreditation(issuerData?.accreditation);
 
   return {
     verdict,
@@ -181,6 +185,8 @@ export function decideVerdict(f: Facts, source: { rpc: string; mockChain: boolea
     ...(expiresOn && (!forged || forged.key === "pdf_no_match") ? { expiresOn } : {}),
     recordedAt: first?.blockTime != null ? iso(first.blockTime) : undefined,
     issuerName,
+    ...(isNui(issuerNui) ? { issuerNui } : {}),
+    ...(issuerAccreditation ? { issuerAccreditation } : {}),
     issuerStatusOnDay: statusOnDay,
     issuerStatusToday: statusToday,
     issuerTodaySince,

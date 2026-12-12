@@ -33,9 +33,13 @@ export async function getDeps(): Promise<Deps> {
 }
 
 /** Runs a handler body; maps our errors to the API's {error:{code,message}} shape. */
-export async function guarded(run: (d: Deps) => Promise<NextResponse>): Promise<NextResponse> {
+export function guarded(run: (d: Deps) => Promise<NextResponse>): Promise<NextResponse> {
+  return handleServiceErrors(async () => run(await getDeps()));
+}
+
+export async function handleServiceErrors(run: () => NextResponse | Promise<NextResponse>): Promise<NextResponse> {
   try {
-    return await run(await getDeps());
+    return await run();
   } catch (e) {
     if (e instanceof HttpError) return apiError(e.status, e.code, e.message);
     if (e instanceof RegistryError) return apiError(502, e.code, e.message);

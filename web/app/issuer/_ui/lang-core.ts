@@ -1,16 +1,15 @@
 // Language state without React or JSX, so plain modules (CSV parser, error texts) and tests can use it.
-// Same switch as web/lib/i18n: localStorage "ura_lang", ?lang= wins, <html lang> follows; "de" falls back to "en".
+// Same switch as web/lib/i18n: localStorage "ura_lang", ?lang= wins, <html lang> follows.
 // No saved choice and no ?lang=: Albanian (the product default). English is one tap away on every page and is remembered.
-export type Lang = "sq" | "en";
+import { isLang, type Lang as DictionaryLang } from "@/lib/i18n/dict";
+export type Lang = DictionaryLang;
 const KEY = "ura_lang";
 let current: Lang = "sq";
 let ready = false;
 const subs = new Set<() => void>();
 
 function norm(v: string | null | undefined): Lang | null {
-  if (v === "sq") return "sq";
-  if (v === "en" || v === "de") return "en";
-  return null;
+  return isLang(v) ? v : null;
 }
 
 function init() {
@@ -40,5 +39,5 @@ export function setLang(l: Lang) {
 export function subscribe(f: () => void) { init(); subs.add(f); return () => { subs.delete(f); }; }
 
 /** Plain function for code outside React (error texts). */
-export const tr = (sq: string, en: string) => (getLang() === "en" ? en : sq);
+export const tr = (sq: string, en: string) => (getLang() === "sq" ? sq : en);
 
