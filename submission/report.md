@@ -25,8 +25,8 @@
 shows a verification link or QR; the check is a phone call, a letter or a paid stamp (our survey of providers and AKK, 11 Dec 2026).
 When the state energy company hired in 2024–25, HR sent a list of 471 candidates to every school to confirm their diplomas by hand
 (Periskopi). In August 2026 a centre in Prizren that was never accredited allegedly issued 1,679 vocational diplomas (press reports).
-The question an employer really needs answered is not only "is this file unchanged?" but **"was this issuer allowed to certify
-on the day it did?"**. Today nobody can answer it quickly, in Kosovo or abroad.
+An employer checking a diploma needs answers to two questions. Does this file match the issued version? What accreditation
+status had been recorded for the college when it registered that diploma?
 
 **What Ura does.** An accredited issuer (a college or training centre) issues a certificate in Ura. Ura renders a deterministic PDF
 with a QR code and records the certificate on the Compellio Registry. Anyone (an employer, recruiter, tender committee or embassy)
@@ -40,7 +40,9 @@ scans the QR or types the code and gets one of five answers, with no account and
 | **Not valid** (red) | unknown code, a record that does not match the chain, or a dropped PDF that matches no version |
 | **Issuer not accredited on the day** (red) | the hash matches, but the issuer was suspended or withdrawn when it was recorded |
 
-Dropping the PDF on the page also checks the paper: a single edited byte (a changed grade) turns it red. Employers can upload a
+Dropping the original digital PDF checks its exact bytes. Editing the grade changes its hash. Scanning a printed QR alone checks
+the linked record. An exact copy of the original PDF verifies successfully. Each issuance has a unique code, and an issuer can
+currently register the same underlying award twice. Employers can upload a
 CSV list and get a verdict and a holder-name match per row, saved with an audit log. An accreditor can suspend or re-accredit an issuer.
 
 **How it uses the Compellio Registry API.**
@@ -54,8 +56,8 @@ CSV list and get a verdict and a holder-name match per row, saved with an audit 
 **Why a verifiable record matters here.** The check runs **in the verifier's browser**. It downloads the exact bytes of every version,
 computes SHA-256 itself, and compares them with `getChecksum()` read straight from the chain. It also checks that the `Updated` event
 sits in the stated block (that block's time is the recorded time), and that the certificate and the issuer record were written by the
-same Registry wallet. So the page trusts neither our server nor Compellio: if a server edits a record, hides a revocation or a
-suspension, or gives a false block number, the result is red. If the chain cannot be reached, the page says so and never shows green.
+configured Registry wallet. A changed record, missing version or incorrect block number fails verification against the chain.
+If the RPC is unavailable, the page reports the failure. The demo accreditor enters the status history.
 "Valid on the day" compares the certificate's first block with the issuer record's versions. A certificate recorded before a
 suspension stays green with the line "issuer suspended since …"; one recorded after it is red, although its hash matches.
 
@@ -110,12 +112,12 @@ A pilot needs an issuer account with its logo and colour, its accreditation deci
 ## 3. Innovation and impact
 
 **What is new.**
-- **"Valid on the day."** Accreditation is its own versioned record, joined to each certificate by block time. The same file with
-  the same hash can be valid for a certificate issued in September and invalid for one issued after a suspension. A timestamp
-  cannot say whether the issuer was allowed to certify at that moment; Ura can, and anyone can re-check it.
+- **"Valid on the day."** Accreditation is its own versioned record, joined to each certificate by block order. Two graduates of
+  the same programme can receive different verdicts. A certificate registered while the college was accredited stays valid after
+  suspension. A second certificate registered during the suspension is flagged, even if the college enters an earlier date.
 - **History anyone can read.** A correction or revocation is a new version; version 1 stays readable, with reasons and times.
-- **Verification that trusts no server.** The browser re-computes every hash and reads the chain itself; an evidence bundle keeps
-  verifying even if Ura or the issuer disappears, because the checksums are on the chain.
+- **Independent file checks.** With a saved evidence bundle and access to a trusted chain RPC, a verifier can compare the hashes
+  after the issuer closes. The verifier needs current record bytes to display any versions added since export.
 - **Paper first.** The QR goes on the PDF the issuer already prints, and the PDF hash binds details such as the grade without
   putting them on the chain.
 
