@@ -5,6 +5,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { APP_NAME } from "@/lib/brand";
 import { PwaRegister } from "./_pwa/PwaRegister";
 
 const body = localFont({ src: "./fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", variable: "--font-body", display: "swap" });
@@ -20,10 +21,10 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Ura",
+  title: APP_NAME,
   description: "Diploma dhe certifikata që kushdo i verifikon me një skanim, të regjistruara në Compellio Registry.",
-  applicationName: "Ura",
-  appleWebApp: { capable: true, title: "Ura", statusBarStyle: "black-translucent" },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/pwa-icon/any-192", type: "image/png" }], apple: [{ url: "/pwa-icon/apple-180" }] },
   formatDetection: { telephone: false },
 };

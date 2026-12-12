@@ -1,10 +1,6 @@
 # Try the local school and employer workflows
 
-Start the stack from the repository root with `docker compose up -d --build`. If the database was created on an older branch, apply the template migration once. In PowerShell, run the following from the repository root.
-
-```powershell
-Get-Content -Raw db/migrations/001-templates.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U ura -d ura
-```
+Start the stack from the repository root with `docker compose up -d --build`. A fresh clone needs nothing else: `db/init.sql` already creates the design tables.
 
 1. In [local sign-in](http://localhost:3000/login), choose **School or course**. Open **Issue certificate**, select **Add PDF design** and upload the [blank school design](blank-school-design.pdf). Position the fields and QR, name the design, then save it. Fill in one synthetic student, review the preview, issue and download the PDF.
 2. Open **Class certificates**, select the saved design, and import the [ten-student roster](class-of-ten.csv). Review and issue the class. The ZIP contains the individual files for digital verification. Use the combined PDF to print the class.

@@ -8,7 +8,8 @@
 // SHA-256(GET /version/raw/{id}:{n}) = getChecksum(n-1) on the chain.
 // Also logged (never fatal): the 3 `Updated` block times, whether the POST checksum is the
 // SHA-256 of the bytes we sent, a "ë" test, and a `find` test.
-// Writes the evidence to fixtures/gonogo/ (synthetic data only).
+// Writes the evidence to fixtures/gonogo/gonogo.json (tracked, synthetic data) ONLY with `--write`;
+// a plain run leaves the working tree clean.
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -125,6 +126,7 @@ async function main() {
   const find2 = await reg("POST", "/api/v1/TAR/find", JSON.stringify({ "data.run": probe }));
   info("find test (data.run)", `status ${find2.status}, body ${find2.text.slice(0, 160).replace(/\s+/g, " ")}`);
 
+  if (!process.argv.includes("--write")) return console.log("(evidence not written; run with --write to refresh fixtures/gonogo/gonogo.json)");
   mkdirSync(OUT, { recursive: true });
   writeFileSync(new URL("gonogo.json", OUT), JSON.stringify({ at: new Date().toISOString(), registry: REGISTRY, ...fixture, results: rows }, null, 2) + "\n");
 }

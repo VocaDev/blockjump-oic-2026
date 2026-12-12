@@ -8,7 +8,7 @@ import { BadgeCheck, Download, FileSpreadsheet, Play, Rows3, Sparkles, TriangleA
 import { Kpi } from "../issuer/_ui/viz";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
-import { dataRows, download, EXAMPLE_CSV, toCsv } from "./csv";
+import { csvProblem, dataRows, download, duplicateCodes, EXAMPLE_CSV, toCsv } from "./csv";
 import { RowsTable, summary } from "./RowsTable";
 
 export default function BulkCheckPage() {
@@ -19,7 +19,20 @@ export default function BulkCheckPage() {
   const [err, setErr] = useState("");
   const [res, setRes] = useState<BulkCheckResult | null>(null);
   const file = useRef<HTMLInputElement>(null);
-  const rows = useMemo(() => dataRows(text), [text]);
+  const problem = useMemo(() => (text.trim() ? csvProblem(text) : null), [text]);
+  const all = useMemo(() => (problem ? [] : dataRows(text)), [text, problem]);
+  const dups = useMemo(() => duplicateCodes(all), [all]);
+  // a code repeated in the list is checked once (the note under the box says which)
+  const rows = useMemo(() => {
+    const seen = new Set<string>();
+    return all.filter((r) => {
+      const k = r.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!k) return true;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [all]);
 
   useEffect(() => {
     document.title = `${t("emp.nav.check")} · Ura`;
@@ -27,6 +40,7 @@ export default function BulkCheckPage() {
 
   async function run() {
     setErr("");
+    if (problem) return setErr(t("emp.check.noCodeColumn"));
     if (rows.length === 0 && !files.length) return setErr(t("emp.check.empty"));
     if (rows.length > MAX_ROWS) return setErr(t("emp.check.tooMany", { max: MAX_ROWS }));
     setBusy(true);
@@ -110,9 +124,11 @@ export default function BulkCheckPage() {
           placeholder={"code,holder_name\nURA-7K2M-9QXD,Arta K."}
           spellCheck={false}
         />
+        {problem && !err && <p className="u-alert err" role="alert">{t("emp.check.noCodeColumn")}</p>}
+        {dups.length > 0 && <p className="u-muted" role="status" style={{ margin: "8px 0 0" }}>{t("emp.check.duplicates", { n: dups.length, codes: dups.slice(0, 5).join(", ") + (dups.length > 5 ? ", …" : "") })}</p>}
         {err && <p className="u-alert err" role="alert">{err}</p>}
         <div className="u-row" style={{ marginTop: 10 }}>
-          <button className="u-btn primary" onClick={run} disabled={busy || (!rows.length && !files.length)}>
+          <button className="u-btn primary" onClick={run} disabled={busy || !!problem || (!rows.length && !files.length)}>
             {busy ? <><span className="u-spinner" aria-hidden />{t("emp.check.running")}</> : <><Play size={16} aria-hidden /> {files.length ? t("emp.check.runFiles") : t("emp.check.run", { n: rows.length })}</>}
           </button>
         </div>

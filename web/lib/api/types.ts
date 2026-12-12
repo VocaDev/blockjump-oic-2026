@@ -65,7 +65,7 @@ export type BulkRow = {
   pdf?: VerifyResult["pdf"];
   issue?: CheckIssue;
 };
-export type CheckIssue = "no_reference" | "no_fingerprint" | "unsupported" | "unreadable" | "too_large" | "too_complex" | "lookup_failed";
+export type CheckIssue = "no_reference" | "no_fingerprint" | "unsupported" | "unreadable" | "too_large" | "too_complex" | "lookup_failed" | "no_code_column";
 export type CheckInput = { code: string; holderName: string; source?: string; pdfSha256?: string; issue?: CheckIssue };
 export type Me = { id: string; email: string; role: Role; orgId: string; orgName: string };
 
