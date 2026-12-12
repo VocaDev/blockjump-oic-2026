@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFileOnly, isUnknown, verdictKey } from "./labels";
+import { isFileOnly, isTrusted, isUnknown, verdictKey } from "./labels";
 
 describe("file-only headline (review S2)", () => {
   it("a forged verdict whose only note is pdf_no_match gets the file copy; the verdict itself is unchanged", () => {
@@ -21,5 +21,14 @@ describe("headlines (N8)", () => {
     const file = { verdict: "forged" as const, notes: [{ key: "pdf_no_match" as const }] };
     expect(verdictKey(file, true)).toBe("forged_other");
     expect(verdictKey(file, false)).toBe("forged_file");
+  });
+});
+
+describe("isTrusted", () => {
+  it("only a record that failed the check is untrusted; a file-only mismatch is not", () => {
+    expect(isTrusted({ verdict: "valid", notes: [] })).toBe(true);
+    expect(isTrusted({ verdict: "forged", notes: [{ key: "pdf_no_match" }] })).toBe(true);
+    expect(isTrusted({ verdict: "forged", notes: [{ key: "record_mismatch", params: { what: "certificate", n: 1 } }] })).toBe(false);
+    expect(isTrusted({ verdict: "forged", notes: [{ key: "not_registered" }] })).toBe(false);
   });
 });

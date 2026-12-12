@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Pool } from "pg";
 import { checkHolderName } from "./name-check";
-import { clientIp, createLimiter } from "@/lib/api/rate-limit";
+import { clientIp, createLimiter, proxyHops } from "@/lib/api/rate-limit";
 import type { Deps } from "./service";
 
 // Fake pool: one certificate, every query recorded. The holder is synthetic.
@@ -91,6 +91,29 @@ describe("limiter bounds and client address", () => {
     expect(clientIp(h({ "x-forwarded-for": "1.2.3.4, 9.9.9.9" }))).toBe("9.9.9.9");
     expect(clientIp(h({ "x-forwarded-for": "7.7.7.7" }))).toBe("7.7.7.7");
     expect(clientIp(h({ "x-real-ip": "5.5.5.5" }))).toBe("5.5.5.5");
-    expect(clientIp(h({}))).toBe("unknown");
+    expect(clientIp(h({}))).toBeNull();
+  });
+  it("TRUSTED_PROXY_HOPS: N proxies = the N-th entry from the end; 0 = ignore the headers", () => {
+    const h = (v: Record<string, string>) => ({ get: (k: string) => v[k] ?? null });
+    const xff = h({ "x-forwarded-for": "6.6.6.6, 1.1.1.1, 2.2.2.2" });
+    expect(clientIp(xff, 1)).toBe("2.2.2.2");
+    expect(clientIp(xff, 2)).toBe("1.1.1.1");
+    expect(clientIp(xff, 0)).toBeNull();
+    expect(clientIp(h({ "x-forwarded-for": "1.1.1.1", "x-real-ip": "3.3.3.3" }), 0)).toBeNull();
+    expect(proxyHops(undefined)).toBe(1);
+    expect(proxyHops("")).toBe(1);
+    expect(proxyHops("0")).toBe(0);
+    expect(proxyHops("2")).toBe(2);
+    expect(proxyHops("-1")).toBe(1);
+    expect(proxyHops("abc")).toBe(1);
+  });
+  it("an unknown client (null) is limited by the per-code cap only, with no shared per-IP "unknown" bucket", async () => {
+    const code = "URA-AAAA-BBBB";
+    const blocked = await (async () => {
+      for (let i = 0; i < 25; i++) if (!(await checkHolderName(deps, code, "Besa Gashi", null).then(() => true, () => false))) return true;
+      return false;
+    })();
+    expect(blocked).toBe(true); // the per-code cap (20 per 10 min) stops it
+    await expect(checkHolderName(deps, code, "Arta Kellezi", "192.0.2.50")).rejects.toMatchObject({ status: 429 }); // the code cap is shared, by design
   });
 });
