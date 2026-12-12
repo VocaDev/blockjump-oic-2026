@@ -16,6 +16,7 @@ import checksJson from "./checks.json";
 import auditJson from "./audit.json";
 import { dataRows } from "@/lib/checks/csv";
 import { inputCsv, inputProblem } from "@/lib/checks/input";
+import { receiptPayload, type RowRef } from "@/lib/checks/receipt";
 import { normCode as normalizeReference } from "@/lib/verify/code";
 import type {
   AuditAction,
@@ -230,12 +231,23 @@ export function bulkCheck(user: Me, batch: string | CheckInput[]): SavedCheck {
     if (!hashes.includes(entry.pdfSha256)) return { ...base, verdict: "forged", pdf: "no_match", nameMatch, reasons: ["File does not match the demo record"] };
     return { ...base, verdict, nameMatch, reasons, pdf: hashes.at(-1) === entry.pdfSha256 ? "match_latest" : "match_older" };
   });
+  const checkId = "chk-" + String(s.checks.length + 1).padStart(4, "0");
+  const text = typeof batch === "string" ? batch : inputCsv(batch);
+  const refs = rows.map((r): RowRef | undefined => {
+    const rec = s.records[r.code];
+    const version = rec?.cert.versions.at(-1)?.n;
+    return rec && version && r.verdict !== "unregistered" && r.verdict !== "error" && r.verdict !== "no_reference" ? { tarId: rec.cert.tarId, version, verdict: r.verdict } : undefined;
+  });
+  // demo receipt: same payload as the real one, but nothing is written anywhere (the demo chain is pretend)
+  const payload = receiptPayload({ checkId, orgId: user.orgId, at: new Date(), inputText: text, rows: rows.length, refs });
+  const fake = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   const check: SavedCheck & { orgId: string } = {
-    checkId: "chk-" + String(s.checks.length + 1).padStart(4, "0"),
+    checkId,
     orgId: user.orgId,
     createdAt: new Date().toISOString(),
-    inputCsv: typeof batch === "string" ? batch : inputCsv(batch),
+    inputCsv: text,
     rows,
+    receipt: { state: "recorded", tarId: `urn:tar:eip155.31337:0x${fake.slice(0, 40)}`, version: 1, blockNumber: s.nextBlock++, blockTime: Math.floor(Date.now() / 1000), sha256: fake },
   };
   s.checks.push(check);
   addAudit(user, "bulk_check", check.checkId);

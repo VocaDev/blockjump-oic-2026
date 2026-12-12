@@ -24,6 +24,6 @@ export async function POST(req: NextRequest) {
   if (!input.length || input.length > MAX_ROWS) return apiError(400, "bad_request", `Provide 1 to ${MAX_ROWS} rows`);
   if (!input.every(isCheckInput)) return apiError(400, "bad_request", "Invalid code, name, source or PDF fingerprint");
   if (!isMock()) return guarded(async (d) => NextResponse.json<BulkCheckResult>(await realBulkCheck(d, user, batch)));
-  const { checkId, rows } = bulkCheck(user, batch);
-  return NextResponse.json<BulkCheckResult>({ checkId, rows });
+  const { checkId, rows, receipt } = bulkCheck(user, batch);
+  return NextResponse.json<BulkCheckResult>({ checkId, rows, receipt });
 }

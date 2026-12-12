@@ -89,7 +89,15 @@ export type UpdateCertBody = { action: "revoke" | "correct"; reason: string; gra
 export type IssuerStatus = IssuerSummary["status"];
 export type IssuerStatusBody = { status: IssuerStatus; effectiveFrom: string; accreditationRef: string };
 export type BulkCheckBody = { csv: string } | { rows: CheckInput[] };
-export type BulkCheckResult = { checkId: string; rows: BulkRow[] };
+/**
+ * Receipt of a saved check, written to the Registry as a UraCheckReceipt TAR: which certificate records (TAR id + version)
+ * were checked, with which verdict and when, plus a SHA-256 of the input. No names, no codes, no file contents.
+ * "pending": the check is saved but the receipt is not on the chain yet (retry).
+ */
+export type CheckReceipt =
+  | { state: "recorded"; tarId: string; version: number; blockNumber: number; blockTime: number; sha256: string; explorerUrl?: string }
+  | { state: "pending"; message: string };
+export type BulkCheckResult = { checkId: string; rows: BulkRow[]; receipt?: CheckReceipt };
 export type SavedCheckSummary = { checkId: string; createdAt: string; rowCount: number };
 export type SavedCheck = BulkCheckResult & { createdAt: string; inputCsv: string };
 export type AuditAction =

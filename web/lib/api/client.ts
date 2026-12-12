@@ -7,6 +7,7 @@ import type {
   ApiErrorBody,
   AuditEntry,
   BulkCheckResult,
+  CheckReceipt,
   CheckInput,
   CertSummary,
   IssueCertBody,
@@ -113,6 +114,7 @@ export function createApiClient(opts: ClientOptions = {}) {
     bulkCheck: (input: string | CheckInput[]) => json<BulkCheckResult>("POST", "/api/checks/bulk", typeof input === "string" ? { csv: input } : { rows: input }),
     listChecks: () => json<SavedCheckSummary[]>("GET", "/api/checks"),
     getCheck: (id: string) => json<SavedCheck>("GET", `/api/checks/${seg(id)}`),
+    retryReceipt: (id: string) => json<CheckReceipt>("POST", `/api/checks/${seg(id)}/receipt`),
 
     // audit (issuer_admin, verifier; own org)
     audit: () => json<AuditEntry[]>("GET", "/api/audit"),
