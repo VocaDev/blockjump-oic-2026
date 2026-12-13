@@ -124,6 +124,12 @@ export function issuerOf(orgId: string): IssuerSummary | undefined {
   return store().issuers.find((i) => i.orgId === orgId);
 }
 
+/** The school's own profile, with whether this server can send mail. MOCK_MAIL_OFF=1 (server env) shows the hosted demo's no-mail note. */
+export function ownIssuerProfile(orgId: string): IssuerSummary | undefined {
+  const issuer = issuerOf(orgId);
+  return issuer && { ...issuer, mailConfigured: process.env.MOCK_MAIL_OFF !== "1" };
+}
+
 /** The address itself is the school's own: everyone else gets the domain once it is verified. */
 const withoutAddress = ({ contactEmail: _address, ...rest }: IssuerSummary): IssuerSummary => rest;
 

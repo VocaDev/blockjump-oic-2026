@@ -169,21 +169,23 @@ export default function BulkIssuePage() {
           <table className="u-table stack">
             <thead><tr><th>#</th><th>{L("Mbajtësi", "Holder")}</th><th>{L("Programi", "Programme")}</th><th>{L("Nota", "Grade")}</th><th>{L("Lëshuar", "Issued")}</th><th>{L("Vlen deri më", "Valid through")}</th><th>{L("Rezultati", "Result")}</th></tr></thead>
             <tbody>
-              {rows.map((r) => {
+              {rows.map((r, idx) => {
                 const res = results[r.row];
+                // The # column counts students from 1; the spreadsheet row (r.row, the header is row 1) only appears in messages about a row.
+                const where = L(`rreshti ${r.row}`, `row ${r.row}`);
                 return (
                   <tr key={r.row}>
-                    <td data-label="#" className="u-mono">{r.row}</td>
+                    <td data-label="#" className="u-mono">{idx + 1}</td>
                     <td data-label={L("Mbajtësi", "Holder")}><span className="u-cell-main">{r.body.holderName || "—"}</span></td>
                     <td data-label={L("Programi", "Programme")}>{r.body.programme || "—"}</td>
                     <td data-label={L("Nota", "Grade")}>{r.body.grade || "—"}</td>
                     <td data-label={L("Lëshuar", "Issued")} className="u-mono">{r.body.issuedOn || "—"}</td>
                     <td data-label={L("Vlen deri më", "Valid through")} className="u-mono">{r.body.expiresOn || "—"}</td>
                     <td data-label={L("Rezultati", "Result")} aria-live="polite">
-                      {!res && (r.errors.length ? <span className="u-badge red">{r.errors.join(", ")}</span> : <span className="u-badge grey">{L("Gati", "Ready")}</span>)}
+                      {!res && (r.errors.length ? <span className="u-badge red">{where}: {r.errors.join(", ")}</span> : <span className="u-badge grey">{L("Gati", "Ready")}</span>)}
                       {res?.state === "waiting" && <span className="u-badge grey">{L("Në pritje", "Waiting")}</span>}
                       {res?.state === "running" && <span className="u-badge amber">{L("Duke lëshuar…", "Issuing…")}</span>}
-                      {res?.state === "skipped" && <span className="u-badge red">{L("Kapërcyer", "Skipped")}: {res.message}</span>}
+                      {res?.state === "skipped" && <span className="u-badge red">{L("Kapërcyer", "Skipped")} ({where}): {res.message}</span>}
                       {res?.state === "error" && <span className="u-badge red">{L("Dështoi", "Failed")}: {res.message}</span>}
                       {res?.state === "done" && res.cert && (
                         <div><Link className="u-link u-mono" href={`/issuer/certs/${encodeURIComponent(res.cert.code)}`}>{res.cert.code}</Link>{" · "}

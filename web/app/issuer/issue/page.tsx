@@ -170,7 +170,7 @@ export default function IssuePage() {
                 <button className="u-btn primary lg" onClick={confirm} disabled={busy || !preview || blocked} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
                 <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> {L("Ndrysho të dhënat", "Edit details")}</button>
               </div>
-              {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.", "The Registry writes a version and we read it back from the chain. This usually takes a few seconds.")}</p>}
+              {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Po nënshkruhet, po shkruhet në Registry dhe po konfirmohet në zinxhir. Kjo mund të zgjasë deri në 15 sekonda; mos e mbyllni faqen.", "Signing, writing to the Registry, then confirming on the chain. This can take up to about 15 seconds; keep this page open.")}</p>}
             </div>
           </aside>
         </div>

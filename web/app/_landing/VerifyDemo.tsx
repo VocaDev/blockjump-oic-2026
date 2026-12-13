@@ -6,13 +6,39 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Blocks, Check, Database, Fingerprint, Minus, ShieldAlert, ShieldCheck, ShieldX, TriangleAlert, X } from "lucide-react";
 import { mockOutcome, SAMPLES_ENABLED } from "@/lib/verify/mock";
+import { LIVE_SAMPLES } from "@/lib/verify/sample-codes";
 import type { VerifyOutcome } from "@/lib/verify/types";
 import { useI18n } from "@/lib/i18n";
 import { noteLine, statusText, TONE } from "@/components/verdict/labels";
 
 const SAMPLES = ["MOCK-VALID", "MOCK-CHANGED", "MOCK-REVOKED", "MOCK-FORGED"] as const;
 
+/** Whether the landing page has anything to show: the MOCK-* demo (local and mock mode) or real sample codes (hosted demo). */
+export const HAS_SAMPLES = SAMPLES_ENABLED || LIVE_SAMPLES.length > 0;
+
+/** Hosted demo: no mock data, only links to real certificates that are on the chain (NEXT_PUBLIC_SAMPLE_CODES). */
+function LiveSamples() {
+  const { t, lang } = useI18n();
+  const L = (sq: string, en: string) => (lang === "sq" ? sq : en);
+  return (
+    <div className="d-wrap">
+      <div className="d-tabs" role="list" aria-label={L("Certifikata të vërteta shembull", "Real sample certificates")}>
+        {LIVE_SAMPLES.map((s) => (
+          <Link key={s.code} role="listitem" className={`d-tab t-${s.kind ? TONE[s.kind] : "grey"}`} style={{ textDecoration: "none" }} href={`/v/${s.code}`}>
+            <i aria-hidden />{s.kind ? `${t(`verdict.${s.kind}`)} · ` : ""}<span className="u-mono">{s.code}</span>
+          </Link>
+        ))}
+      </div>
+      <p className="u-muted" style={{ textAlign: "center", margin: "6px 0 0", fontSize: 13.5 }}>{L("Këto janë certifikata të vërteta në zinxhirin e kësaj demoje. Hapni njërën për të parë kontrollin e plotë.", "These are real certificates on this demo's chain. Open one to see the full check.")}</p>
+    </div>
+  );
+}
+
 export function VerifyDemo() {
+  return SAMPLES_ENABLED ? <MockDemo /> : <LiveSamples />;
+}
+
+function MockDemo() {
   const { t, time, lang } = useI18n();
   const L = (sq: string, en: string) => (lang === "sq" ? sq : en);
   const [code, setCode] = useState<(typeof SAMPLES)[number]>("MOCK-VALID");

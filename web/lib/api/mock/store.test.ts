@@ -47,3 +47,14 @@ it("mock: the school email flow works like the real one, and the Verifier waits 
   expect(confirmSchoolEmail(admin, code)).toMatchObject({ emailVerified: true, emailDomain: "college-b.demo" });
   expect(changeIssuer(verifier, "ISS-B", { status: { status: "verified", effectiveFrom: today } })).toMatchObject({ status: "verified" });
 });
+
+it("mock: a school's own profile says whether mail can be sent", async () => {
+  const { ownIssuerProfile } = await import("./store");
+  expect(ownIssuerProfile("org-a")?.mailConfigured).toBe(true);
+  process.env.MOCK_MAIL_OFF = "1";
+  try {
+    expect(ownIssuerProfile("org-a")?.mailConfigured).toBe(false);
+  } finally {
+    delete process.env.MOCK_MAIL_OFF;
+  }
+});

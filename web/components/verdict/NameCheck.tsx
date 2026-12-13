@@ -60,7 +60,7 @@ export function NameCheck({ code, name, onName, state, onState, noGreen = false 
         <p className={`vr-name ${noGreen ? "vr-name-plain" : "vr-name-ok"}`} role="status"><Check size={16} strokeWidth={3} aria-hidden /> {t("name.match")}</p>
       )}
       {state === "mismatch" && (
-        <p className="vr-name vr-name-bad" role="alert"><TriangleAlert size={16} aria-hidden /> {t("name.mismatch")}</p>
+        <p className="vr-name vr-name-bad" role="status"><TriangleAlert size={16} aria-hidden /> {t("name.mismatch")}</p>
       )}
       {err && <p className="vr-err" role="alert">{err}</p>}
     </section>

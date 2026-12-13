@@ -50,6 +50,8 @@ export type IssuerSummary = {
   /** only in the school's own profile; never public */
   contactEmail?: string | null;
   emailVerified?: boolean;
+  /** own profile only: false when this server cannot send email (no MAIL_API_URL), so the UI does not offer to send a code */
+  mailConfigured?: boolean;
   /** domain of the verified email (never the address); null until verified */
   emailDomain?: string | null;
   /** the school's current signing key (own school only); custody "school" = only its public key is on the server */
@@ -90,7 +92,8 @@ export type Me = { id: string; email: string; role: Role; orgId: string; orgName
 
 // ---- Request bodies and inline shapes from the §2.1 endpoint table ----
 export type LoginBody = { email: string; password: string };
-export type DemoLoginBody = { role: Role };
+/** `user`: optional, one of the seeded demo accounts with that role (lib/auth/demo-users.ts), e.g. the suspended College B */
+export type DemoLoginBody = { role: Role; user?: string };
 export type IssueCertBody = {
   templateId?: string;
   holderName: string;
