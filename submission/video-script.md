@@ -108,7 +108,7 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 
 Default stays the HTML intro and outro clips in `submission/video-assets/`. Use this only if the team wants a more cinematic opening.
 
-**Ready to use:** `submission/video-assets/ai-intro.mp4` (7 s) is a drop-in alternative to `intro.mp4`: the AI still (`ai-intro-2-handover.png`, made with ChatGPT image generation) with a slow 4 % push-in for 4.5 s, the big red X drawn over the diploma from 3.0 s, then the Diplomark logo and the tagline, ending exactly like `intro.mp4`. Put it in shot 1 instead of `intro.mp4`; the voice-over and timeline do not change. Sora is not available, so the video prompt below is only for a tool that can make video; the still prompt is the one that was used.
+**Ready to use:** `submission/video-assets/ai-intro.mp4` (7 s) is a drop-in alternative to `intro.mp4`. Three AI stills (made with ChatGPT image generation) tell a short story with quick crossfades and captions: a diploma printed at home (0-1.8 s, "Printed at home."), handed to HR (1.8-3.6 s, "Handed to HR."), a handshake with the big red X slamming over it (3.6-4.8 s, "Hired on a fake diploma."), then the Diplomark logo and tagline (4.8-7 s), ending like `intro.mp4`. Put it in shot 1 instead of `intro.mp4`; the voice-over and timeline do not change. Sora is not available, so the video prompt below is only for a tool that can make video; the still prompt is the one used for the handover image.
 
 **Prompt 1: video, 5-6 s (ChatGPT / Sora).** Paste as it is:
 
