@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diplomark video intro, AI still version (7 s)</title>
+<!--
+  Drop-in alternative to intro.mp4 (same 7 s, same ending). 1920x1080.
+  0-4.5 s: the ChatGPT still (../ai-intro-still.png) with a slow 4 % push-in and a short fade-in; the big red X is drawn over the diploma from 3.0 s.
+  4.5-7 s: cut to the Diplomark logo and the tagline (same drawing and same animation as intro.html, 0.5 s earlier).
+  The still is AI generated: no readable text, names, logos or real people. Render with render.py (name: ai-intro, 7).
+-->
+<style>
+@font-face{font-family:Geist;src:url("../../../web/app/fonts/Geist-Variable.woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070b1f}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Geist,"Segoe UI",sans-serif;
+  background:radial-gradient(900px 600px at 50% 48%,#1b2a6b 0%,#0b1233 55%,#070b1f 100%)}
+.abs{position:absolute}
+
+/* photo scene: still + X share one zoom layer so the X stays on the diploma */
+#photo{inset:0;position:absolute;background:#070b1f;animation:photoIn .7s 0s both ease-out, photoOut .01s 4.5s both}
+@keyframes photoIn{from{opacity:0}to{opacity:1}}
+@keyframes photoOut{from{opacity:1}to{opacity:0}}
+#zoom{inset:0;position:absolute;transform-origin:33% 65%;animation:kb 4.5s 0s both cubic-bezier(.3,0,.5,1)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.04)}}
+#zoom img{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+
+/* red X (same style as intro.html) over the diploma, about 706 x 385 px at (634, 703) */
+#xmark{left:234px;top:463px;width:800px;height:480px;animation:xpop .5s 3.0s both ease-out}
+@keyframes xpop{from{transform:scale(1.12)}to{transform:scale(1)}}
+#xmark path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#xmark .o{stroke:#070b1f;stroke-width:88;opacity:.35}
+#xmark .r{stroke:#e11d48;stroke-width:58}
+#xa,#xao{animation:draw .35s 3.0s both linear}
+#xb,#xbo{animation:draw .35s 3.3s both linear}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* brand reveal: intro.html timings minus 0.5 s */
+#brand{inset:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+#brand .row{display:flex;align-items:center;gap:34px}
+#mark{animation:mk .7s 4.8s both cubic-bezier(.2,.8,.2,1)}
+@keyframes mk{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+#word{font:700 150px/1 Geist,"Segoe UI",sans-serif;letter-spacing:-.03em;color:#fff;animation:fadeUp .6s 5.1s both ease-out}
+#tag{font:400 46px/1.2 Geist,"Segoe UI",sans-serif;color:#8fb2ff;animation:fadeUp .6s 5.6s both ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="photo">
+    <div id="zoom">
+      <img src="../ai-intro-still.png" alt="">
+      <svg id="xmark" class="abs" viewBox="0 0 800 480" aria-hidden="true">
+        <path id="xao" class="o" pathLength="1" d="M60 40 L740 440"/>
+        <path id="xbo" class="o" pathLength="1" d="M740 40 L60 440"/>
+        <path id="xa" class="r" pathLength="1" d="M60 40 L740 440"/>
+        <path id="xb" class="r" pathLength="1" d="M740 40 L60 440"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="brand">
+    <div class="row">
+      <svg id="mark" width="190" height="190" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#1b2a6b"/>
+        <g transform="translate(-1 -1)">
+          <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="26" cy="27" r="7.5" fill="#5ce1ff" stroke="#1b2a6b" stroke-width="2.4"/>
+          <path d="M22.4 27.2l2.6 2.7 4.8-5.4" fill="none" stroke="#070b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <div id="word">Diplomark</div>
+    </div>
+    <div id="tag">Every diploma, proven in one scan.</div>
+  </div>
+</div>
+</body>
+</html>
