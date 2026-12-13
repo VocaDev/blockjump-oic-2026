@@ -1,167 +1,167 @@
 # CertiChain (C1)
 
-**Slogani:** *Trust Every Credential. Verify in Seconds.*
+**Slogan:** *Trust Every Credential. Verify in Seconds.*
 
-Status: ⚪ ide e re (7 Dhjetor 2026), ende pa diskutim në ekip. Rreshti #44 te [ALL-IDEAS.md](ALL-IDEAS.md).
+Status: ⚪ new idea (7 December 2026), not yet discussed in the team. Row #44 in [ALL-IDEAS.md](ALL-IDEAS.md).
 
-> Shënim: CertiChain mbulon të njëjtën fushë si **Ura** (#1, [IDEA-1-CERTIFICATE-SAAS.md](IDEA-1-CERTIFICATE-SAAS.md)). Ekipi duhet të vendosë nëse do t'i bashkojë apo do ta mbajë CertiChain si version më vete.
+> Note: CertiChain covers the same area as **Ura** (#1, [IDEA-1-CERTIFICATE-SAAS.md](IDEA-1-CERTIFICATE-SAAS.md)). The team needs to decide whether to merge them or keep CertiChain as a separate version.
 
-Shenjat: ✅ faqja ose skedari i burimit u lexua · ⚠️ vetëm përmbledhje kërkimi · ❓ e pakonfirmuar (si në gjithë repon). Rastet e mashtrimit janë akuza, përveç kur thuhet ndryshe.
+Marks: ✅ the source page or file was read · ⚠️ search summary only · ❓ not confirmed (as in the whole repo). Fraud cases are allegations unless stated otherwise.
 
-## Koncepti
+## Concept
 
-Një platformë digjitale për **lëshimin, ruajtjen dhe verifikimin** e diplomave dhe certifikatave akademike përmes blockchain.
+A digital platform for **issuing, storing and verifying** academic diplomas and certificates using blockchain.
 
-## Problemi që zgjidhim
+## The problem we solve
 
-Imagjino këtë situatë:
+Picture this:
 
-- Një student aplikon për punë në Gjermani dhe dorëzon një certifikatë të lëshuar nga një universitet në Kosovë.
-- Punëdhënësi duhet të kontaktojë universitetin për të verifikuar nëse dokumenti është autentik.
-- Ky proces mund të marrë kohë dhe krijon hapësirë për dokumente të falsifikuara.
+- A student applies for a job in Germany and submits a certificate issued by a university in Kosovo.
+- The employer has to contact the university to check whether the document is authentic.
+- This can take time and leaves room for forged documents.
 
-### Rastet nga Kosova (me burim)
+### Cases from Kosovo (with sources)
 
-Burimet janë marrë nga [LANDSCAPE.md](LANDSCAPE.md), ku janë lexuar më parë nga ekipi.
+The sources come from [LANDSCAPE.md](LANDSCAPE.md), where the team had already read them.
 
-- **Nuk ka regjistër qendror** për diploma apo certifikata dhe as shërbim verifikimi; njerëzit shkojnë te noteri për kopje të vërtetuara ✅. Një policy brief i WeBER (Dhjetor 2025) i rekomandon Ministrisë një regjistër qendror, "duke filluar me verifikimin digjital" ✅. [WeBER brief](https://weber-new.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/01/20110132/WeBER-Brief-Digitalisation-of-Education-Credentials-Kosovo-Policy-Lab-2.pdf)
-- **Platforma për njohjen e diplomave (NARIC)** është jashtë funksionit që nga marsi 2025, pas rrjedhjes së të dhënave ✅ (Prishtina Insight).
-- **KEK, Dhjetor 2024** ✅: HR-i e dërgoi regjistrin e **471 kandidatëve** te shkollat lëshuese për t'i kontrolluar me dorë; një shkollë profesionale tha që dokumentet "nuk janë lëshuar nga ky institucion". Me një skanim, përgjigjja do të vinte në sekonda. [Periskopi](https://periskopi.com/en/2024/12/competition-scandal-false-diplomas-kek-acknowledges-candidates-applying-forged-diplomas)
-- **Prizren, Gusht 2026** ✅: një qendër e paakredituar dyshohet të ketë lëshuar rreth **1,679 diploma** profesionale që nga 2019, rreth €300 secila; pronari u arrestua. [Lajmi](https://lajmi.net/leshohen-rreth-1679-diploma-per-aftesim-profesional-pa-trajnime-perfitimi-dyshohet-500-mije-euro-arrestohet-pronari-i-qendres-ne-prizren/)
-- **Gjermania dhe vizat, Mars 2023** ✅: certifikatat e falsifikuara të gjuhës gjermane janë të parat në listën e policisë për dokumentet e falsifikuara për viza. Kjo e lidh drejtpërdrejt skenarin "student që aplikon në Gjermani" me një problem real. [Periskopi](https://periskopi.com/en/2023/3/kosovars-counterfeiting-documents-visa-application-languages-frequent-banking-mirrors)
+- **There is no central register** of diplomas or certificates and no verification service; people go to a notary for certified copies ✅. A WeBER policy brief (December 2025) recommends that the Ministry create a central register, "starting with digital verification" ✅. [WeBER brief](https://weber-new.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/01/20110132/WeBER-Brief-Digitalisation-of-Education-Credentials-Kosovo-Policy-Lab-2.pdf)
+- **The diploma recognition platform (NARIC)** has been out of service since March 2025, after a data leak ✅ (Prishtina Insight).
+- **KEK, December 2024** ✅: HR sent the list of **471 candidates** to the issuing schools to be checked by hand; one vocational school said the documents "were not issued by this institution". With one scan, the answer would come in seconds. [Periskopi](https://periskopi.com/en/2024/12/competition-scandal-false-diplomas-kek-acknowledges-candidates-applying-forged-diplomas)
+- **Prizren, August 2026** ✅: an unaccredited centre is suspected of issuing about **1,679 vocational diplomas** since 2019, at about €300 each; the owner was arrested. [Lajmi](https://lajmi.net/leshohen-rreth-1679-diploma-per-aftesim-profesional-pa-trajnime-perfitimi-dyshohet-500-mije-euro-arrestohet-pronari-i-qendres-ne-prizren/)
+- **Germany and visas, March 2023** ✅: forged German language certificates top the police list of forged documents used for visas. This ties the "student applying in Germany" scenario directly to a real problem. [Periskopi](https://periskopi.com/en/2023/3/kosovars-counterfeiting-documents-visa-application-languages-frequent-banking-mirrors)
 
-## Zgjidhja jonë
+## Our solution
 
-1. **Universiteti** lëshon certifikatën digjitale dhe e regjistron përmes **Compellio Registry API**.
-2. **CertiChain** gjeneron një dokument digjital me identifikues unik dhe **QR Code**.
-3. **Punëdhënësi** skanon QR Code dhe kontrollon vlefshmërinë e certifikatës.
-4. **Rezultati i verifikimit:** **Verified**: të dhënat përputhen me regjistrimin autentik.
+1. The **university** issues the digital certificate and registers it through the **Compellio Registry API**.
+2. **CertiChain** generates a digital document with a unique identifier and a **QR code**.
+3. The **employer** scans the QR code and checks the certificate's validity.
+4. **Verification result:** **Verified**: the data matches the authentic record.
 
-**Privatësia:** të dhënat personale nuk publikohen drejtpërdrejt në blockchain. Regjistrojmë një identifikues dhe **hash-in** e dokumentit, ndërsa dokumenti ruhet në mënyrë të kontrolluar.
+**Privacy:** personal data is not published directly on the blockchain. We register an identifier and the document's **hash**, while the document itself is stored in a controlled way.
 
-## Teknologjitë
+## Technology
 
-Nuk kemi nevojë të ndërtojmë blockchain-in nga zero. Compellio na ofron Registry API dhe një blockchain lokal testues.
+We do not need to build a blockchain from scratch. Compellio gives us the Registry API and a local test blockchain.
 
-### Arkitektura e propozuar
+### Proposed architecture
 
 ```
 React + Vite (Frontend)
-  Dashboard, formularë, QR Code, verifikimi
+  Dashboard, forms, QR code, verification
         │
         ▼
 Node.js + Express (Backend)
-  Validimi, autentikimi, komunikimi me API
+  Validation, authentication, communication with the API
         │
         ▼
 Compellio Registry API
-  Krijimi dhe verifikimi i Tokenised Asset Records (TAR)
+  Creating and verifying Tokenised Asset Records (TAR)
         │
         ▼
 Blockchain: Local Test Chain
-  Ruajtja e checksum-it përmes smart contracts
+  Checksum stored through smart contracts
 ```
 
-| Teknologjia | Përdorimi |
+| Technology | Use |
 |---|---|
-| React + Vite | Ndërfaqja |
-| Tailwind CSS | Dizajni |
+| React + Vite | Interface |
+| Tailwind CSS | Design |
 | Node.js + Express | Backend |
-| Compellio Registry API | Regjistrimi i certifikatave |
-| Docker Desktop | Ekzekutimi i blockchain-it lokal |
-| QR Code | Verifikimi i shpejtë |
-| GitHub | Kodi dhe bashkëpunimi |
+| Compellio Registry API | Registering certificates |
+| Docker Desktop | Running the local blockchain |
+| QR Code | Quick verification |
+| GitHub | Code and collaboration |
 
-**Sqarim teknik:** Compellio e regjistron JSON-in jashtë blockchain-it dhe vendos hash-in e tij në smart contract. Kjo na lejon të verifikojmë integritetin pa publikuar dokumentet personale në blockchain. Detajet e Registry-t: [REGISTRY.md](REGISTRY.md).
+**Technical note:** Compellio stores the JSON off the blockchain and puts its hash in a smart contract. This lets us verify integrity without publishing personal documents on the blockchain. Registry details: [REGISTRY.md](REGISTRY.md).
 
-**Dokumentacioni teknik:**
+**Technical documentation:**
 
 - Compellio Registry API (GitHub)
 - Compellio Asset Explorer
-- Dokumentacioni zyrtar dhe udhëzuesit e konkursit
+- Official documentation and the competition guides
 
-## Funksionalitetet e prototipit
+## Prototype features
 
-Dy pjesë kryesore: **University Dashboard** dhe **Public Verification Portal**.
+Two main parts: **University Dashboard** and **Public Verification Portal**.
 
 ### University Dashboard (Issuer)
 
-- Regjistrimi i certifikatave.
-- Shtimi i emrit të studentit dhe institucionit.
-- Gjenerimi i identifikuesit unik.
-- Regjistrimi në Compellio.
-- Shfaqja e historikut dhe statusit.
-- Revokimi i certifikatave.
+- Registering certificates.
+- Adding the student's and institution's names.
+- Generating the unique identifier.
+- Registering in Compellio.
+- Showing history and status.
+- Revoking certificates.
 
 ### Public Verification Portal (Verifier)
 
-- Skanimi i QR Code.
-- Kërkimi me ID të certifikatës.
-- Kontrollimi i regjistrimit në blockchain.
-- Kontrollimi i integritetit të dokumentit.
-- Shfaqja e statusit: **Valid**, **Revoked** ose **Invalid**.
+- Scanning the QR code.
+- Searching by certificate ID.
+- Checking the record on the blockchain.
+- Checking the document's integrity.
+- Showing the status: **Valid**, **Revoked** or **Invalid**.
 
-## Veçoria dalluese: Revocation & Version History
+## What sets it apart: Revocation & Version History
 
-Nëse një universitet revokon një certifikatë, versioni i vjetër mbetet i lexueshëm, por verifikimi i statusit aktual tregon se certifikata është **revokuar**. Kjo përputhet me modelin e versionimit të Compellio.
+If a university revokes a certificate, the old version stays readable, but checking the current status shows that the certificate is **revoked**. This matches Compellio's versioning model.
 
-## Si e përdorim Compellio Registry-n
+## How we use the Compellio Registry
 
-Detajet dhe burimet: [REGISTRY.md](REGISTRY.md). Një **TAR** është një regjistrim (një smart contract për secilin); çdo **version** i ri ruan checksum-in e vet në zinxhir.
+Details and sources: [REGISTRY.md](REGISTRY.md). A **TAR** is a record (one smart contract each); every new **version** stores its own checksum on the chain.
 
-| Regjistrimi (TAR) | Versionet | Të dhënat personale |
+| Record (TAR) | Versions | Personal data |
 |---|---|---|
-| `ISSUER`: një për çdo universitet ose institucion | aktiv → pezulluar → rikthyer | kontaktet mbeten në aplikacionin tonë |
-| `CERT`: një për çdo certifikatë | lëshuar (`POST`) → korrigjuar (`PUT`) → revokuar (`PUT`) | emri, numri personal dhe nota si fingerprint-e me salt, jo si tekst |
+| `ISSUER`: one for each university or institution | active → suspended → restored | contacts stay in our application |
+| `CERT`: one for each certificate | issued (`POST`) → corrected (`PUT`) → revoked (`PUT`) | name, personal number and grade as salted fingerprints, not as text |
 
-- **Verifikimi:** faqja publike llogarit SHA-256 të JSON-it dhe e krahason me `getChecksum(version)` direkt nga kontrata e regjistrimit. Kështu verifikuesi nuk ka nevojë të na besojë as ne, as Compellio-n.
-- **Revokimi = version i ri me `PUT`**, jo `DELETE`. Versionet e vjetra lexohen me `GET /version/<id>:<n>`.
-- **Koha:** API-ja nuk jep timestamp; koha merret nga blloku i eventit `Updated` në zinxhir ✅.
+- **Verification:** the public page computes the SHA-256 of the JSON and compares it with `getChecksum(version)` read directly from the record's contract. The verifier does not have to trust us or Compellio.
+- **Revocation = a new version with `PUT`**, not `DELETE`. Old versions are read with `GET /version/<id>:<n>`.
+- **Time:** the API gives no timestamp; the time is taken from the block of the `Updated` event on the chain ✅.
 
-### Kufizimet e Registry-t lokal (sipas [REGISTRY.md](REGISTRY.md), të testohen ditën e parë)
+### Limits of the local Registry (per [REGISTRY.md](REGISTRY.md), to be tested on day one)
 
-- **Porti është 6060**, jo 8080 siç thotë udhëzuesi (v0.0.9) ✅.
-- **Fushat e fshehura (`sd`) dhe `DELETE` nuk punojnë lokalisht**: privatësinë e bëjmë vetë (fingerprint-e me salt) dhe nuk e demonstrojmë fshirjen.
-- **`find` kërkon si nënvarg në gjithë JSON-in** (`CERT-1` gjen edhe `CERT-10`): kërkojmë me ID dhe mbajmë indeksin tonë ⚠️.
-- **Checksum-i është SHA-256 i JSON-it ashtu siç dërgohet**, jo JCS: dërgojmë vetë JSON kanonik ✅.
-- **`PUT` mund të kthejë 201 edhe kur shkrimi në zinxhir dështon**: pas çdo shkrimi lexojmë `totalVersions()` dhe `getChecksum()` dhe i krahasojmë ⚠️.
-- **Një shkrim në një kohë**: shkrimet i vendosim në radhë (queue).
-- **Një wallet nënshkruan gjithçka lokalisht**: "kush e lëshoi" e garanton aplikacioni ynë; këtë e themi hapur në raport.
-- **Video demo në Shadownet** (testnet publik), sepse kohët e blloqeve në zinxhirin lokal i kontrollojmë ne dhe nuk provojnë asgjë për një të jashtëm ⚠️.
+- **The port is 6060**, not 8080 as the guide says (v0.0.9) ✅.
+- **Hidden fields (`sd`) and `DELETE` do not work locally**: we handle privacy ourselves (salted fingerprints) and do not demonstrate deletion.
+- **`find` searches for a substring in the whole JSON** (`CERT-1` also finds `CERT-10`): we search by ID and keep our own index ⚠️.
+- **The checksum is the SHA-256 of the JSON exactly as sent**, not JCS: we send canonical JSON ourselves ✅.
+- **`PUT` can return 201 even when the chain write fails**: after every write we read `totalVersions()` and `getChecksum()` and compare them ⚠️.
+- **One write at a time**: writes are queued.
+- **One wallet signs everything locally**: "who issued it" is guaranteed by our application; we say this openly in the report.
+- **Demo video on Shadownet** (public testnet), because we control block times on the local chain and they prove nothing to an outsider ⚠️.
 
-## Pse blockchain (për një juri skeptike)
+## Why blockchain (for a sceptical jury)
 
-Ka shumë lëshues (universitete, qendra private, shkolla gjuhësh) dhe asnjë regjistër të përbashkët. Një databazë e zakonshme që e mbajmë ne vetëm e zhvendos besimin te ne. Me checksum-e në zinxhir, **as ne nuk mund ta ndryshojmë apo ta pasdatojmë në heshtje një certifikatë**, dhe prova mbetet edhe nëse lëshuesi (ose ne) mbyllemi.
+There are many issuers (universities, private centres, language schools) and no shared register. An ordinary database that we run only moves the trust to us. With checksums on the chain, **not even we can quietly change or backdate a certificate**, and the proof remains even if the issuer (or we) shut down.
 
-## Kush e përdor dhe kush paguan (30% e pikëve)
+## Who uses it and who pays (30% of the points)
 
-- **Lëshuesit paguajnë** (për certifikatë ose mujore): fitojnë besueshmëri dhe kursejnë kohën e thirrjeve për verifikim. **Verifikimi është falas** për punëdhënësit, HR-in, ambasadat dhe shkollat.
-- **Pilot:** UIBM. Koordinatori i UIBM-së, pasi u konsultua me zyrën e studentëve, i quajti diplomat "shumë relevante dhe të nevojshme" dhe ofroi bashkëpunim (26 Nëntor). Ky kontakt është i ekipit, nga kartela e Ura-s ([PROMISING-IDEAS.md](PROMISING-IDEAS.md)).
-- **Përdoruesi verifikues:** KEK (471 kandidatë të kontrolluar me dorë) dhe punëdhënësit jashtë vendit.
-- **Hapi tjetër:** letër interesi nga UIBM deri më 10 Dhjetor; 2-3 ofrues privatë (shkollë gjuhësh, akademi ICT) për një letër të dytë.
+- **Issuers pay** (per certificate or monthly): they gain credibility and save the time spent on verification calls. **Verification is free** for employers, HR, embassies and schools.
+- **Pilot:** UIBM. The UIBM coordinator, after consulting the student office, called the diplomas "very relevant and necessary" and offered cooperation (26 November). This is the team's contact, from the Ura card ([PROMISING-IDEAS.md](PROMISING-IDEAS.md)).
+- **Verifying user:** KEK (471 candidates checked by hand) and employers abroad.
+- **Next step:** a letter of interest from UIBM by 10 December; 2-3 private providers (a language school, an ICT academy) for a second letter.
 
-## Konkurrentët
+## Competitors
 
-- **Globalë:** Accredible ($45/muaj, me blockchain) ✅, Sertifier (falas deri në 25, $750/vit për 500) ✅. Asnjë konkurrent lokal nuk u gjet ([LANDSCAPE.md](LANDSCAPE.md)).
-- **Në garë (C1 ka 5 repo publike, sfida më e mbushur)**, sipas [COMPETITORS-6-DEC.md](COMPETITORS-6-DEC.md):
-  - `ertihoxha5/vertetify`: më i plotësi, por **pa `PUT`, pa revokim dhe pa versione** në Registry.
-  - `donjetajashari05/blockjump-verifiable-diplomas`: ka `PUT` dhe historik, por pa blerës dhe pa teste.
-  - `ethanhunthere/sequent` dhe `albiosbeqiraj-cmd/fiek-verify`: pa revokim ose vetëm skelet.
-- **Avantazhi ynë:** revokimi me historik versionesh, QR që punon në letër, faqe verifikimi pa login në shqip / anglisht / gjermanisht, dhe një pilot real (UIBM).
+- **Global:** Accredible ($45/month, with blockchain) ✅, Sertifier (free up to 25, $750/year for 500) ✅. No local competitor was found ([LANDSCAPE.md](LANDSCAPE.md)).
+- **In the competition (C1 has 5 public repos, the most crowded challenge)**, per [COMPETITORS-6-DEC.md](COMPETITORS-6-DEC.md):
+  - `ertihoxha5/vertetify`: the most complete, but **no `PUT`, no revocation and no versions** in the Registry.
+  - `donjetajashari05/blockjump-verifiable-diplomas`: has `PUT` and history, but no buyer and no tests.
+  - `ethanhunthere/sequent` and `albiosbeqiraj-cmd/fiek-verify`: no revocation, or only a skeleton.
+- **Our advantage:** revocation with version history, a QR that works on paper, a login-free verification page in Albanian / English / German, and a real pilot (UIBM).
 
-## Kufizimet e ndershme
+## Honest limits
 
-- Një lëshues i akredituar por i pandershëm mund të certifikojë dikë që nuk ka ndjekur kursin; registry-ja provon *kush* e lëshoi dhe *kur*, jo që personi e meritonte.
-- C1 është sfida më e mbushur (5 rivalë), prandaj duhet treguar diçka që të tjerët nuk e kanë: revokimi dhe "i vlefshëm në datën X".
+- An accredited but dishonest issuer can certify someone who never attended the course; the registry proves *who* issued it and *when*, not that the person earned it.
+- C1 is the most crowded challenge (5 rivals), so we have to show something others do not have: revocation and "valid on date X".
 
-## Krahasimi me Ura (#1)
+## Comparison with Ura (#1)
 
 | | CertiChain | Ura |
 |---|---|---|
-| Lëshuesit | universitetet | universitetet + kurse, akademi, shkolla gjuhësh |
-| Statuset | Valid · Revoked · Invalid | valid · forged · revoked · backdated |
-| Kontrolli i akreditimit | jo | po ("i akredituar në atë datë?") |
-| Kontrolli në grup për HR | jo | po (rasti KEK) |
-| Arkitektura e detajuar (React, Express, Docker) | po | jo ende |
+| Issuers | universities | universities + courses, academies, language schools |
+| Statuses | Valid · Revoked · Invalid | valid · forged · revoked · backdated |
+| Accreditation check | no | yes ("accredited on that date?") |
+| Bulk check for HR | no | yes (the KEK case) |
+| Detailed architecture (React, Express, Docker) | yes | not yet |
 
-**Propozim:** arkitektura dhe ndarja Issuer / Verifier e CertiChain mund të bëhen baza teknike e Ura-s, ose CertiChain mbetet version më i thjeshtë (vetëm diploma universitare) nëse ekipi zgjedh C1. Vendimi është i ekipit.
+**Proposal:** CertiChain's architecture and Issuer / Verifier split could become Ura's technical base, or CertiChain stays a simpler version (university diplomas only) if the team chooses C1. The decision is the team's.
