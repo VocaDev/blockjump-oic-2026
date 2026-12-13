@@ -2,7 +2,7 @@
 // T3 (Tringa): /v: type a code (any case, any spacing), or drop an evidence bundle.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Blocks, FileJson, Fingerprint, Lock, QrCode, ScanLine, Search, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, Blocks, FileJson, Fingerprint, Lock, QrCode, ScanLine, Search, ShieldCheck, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { PublicRecord } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
@@ -131,7 +131,7 @@ export default function CheckPage() {
 
         {SHOW_SAMPLES && (
           <section className="vr-card">
-            <h2><Sparkles size={18} aria-hidden /> {t("check.demoTitle")}</h2>
+            <h2><ShieldCheck size={18} aria-hidden /> {t("check.demoTitle")}</h2>
             <p className="vr-hint" style={{ marginTop: 0 }}>{t("check.demoIntro")}</p>
             <div className="vr-demo">
               {MOCK_CODES.map((c) => (

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight, ArrowUp, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
-  GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Sparkles, Users,
+  GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Users,
 } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
 import { HeroDevices, Laptop, Phone } from "./Devices";
@@ -86,7 +86,7 @@ export function Landing() {
         <section className="p-sec light fit" id="demo" aria-labelledby="demo-title">
           <div className="p-in">
             <div className="p-head center" data-reveal>
-              <span className="u-eyebrow"><Sparkles size={13} aria-hidden />{L("Provojeni tani", "Try it now")}</span>
+              <span className="u-eyebrow">{L("Provojeni tani", "Try it now")}</span>
               <h2 id="demo-title">{L("Katër përgjigje të qarta. Asnjë hamendje.", "Four clear answers. No guesswork.")}</h2>
               <p>{L("Zgjidhni një shembull dhe shihni çfarë sheh një punëdhënës kur skanon një certifikatë: e vlefshme, e ndryshuar, e revokuar ose e falsifikuar.", "Pick a sample and see what an employer sees when they scan a certificate: valid, changed, revoked or forged.")}</p>
             </div>
