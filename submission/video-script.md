@@ -101,7 +101,7 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 - **Voice-over:** "A school can revoke a certificate. It turns red, with the reason, and version one stays readable."
 
 ### 11. Outro clip (1:50-2:00, 10 s)
-- **Screen:** `submission/video-assets/outro.mp4`: four next steps taken from the report's roadmap (schools hold their own keys; Etherlink mainnet and more Registry nodes; official accreditation data, then a Europass and W3C export; pilots with Kosovo schools, employer checks stay free), then the URL `diplomark.onrender.com` and the team name BlockChainers. A line at the bottom says: "In this demo one wallet signs the chain writes, and the regulator role is us."
+- **Screen:** `submission/video-assets/outro.mp4`: four next steps taken from the report's roadmap (schools hold their own keys; Etherlink mainnet and more Registry nodes; official accreditation data, then a Europass and W3C export; pilots with Kosovo schools, employer checks stay free), then the end card: "Scan it. Try it yourself.", a QR code that opens the landing page (`https://diplomark.onrender.com/`), the URL `diplomark.onrender.com` and the team name BlockChainers. The still of the end card is `submission/video-assets/outro-end-card.png` (1920x1080). A line at the bottom says: "In this demo one wallet signs the chain writes, and the regulator role is us."
 - **Voice-over:** "Next: schools holding their own keys, mainnet, official accreditation data, and pilots in Kosovo. Checking stays free for employers. Diplomark, by BlockChainers."
 
 ## Optional: AI-generated intro
