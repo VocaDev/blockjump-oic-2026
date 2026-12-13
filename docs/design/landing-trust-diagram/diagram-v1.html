@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrami V1: një vijë me degëzim</title>
+<style>
+@font-face{font-family:"Geist";src:url(assets/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(assets/fonts/JetBrainsMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(assets/fonts/JetBrainsMono-Medium.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(assets/fonts/SourceSerif4-Variable.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --blue-700:#1d3fd8;--blue-600:#2a52f5;--blue-50:#f2f5ff;--info-line:#cfd9ff;
+  --bg:#f4f6fb;--bg-2:#eceff7;--surface:#fff;--surface-2:#f8f9fd;
+  --line:#e2e6f0;--line-2:#eef1f7;--line-strong:#cdd4e4;
+  --text:#0b1233;--text-2:#3b4566;--muted:#5b647f;--faint:#9aa3bf;
+  --ok:#0a9b6c;--ok-ink:#067a55;--ok-bg:#e8f8f1;--ok-line:#b6ead5;
+  --warn:#b86a04;--warn-bg:#fff6e6;
+  --err:#d92a4b;--err-ink:#b8183a;--err-bg:#fdecef;--err-line:#f6c2cc;
+  --font:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-doc:"Source Serif 4",Georgia,serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  --fs-3xl:clamp(2rem,1.3rem + 2.4vw,3rem);
+  --ring:0 0 0 3px rgba(42,82,245,.22);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:1rem;line-height:1.55;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+:focus-visible{outline:2px solid var(--blue-600);outline-offset:2px}
+img{max-width:100%}
+button{font:inherit}
+a{color:var(--blue-700)}
+.u-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* context bands: stand in for the tinted sections above and below on the real page (no content) */
+.ctx{height:44px;background:var(--bg)}
+.ctx.top{border-bottom:1px solid var(--line)}.ctx.bot{border-top:1px solid var(--line)}
+/* section shell: same as .p-sec.light / .p-in / .p-head in landing.css */
+.sec{background:var(--surface);padding:80px 20px}
+@media(min-width:900px){.sec{padding:112px 32px}}
+.in{max-width:1240px;margin:0 auto}
+.head{max-width:760px;margin-bottom:48px}
+.head h2{font-size:var(--fs-3xl);line-height:1.1;letter-spacing:-.02em;font-weight:750;margin:4px 0 16px}
+.head p{font-size:17px;line-height:1.65;color:var(--muted);margin:0}
+@media(min-width:1000px) and (min-height:620px){
+  .sec.fit{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px}
+  .sec.fit .in{width:100%}
+  .sec.fit .head{margin-bottom:28px}
+  .sec.fit .head h2{font-size:clamp(1.9rem,1.1rem + 1.6vw,2.6rem);margin-bottom:12px}
+  .sec.fit .head p{font-size:16px}
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;transition:border-color .2s ease-out,background .2s ease-out}
+.btn:hover{border-color:var(--blue-600);background:var(--blue-50)}
+.mono{font-family:var(--font-mono)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+
+/* ================= V1: one line, then a fork =================
+   Final state is the default CSS. The .js class (added only when motion is allowed) switches on the one-shot
+   animation: every animated part is paused at its "from" frame until .play is added, so nothing moves in advance. */
+.in{position:relative}
+.dg{--g:28px;--ease:cubic-bezier(.4,0,.2,1);--soft:cubic-bezier(.22,.8,.2,1)}
+.replay{display:none;position:absolute;right:0;top:6px;min-height:40px;padding:0 14px;font-size:14px}
+.js .replay{display:inline-flex}
+@media(max-width:899px){.replay{position:static;margin:-24px 0 24px}}
+
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.75fr);column-gap:var(--g);align-items:start}
+.step{position:relative}
+.node{position:absolute;left:0;top:0;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid var(--c,var(--blue-600));background:var(--c,var(--blue-600));color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+.body{padding-top:44px}
+.step h3{margin:14px 0 6px;font-size:16px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.step p{margin:0;font-size:14px;line-height:1.55;color:var(--text-2)}
+.vis{height:96px;display:flex;align-items:center}
+
+/* connecting line: grey track, coloured fill */
+.seg,.st,.tr{position:absolute;z-index:1;background:var(--line-strong);overflow:hidden}
+.seg .f,.st .f,.tr .f{position:absolute;inset:0;background:var(--blue-600)}
+.seg{left:14px;top:13px;height:2px;width:calc(100% + var(--g))}
+.seg.s4{width:100%}
+.seg .f,.st .f{transform-origin:left}
+.tr .f{transform-origin:top}
+.tok{display:none}
+
+/* things drawn inside steps */
+.doc{width:100%;max-width:172px;height:92px;background:#fff;border:1px solid var(--line-strong);border-radius:4px;padding:8px 11px;font-family:var(--font-doc);display:flex;flex-direction:column;justify-content:center;gap:1px}
+.doc small{font-family:var(--font);font-size:9px;color:var(--muted)}
+.doc b{font-size:13px;font-weight:600}
+.doc span{font-size:15px;font-weight:600;line-height:1.2}
+.doc em{font-size:10px;color:var(--muted)}
+.ledger{width:100%;max-width:172px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;overflow:hidden}
+.ledger .lh{display:block;padding:5px 10px;background:var(--bg-2);font-size:11px;font-weight:650}
+.ledger .lr{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-top:1px solid var(--line);font-size:11.5px}
+.ledger .lr b{font-weight:700}
+.ledger .lr code,.ch code{font-family:var(--font-mono);font-size:11px}
+.ledger .lr.dim{color:var(--faint)}
+.ledger .lr.bad b,.ledger .lr.bad span{color:var(--err-ink)}
+.pdf{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pdf span{display:inline-block;padding:5px 9px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:11px}
+.pdf i{font-style:normal;font-size:12px;color:var(--muted);padding-left:2px}
+.cmpv{width:100%;max-width:172px;display:grid;gap:5px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 9px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;font-size:11px;color:var(--muted)}
+.ch.ok{border-color:var(--ok-line);background:var(--ok-bg)}
+.ch.bad{border-color:var(--err-line);background:var(--err-bg)}
+.ch.bad code{color:var(--err-ink)}
+.cmpv .res{font-size:12px;font-weight:700;color:var(--ok-ink)}
+
+/* the fork */
+.outs{list-style:none;margin:0;padding:0;position:relative}
+.out{position:relative;padding-left:44px;min-height:140px;margin-bottom:18px}
+.out:last-child{margin-bottom:0;min-height:0}
+.out .node{border-color:var(--c);background:var(--c);font-size:14px}
+.out.ok{--c:var(--ok)}.out.bad{--c:var(--err)}
+.out .st{left:-14px;top:13px;width:28px;height:2px}
+.out.ok .st .f{background:var(--ok)}.out.bad .st .f,.out.bad .tr .f{background:var(--err)}
+.out .tr{left:-15px;top:14px;bottom:-32px;width:2px}
+.out .tr.to-bad .f{background:var(--err)}
+.ob{padding-top:2px}
+.lead{margin:0 0 7px;font-size:14px;line-height:1.45;color:var(--muted)}
+.vd{display:inline-block;padding:5px 12px;border-left:3px solid var(--c);background:var(--tb);font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--c)}
+.out.ok{--tb:var(--ok-bg)}.out.bad{--tb:var(--err-bg)}
+.out.ok .vd{color:var(--ok-ink)}.out.bad .vd{color:var(--err-ink)}
+.out .cap{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--text-2);max-width:46ch}
+.out .pair{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.out .pair .ch{min-width:0}
+.out .mini{display:inline-flex;margin:0 0 9px;border:1px solid var(--line-strong);border-radius:4px;overflow:hidden;background:#fff;font-size:11.5px}
+.out .mini div{display:flex;gap:8px;padding:5px 10px;align-items:center}
+.out .mini div + div{border-left:1px solid var(--line)}
+.out .mini .bad{background:var(--err-bg);color:var(--err-ink)}
+.out .mini b{font-weight:700}
+
+.foot{margin:26px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted);max-width:90ch}
+.foot b{color:var(--text-2);font-weight:650}
+@media(min-width:1000px) and (min-height:620px){.foot{margin-top:18px}}
+
+/* ---------- phones: the same line, turned vertical ---------- */
+@media(max-width:899px){
+  .flow{display:block}
+  .step{padding-left:44px;margin-bottom:var(--g)}
+  .body{padding-top:0}
+  .step h3{margin-top:0}
+  .step h3{padding-top:3px}
+  .vis{height:auto;margin:12px 0 4px}
+  .step .p-vis{margin-top:10px}
+  .seg,.seg.s4{left:13px;top:14px;width:2px;height:calc(100% + var(--g))}
+  .seg .f{transform-origin:top}
+  .outs{margin-left:28px}
+  .out{min-height:0}
+  .st .f{transform-origin:left}
+}
+@media(max-width:899px){.step .vis{max-width:300px}}
+
+/* ---------- the one-shot animation ---------- */
+@keyframes lit{from{background:#fff;border-color:var(--line-strong);color:var(--muted)}to{background:var(--c,var(--blue-600));border-color:var(--c,var(--blue-600));color:#fff}}
+@keyframes rise{from{opacity:.16;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fillx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes filly{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes hopx{0%{left:14px;opacity:0}14%{opacity:1}86%{opacity:1}100%{left:calc(100% + var(--g) + 14px);opacity:0}}
+@keyframes hopy{0%{top:14px;opacity:0}14%{opacity:1}86%{opacity:1}100%{top:calc(100% + var(--g) + 14px);opacity:0}}
+
+.js .node,.js .body,.js .seg .f,.js .st .f,.js .tr .f,.js .tok{animation-fill-mode:both;animation-play-state:paused;animation-timing-function:var(--ease)}
+.js .node{animation-name:lit;animation-duration:.4s;animation-delay:var(--t)}
+.js .body{animation-name:rise;animation-duration:.7s;animation-delay:calc(var(--t) + .05s);animation-timing-function:var(--soft)}
+.js .seg .f{animation-name:fillx;animation-duration:.7s;animation-delay:calc(var(--t) + .5s)}
+.js .seg.s4 .f{animation-duration:.55s}
+.js .out .st .f{animation-name:fillx;animation-duration:.2s;animation-delay:calc(var(--t) - .2s)}
+.js .out .tr .f{animation-name:filly;animation-duration:.4s;animation-delay:calc(var(--tn) - .6s)}
+.js .tok{display:block;position:absolute;z-index:3;left:14px;top:14px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--text);box-shadow:0 0 0 3px #fff;opacity:0;animation-name:hopx;animation-duration:.7s;animation-delay:calc(var(--t) + .5s)}
+.js .dg.play *{animation-play-state:running}
+.dg.reset *{animation:none!important}
+.js .dg.play *{animation-play-state:running}
+@media(max-width:899px){
+  .js .seg .f{animation-name:filly}
+  .js .out .st .f{animation-name:fillx}
+  .js .tok{animation-name:hopy}
+}
+</style>
+</head>
+<body>
+<div class="ctx top" aria-hidden="true"></div>
+
+<section class="sec fit" id="siguria" aria-labelledby="sec-title">
+  <div class="in">
+    <div class="head">
+      <h2 id="sec-title">Si mbrohet një certifikatë, nga shkolla te punëdhënësi</h2>
+      <p>Në regjistrin publik shkon vetëm gjurma e dokumentit. Kushdo e krahason dokumentin me të.</p>
+    </div>
+    <button type="button" class="btn replay" id="replay">Shiko përsëri</button>
+
+    <div class="dg" id="dg">
+      <ol class="flow">
+        <li class="step" style="--t:.2s">
+          <span class="node" aria-hidden="true">1</span><span class="seg" aria-hidden="true"><i class="f"></i></span><span class="tok" aria-hidden="true"></span>
+          <div class="body">
+            <div class="vis"><div class="doc"><small>Demo College A</small><b>Certifikatë</b><span>Arbën Krasniqi</span><em>Nursing Assistant (Level 4)</em></div></div>
+            <h3>Shkolla e lëshon diplomën</h3>
+            <p>Shkolla është e verifikuar: NUI-n dhe emailin e saj i kontrollon një verifikues.</p>
+          </div>
+        </li>
+        <li class="step" style="--t:1.4s">
+          <span class="node" aria-hidden="true">2</span><span class="seg" aria-hidden="true"><i class="f"></i></span><span class="tok" aria-hidden="true"></span>
+          <div class="body">
+            <div class="vis"><div class="ledger"><span class="lh">Regjistri publik</span><div class="lr"><b>v1</b><code>6b79fe60…df1d</code></div><div class="lr dim"><b>v2</b><span>(bosh)</span></div></div></div>
+            <h3>Në regjistër shkon vetëm gjurma</h3>
+            <p>Një kod i shkurtër nga dokumenti, si version v1. Nuk ka emër, datëlindje apo notë.</p>
+          </div>
+        </li>
+        <li class="step" style="--t:2.6s">
+          <span class="node" aria-hidden="true">3</span><span class="seg" aria-hidden="true"><i class="f"></i></span><span class="tok" aria-hidden="true"></span>
+          <div class="body">
+            <div class="vis"><div class="pdf"><span>diploma.pdf</span><i>ose skanon QR-në</i></div></div>
+            <h3>Punëdhënësi e kontrollon</h3>
+            <p>Pa llogari. QR-ja kontrollon regjistrin; PDF-ja kontrollon edhe letrën.</p>
+          </div>
+        </li>
+        <li class="step" style="--t:3.8s">
+          <span class="node" aria-hidden="true">4</span><span class="seg s4" aria-hidden="true"><i class="f"></i></span><span class="tok" aria-hidden="true"></span>
+          <div class="body">
+            <div class="vis"><div class="cmpv"><div class="ch ok"><span>PDF-ja</span><code>6b79fe60…df1d</code></div><div class="ch ok"><span>Regjistri</span><code>6b79fe60…df1d</code></div><span class="res">= përputhen</span></div></div>
+            <h3>Shfletuesi krahason gjurmët</h3>
+            <p>Rillogarit gjurmën në pajisjen tuaj dhe e krahason me regjistrin publik.</p>
+          </div>
+        </li>
+        <li class="outs-wrap" style="display:contents">
+          <ul class="outs">
+            <li class="out ok" style="--t:5s;--tn:6.4s">
+              <span class="node" aria-hidden="true">✓</span><span class="st" aria-hidden="true"><i class="f"></i></span><span class="tr" aria-hidden="true"><i class="f"></i></span>
+              <div class="body ob">
+                <p class="lead">Gjurmat janë të njëjta.</p>
+                <div class="vd">E vlefshme</div>
+                <p class="cap">Provën e kontrollit e shkarkoni (.json) dhe e kontrolloni sërish, sa kohë regjistri arrihet.</p>
+              </div>
+            </li>
+            <li class="out bad" style="--t:6.4s;--tn:7.5s">
+              <span class="node" aria-hidden="true">✕</span><span class="st" aria-hidden="true"><i class="f"></i></span><span class="tr to-bad" aria-hidden="true"><i class="f"></i></span>
+              <div class="body ob">
+                <p class="lead">Dikush ndryshon një shkronjë në PDF.</p>
+                <div class="pair"><div class="ch bad"><span>PDF-ja</span><code>1ef70125…f5fb</code></div><div class="ch"><span>Regjistri</span><code>6b79fe60…df1d</code></div></div>
+                <div class="vd">Nuk është skedari origjinal</div>
+              </div>
+            </li>
+            <li class="out bad" style="--t:7.5s;--tn:7.5s">
+              <span class="node" aria-hidden="true">✕</span><span class="st" aria-hidden="true"><i class="f"></i></span>
+              <div class="body ob">
+                <p class="lead">Shkolla e revokon certifikatën.</p>
+                <div class="mini"><div><b>v1</b><span>Lëshuar</span></div><div class="bad"><b>v2</b><span>Revokuar</span></div></div><br>
+                <div class="vd">E revokuar</div>
+                <p class="cap">Versioni v1 mbetet i lexueshëm. Historia nuk fshihet.</p>
+              </div>
+            </li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <p class="foot">Gjurmat në shembull janë SHA-256 të vërteta të tekstit të një certifikate demo. <b>Çfarë nuk provon:</b> që studenti e meritoi notën. Provon që kjo shkollë e verifikuar e ka lëshuar dokumentin ashtu siç është dhe që nuk e ka tërhequr.</p>
+  </div>
+</section>
+
+<div class="ctx bot" aria-hidden="true"></div>
+
+<script>
+(function(){
+  var root=document.getElementById("dg"),btn=document.getElementById("replay");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce)return;                       /* static final state, nothing to replay */
+  document.documentElement.classList.add("js");
+  function play(){
+    root.classList.remove("play");root.classList.add("reset");void root.offsetWidth;
+    root.classList.remove("reset");root.classList.add("play");
+  }
+  window.dgPlay=play;
+  btn.addEventListener("click",play);
+  if(/noauto/.test(location.search))return;
+  var flow=root.querySelector(".flow");
+  if(!("IntersectionObserver" in window)){play();return}
+  var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();play()}},{rootMargin:"0px 0px -30% 0px"});
+  io.observe(flow);
+})();
+</script>
+</body>
+</html>
