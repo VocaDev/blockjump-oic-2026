@@ -33,9 +33,9 @@ services:
       - key: NEXT_PUBLIC_API_MOCK
         value: "0"
       - key: DEMO_MODE
-        value: "0"
+        value: "1"
       - key: NEXT_PUBLIC_DEMO_MODE
-        value: "0"
+        value: "1"
       - key: NEXT_PUBLIC_VERIFY_SAMPLES
         value: "0"
       - key: NEXT_PUBLIC_RPC_URL

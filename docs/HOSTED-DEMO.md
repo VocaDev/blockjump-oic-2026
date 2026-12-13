@@ -2,6 +2,8 @@
 
 Use a dedicated Supabase project and a Render Blueprint. Render runs the Next.js app and a private copy of the organizer’s Registry. Supabase holds application data. The Registry signs with the team’s test wallet and records checksums on Etherlink Shadownet. The verifier reads the live record and chain on each check.
 
+The hosted demo shows the one-click demo-login buttons (`DEMO_MODE=1`, `NEXT_PUBLIC_DEMO_MODE=1` in `render.yaml`), so judges can try every role. The team wallet pays for each write (testnet XTZ).
+
 ## Free plan (`render.yaml`, nothing to pay)
 
 Render's free plan has no private services and no disks, so `render.yaml` runs **one free web service** built from
