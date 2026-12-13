@@ -1,51 +1,33 @@
+# Ura on Render's FREE plan: one web service, nothing to pay (database on Supabase's free plan).
+# The Registry runs inside the same container on 127.0.0.1 (never public); its files are kept in Postgres;
+# the demo data is seeded by itself on the first start. See deploy/render-free/ and docs/HOSTED-DEMO.md.
+# Free instances sleep after 15 min without visits; the first visit after that takes about a minute.
+# Paid alternative (private Registry + disk, no sleep): render.paid.yaml.
 services:
-  - type: pserv
-    name: ura-registry
-    runtime: image
-    image:
-      url: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+  - type: web
+    name: ura-certificates
+    runtime: docker
+    plan: free
     region: frankfurt
-    plan: 0.5c-512mb
-    disk:
-      name: registry-data
-      mountPath: /data
-      sizeGB: 1
+    dockerfilePath: ./deploy/render-free/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: off
+    healthCheckPath: /v
     envVars:
-      - key: PORT
-        value: "8080"
-      - key: ASPNETCORE_ENVIRONMENT
-        value: Development
-      - key: DCAP__PrivateKey
+      - key: DATABASE_URL            # Supabase session pooler URI (?uselibpqcompat=true&sslmode=require)
         sync: false
+      - key: URA_STAFF_PASSWORD      # private, at least 16 characters
+        sync: false
+      - key: DCAP__PrivateKey        # the team's Shadownet wallet; only the Registry process receives it
+        sync: false
+      - key: URA_KEY_ENCRYPTION_KEY  # encrypts the schools' signing keys; Render makes it once, never change it
+        generateValue: true
       - key: DCAP__BlockchainUrl
         value: https://node.shadownet.etherlink.com/
       - key: DCAP__BlockchainId
         value: "127823"
-
-  - type: web
-    name: ura-certificates
-    runtime: node
-    region: frankfurt
-    plan: 0.5c-512mb
-    numInstances: 1
-    autoDeployTrigger: off
-    buildCommand: cd web && npm ci --include=dev && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
-    startCommand: HOSTNAME=0.0.0.0 node web/.next/standalone/server.js
-    healthCheckPath: /v
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: DATABASE_URL
-        sync: false
-      - key: URA_STAFF_PASSWORD
-        sync: false
-      - key: URA_KEY_ENCRYPTION_KEY   # encrypts the schools' signing keys; Render makes a random 256-bit value once
-        generateValue: true
-      - key: REGISTRY_HOSTPORT
-        fromService:
-          name: ura-registry
-          type: pserv
-          property: hostport
+      - key: RPC_URL
+        value: https://node.shadownet.etherlink.com
       - key: REQUIRE_PUBLIC_VERIFY_BASE
         value: "1"
       - key: NEXT_PUBLIC_API_MOCK

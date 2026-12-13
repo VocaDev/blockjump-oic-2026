@@ -1,0 +1,9 @@
+# Only used by builds whose context is the repo root (deploy/render-free). Compose builds use web/.dockerignore.
+**/node_modules
+web/.next
+.git
+**/.env*
+!**/.env.example
+**/*.log
+submission
+docs
