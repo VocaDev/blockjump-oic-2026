@@ -21,6 +21,7 @@ import auditJson from "./audit.json";
 import { dataRows } from "@/lib/checks/csv";
 import { inputCsv, inputProblem } from "@/lib/checks/input";
 import { normCode as normalizeReference } from "@/lib/verify/code";
+import type { Note } from "@/lib/verify/types";
 import type {
   AuditAction,
   AuditEntry,
@@ -280,6 +281,16 @@ export function mockVerdict(rec: PublicRecord | undefined): { verdict: Verdict; 
   return { verdict: "valid", reasons: [] };
 }
 
+/** The same verdict reasons as translatable notes (the mock records carry no block time: the issue date stands in). */
+function mockNotes(verdict: Verdict, reasons: string[], at: string, expiresOn?: string): Note[] {
+  const reason = reasons[0] ?? "";
+  if (verdict === "revoked") return [{ key: "revoked", params: { at, reason } }];
+  if (verdict === "changed") return [{ key: "changed", params: { at, reason } }];
+  if (verdict === "not_accredited_on_day") return [{ key: "not_accredited_on_day", params: { at, status: "suspended" } }];
+  if (verdict === "expired" && expiresOn) return [{ key: "expired", params: { date: expiresOn } }];
+  return [];
+}
+
 export function bulkCheck(user: Me, batch: string | CheckInput[]): SavedCheck {
   const s = store();
   const input: CheckInput[] = typeof batch === "string" ? dataRows(batch) : batch;
@@ -289,14 +300,15 @@ export function bulkCheck(user: Me, batch: string | CheckInput[]): SavedCheck {
     const code = normalizeReference(entry.code);
     const base = { ...entry, row: i + 1, code };
     const rec = s.records[code];
-    if (!rec) return { ...base, verdict: "unregistered", reasons: ["No Ura record for this code"], nameMatch: null };
+    if (!rec) return { ...base, verdict: "unregistered", reasons: ["No Ura record for this code"], notes: [{ key: "not_registered" }], nameMatch: null };
     const { verdict, reasons } = mockVerdict(rec);
     const cert = s.certs.find((c) => c.summary.code === code);
     const nameMatch = cert && entry.holderName.trim() ? normName(cert.summary.holderName) === normName(entry.holderName) : null;
-    if (!entry.pdfSha256) return { ...base, verdict, nameMatch, reasons };
+    const notes = mockNotes(verdict, reasons, cert?.summary.issuedOn ?? "", cert?.summary.expiresOn);
+    if (!entry.pdfSha256) return { ...base, verdict, nameMatch, reasons, notes };
     const hashes = rec.cert.versions.map(v => JSON.parse(v.raw).pdfSha256);
-    if (!hashes.includes(entry.pdfSha256)) return { ...base, verdict: "forged", pdf: "no_match", nameMatch, reasons: ["File does not match the demo record"] };
-    return { ...base, verdict, nameMatch, reasons, pdf: hashes.at(-1) === entry.pdfSha256 ? "match_latest" : "match_older" };
+    if (!hashes.includes(entry.pdfSha256)) return { ...base, verdict: "forged", pdf: "no_match", nameMatch, reasons: ["File does not match the demo record"], notes: [{ key: "pdf_no_match" }] };
+    return { ...base, verdict, nameMatch, reasons, notes, pdf: hashes.at(-1) === entry.pdfSha256 ? "match_latest" : "match_older" };
   });
   const check: SavedCheck & { orgId: string } = {
     checkId: "chk-" + String(s.checks.length + 1).padStart(4, "0"),

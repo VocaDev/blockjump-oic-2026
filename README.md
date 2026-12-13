@@ -13,13 +13,14 @@ git clone https://github.com/VocaDev/blockjump-oic-2026.git ura && cd ura   # pr
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the demo codes and the verdict each must show
 ```
-**Port already taken?** Postgres uses 5432 on the host: if you already run one, start with `URA_DB_PORT=5433 docker compose up -d --build` (PowerShell: `$env:URA_DB_PORT=5433` first) and, for the tests below, set `DATABASE_URL=postgres://ura:ura@localhost:5433/ura`. The other host ports can be moved the same way: `URA_WEB_PORT` (3000), `URA_REGISTRY_PORT` (6060), `URA_CHAIN_PORT` (8545); the QR links and the browser's chain URL follow them (for the tests also set `REGISTRY_URL=http://localhost:<port>` and `RPC_URL=http://localhost:<port>`). To see what holds a port: `netstat -ano | findstr :3000` (Windows, then `tasklist /FI "PID eq <pid>"`) or `lsof -i :3000` (macOS, Linux). `vitest` prints a loud `INTEGRATION TESTS SKIPPED` warning when the stack is not reachable; `npm run test:int` fails instead.
+**Port already taken?** Postgres uses 5432 on the host: if you already run one, start with `URA_DB_PORT=5433 docker compose up -d --build` (PowerShell: `$env:URA_DB_PORT=5433` first) and, for the tests below, set `DATABASE_URL=postgres://ura:ura@localhost:5433/ura`. The other host ports can be moved the same way: `URA_WEB_PORT` (3000), `URA_REGISTRY_PORT` (6060), `URA_CHAIN_PORT` (8545); the QR links and the browser's chain URL follow them (for the tests also set `BASE_URL=http://localhost:<port>` for the web port, `REGISTRY_URL=http://localhost:<port>` and `RPC_URL=http://localhost:<port>`; the scripts default to `BASE_URL=http://localhost:3000`). To see what holds a port: `netstat -ano | findstr :3000` (Windows, then `tasklist /FI "PID eq <pid>"`) or `lsof -i :3000` (macOS, Linux). `vitest` prints a loud `INTEGRATION TESTS SKIPPED` warning when the stack is not reachable; `npm run test:int` fails instead.
 Open [local sign-in](http://localhost:3000/login) and choose **School or course** or **Employer**. Staff and accreditation accounts also support password sign-in. The local demo password is `demo1234`. Try a [class of ten and employer checks with sample files](docs/demo-files/README.md).
 
 | Account | Role | Lands on |
 |---|---|---|
 | `admin@college-a.demo` / `staff@college-a.demo` | issuer admin / staff | `/issuer`: issue, revoke, correct, PDF with QR |
 | `admin@college-b.demo` / `staff@college-b.demo` | issuer (Demo College B, suspended by the seed) | `/issuer` with a warning banner |
+| `admin@college-c.demo` / `staff@college-c.demo` | issuer (Demo College C, verified but not accredited) | `/issuer`: issues like College A, without an accreditation badge |
 | `accreditor@demo.ura` | accreditor | `/accreditor`: suspend / re-accredit an issuer |
 | `hr@employer.demo` | employer (verifier) | `/employer`: bulk CSV check, saved checks, activity log |
 

@@ -23,11 +23,17 @@ function mockSchool(rawId: string): SchoolPublic | null {
   );
 }
 
+/** Block times are read by the server, so it needs the server-side RPC address (RPC_URL, e.g. http://chain:8545 in Docker), not the browser-facing one. */
+async function serverDeps() {
+  const d = await getDeps();
+  return { ...d, rpcUrl: process.env.RPC_URL || d.rpcUrl };
+}
+
 export type SchoolResult = { school: SchoolPublic } | { school: null; unavailable: boolean };
 
 export async function getSchool(rawId: string): Promise<SchoolResult> {
   try {
-    const school = isMock() ? mockSchool(rawId) : await loadSchool(await getDeps(), rawId);
+    const school = isMock() ? mockSchool(rawId) : await loadSchool(await serverDeps(), rawId);
     return school ? { school } : { school: null, unavailable: false };
   } catch {
     return { school: null, unavailable: true };

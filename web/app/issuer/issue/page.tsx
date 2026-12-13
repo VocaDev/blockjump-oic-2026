@@ -11,6 +11,7 @@ import { PdfPreview } from "../_ui/PdfPreview";
 import { api, MOCK } from "@/lib/api/client";
 import type { CertSummary, IssueCertBody } from "@/lib/api/types";
 import { isDate, validExpiry } from "@/lib/certs/dates";
+import { cannotIssue } from "@/lib/issuers/details";
 import { CopyButton, PdfButton, Spinner, useTitle } from "../_ui/components";
 import { Diploma } from "../_ui/Diploma";
 import { errorText } from "../_ui/hooks";
@@ -24,6 +25,8 @@ const empty = (): IssueCertBody => ({ holderName: "", holderDob: "", programme: 
 
 export default function IssuePage() {
   const issuer = useOwnIssuer();
+  // a school that is not verified (suspended, withdrawn, pending) cannot issue: say so before the form is filled in
+  const blocked = cannotIssue(issuer);
   const { L } = useLang();
   const STEPS = [L("Plotëso", "Fill in"), L("Kontrollo", "Check"), L("Gati", "Done")];
   const [f, setF] = useState<IssueCertBody>(empty);
@@ -76,6 +79,7 @@ export default function IssuePage() {
   const fieldErr = (k: FieldName) => tried ? validationError(k) : undefined;
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (blocked) return;
     setTried(true);
     const bad = fields.some((k) => validationError(k));
     if (bad) {
@@ -163,7 +167,7 @@ export default function IssuePage() {
                 {f.expiresOn && <><dt>{L("Vlen deri më", "Valid through")}</dt><dd>{f.expiresOn}</dd></>}
               </dl>
               <div className="u-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                <button className="u-btn primary lg" onClick={confirm} disabled={busy || !preview} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
+                <button className="u-btn primary lg" onClick={confirm} disabled={busy || !preview || blocked} autoFocus>{busy ? <Spinner /> : <CircleCheck size={17} aria-hidden />}{busy ? L("Duke regjistruar…", "Registering…") : L("Po, lësho dhe regjistro", "Yes, issue and register")}</button>
                 <button className="u-btn ghost" onClick={() => { setReview(false); setErr(""); }} disabled={busy}><ArrowLeft size={16} aria-hidden /> {L("Ndrysho të dhënat", "Edit details")}</button>
               </div>
               {busy && <p className="u-muted" style={{ marginTop: 10, marginBottom: 0 }} role="status">{L("Registry shkruan një version dhe ne e lexojmë përsëri nga zinxhiri. Zakonisht zgjat disa sekonda.", "The Registry writes a version and we read it back from the chain. This usually takes a few seconds.")}</p>}
@@ -212,7 +216,7 @@ export default function IssuePage() {
             <Field label={L("Vlen deri më", "Valid through")} optional error={fieldErr("expiresOn")} hint={L("Dita e fundit e vlefshmërisë (UTC).", "Last day of validity (UTC).")}>{(a) => <input className="u-input" type="date" {...a} min={f.issuedOn} value={f.expiresOn ?? ""} onChange={set("expiresOn")} />}</Field>
           </div>
           <div className="u-actions">
-            <button className="u-btn primary lg">{L("Vazhdo te kontrolli", "Continue to check")}</button>
+            <button className="u-btn primary lg" disabled={blocked} aria-disabled={blocked}>{L("Vazhdo te kontrolli", "Continue to check")}</button>
             <Link href="/issuer" className="u-btn ghost">{L("Anulo", "Cancel")}</Link>
           </div>
         </form>

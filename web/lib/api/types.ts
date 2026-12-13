@@ -4,6 +4,7 @@
 // request bodies and the shapes the plan's endpoint table gives inline.
 
 import type { Accreditation, IssuerStatus } from "@/lib/issuers/details";
+import type { Note } from "@/lib/verify/types";
 
 export type { Accreditation, IssuerStatus };
 
@@ -76,6 +77,8 @@ export type BulkRow = {
   verdict: Verdict | "error" | "unregistered" | "no_reference";
   nameMatch: boolean | null;
   reasons: string[];
+  /** the same reasons as translatable lines (dates localised in the UI); `reasons` stays the English text for CSV and logs */
+  notes?: Note[];
   source?: string;
   pdfSha256?: string;
   pdf?: VerifyResult["pdf"];

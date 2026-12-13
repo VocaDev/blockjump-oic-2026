@@ -27,6 +27,7 @@ const csp = [
 const nextConfig: NextConfig = {
   // Standalone output for web/Dockerfile (compose service `web`).
   output: "standalone",
+  poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
     return [

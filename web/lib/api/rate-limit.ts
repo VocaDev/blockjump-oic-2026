@@ -14,6 +14,8 @@ export function createLimiter(max: number, windowMs: number, maxKeys = 5000) {
       if (hits.size > maxKeys) hits.delete(hits.keys().next().value as string);
       return allowed;
     },
+    /** forget a key (a successful sign-in) */
+    clear: (key: string) => { hits.delete(key); },
     size: () => hits.size,
   };
 }

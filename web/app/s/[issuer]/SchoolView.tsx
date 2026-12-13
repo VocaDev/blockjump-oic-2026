@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { isVerified, verificationStatus } from "@/lib/issuers/details";
 import { hasExpired } from "@/lib/certs/dates";
 import { looksLikeCode, normCode } from "@/lib/verify/code";
-import { schoolText } from "@/lib/school/text";
+import { historyReason, schoolText } from "@/lib/school/text";
 import type { SchoolPublic } from "@/lib/school/public";
 import { PdfLookup, UnknownPdf, type SelectedPdf } from "@/components/verdict/PdfLookup";
 import { VerifyView } from "@/components/verdict/VerifyView";
@@ -103,7 +103,7 @@ export function SchoolView({ school }: { school: SchoolPublic }) {
                   {!origin ? "…" : h.recordedAt ? `${x.recorded} ${time(h.recordedAt)}` : `${x.unrecorded} (${x.block} ${h.blockNumber})`}
                   {origin && h.effectiveFrom ? ` · ${x.from} ${day(h.effectiveFrom)}` : ""}
                 </small>
-                {h.reason && <small>{h.reason}</small>}
+                {h.reason && <small>{historyReason(h.reason, lang)}</small>}
               </li>
             ))}
           </ol>

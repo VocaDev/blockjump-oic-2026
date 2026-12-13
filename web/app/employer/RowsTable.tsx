@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Check, ExternalLink, X } from "lucide-react";
 import type { BulkRow } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
-import { TONE, isRed } from "@/components/verdict/labels";
+import { TONE, isRed, noteLine } from "@/components/verdict/labels";
 
 export function VerdictBadge({ v }: { v: BulkRow["verdict"] }) {
   const { t } = useI18n();
@@ -20,8 +20,22 @@ export function summary(rows: BulkRow[]) {
   return { n: rows.length, valid, problems: rows.length - valid };
 }
 
+/** Fixed English reasons older saved checks and input problems carry, mapped to translations. */
+const FIXED_REASON: Record<string, string> = {
+  "No Ura record for this code": "note.not_registered",
+  "Invalid Ura code": "emp.reason.invalid_code",
+  "Missing Ura code": "emp.reason.missing_code",
+};
+
+/** The "why" cell in the reader's language: translated notes first, then known fixed reasons, then the stored text. */
+export function reasonText(r: BulkRow, t: (k: string, p?: Record<string, string | number | undefined>) => string, time: (at: string | number | null | undefined) => string): string {
+  if (r.issue) return t(`emp.issue.${r.issue}`);
+  if (r.notes?.length) return r.notes.map((n) => noteLine(n, t, time)).join(" ");
+  return r.reasons.map((x) => (FIXED_REASON[x] ? t(FIXED_REASON[x]) : x)).join("; ") || "—";
+}
+
 export function RowsTable({ rows }: { rows: BulkRow[] }) {
-  const { t } = useI18n();
+  const { t, time } = useI18n();
   return (
     <div className="vr-table-wrap">
       <table className="vr-table stack" data-testid="bulk-rows">
@@ -58,7 +72,7 @@ export function RowsTable({ rows }: { rows: BulkRow[] }) {
                   <span className={r.nameMatch ? (rowIsRed(r.verdict) ? "" : "vr-ok") : "vr-bad"}>{r.nameMatch ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}{r.nameMatch ? t("emp.name.match") : t("emp.name.nomatch")}</span>
                 )}
               </td>
-              <td data-label={t("emp.col.reasons")}>{r.issue ? t(`emp.issue.${r.issue}`) : r.reasons.join("; ") || "—"}</td>
+              <td data-label={t("emp.col.reasons")}>{reasonText(r, t, time)}</td>
               <td data-label="">
                 {/^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(r.code) && (
                   <Link className="vr-link" href={`/v/${r.code}`} target="_blank" rel="noopener">{t("emp.open")} <ExternalLink size={13} aria-hidden /></Link>
