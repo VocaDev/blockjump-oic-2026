@@ -4,19 +4,19 @@ export type Scene = {
   id: string; dur: number;
   kind: "clips" | "intro" | "honest" | "adoption" | "end";
   segs?: Seg[];
-  voice?: { file: string; at: number; text: string; len: number }[];
+  voice?: { file: string; at: number; text: string; len: number; capLen?: number }[];
   chip?: string;
   nocap?: boolean;
 };
-const v = (file: string, at: number, len: number, text: string) => ({ file, at, len, text });
+const v = (file: string, at: number, len: number, text: string, capLen?: number) => ({ file, at, len, text, capLen });
 
 export const SCENES: Scene[] = [
-  { id: "intro", dur: 9.7, kind: "intro", voice: [
+  { id: "intro", dur: 10.8, kind: "intro", voice: [
     v("vo-01a", 0.4, 1.87, "Printed at home."), v("vo-01b", 2.45, 1.87, "Handed to HR."),
-    v("vo-01c", 4.55, 1.87, "Hired on a fake diploma."), v("vo-01d", 6.8, 2.81, "Every diploma, proven in one scan.") ] },
+    v("vo-01c", 4.55, 1.87, "Hired on a fake diploma.", 1.5), v("vo-01d", 6.4, 4.13, "This is Diplomark.", 1.5) ] },
   { id: "issue", dur: 12.7, kind: "clips", chip: "POST · Compellio Registry API",
     segs: [{ clip: "b_issue", from: 3.3, to: 10.3, rate: 2.5 }, { clip: "b_issue", from: 10.3, to: 19.0, rate: 1.7 }, { clip: "b_issue", from: 19.0, to: 28.5, rate: 2.0 }],
-    voice: [v("vo-02", 0.3, 11.54, "A school signs in, fills in the details and checks the PDF. One click registers it with the Compellio Registry, and Diplomark reads it back from the chain before it says done.")] },
+    voice: [v("vo-02", 0.3, 11.57, "A school signs in, fills in the details and checks the PDF. One click registers it with the Compellio Registry, and Diplomark reads it back from the chain before it says done.")] },
   { id: "explorer", dur: 10.5, kind: "clips", chip: "Etherlink Shadownet · a Tezos layer-two test network",
     segs: [{ clip: "c2_explorer_tx", from: 5.0, to: 19.0, rate: 1.33 }],
     voice: [v("vo-03", 0.3, 9.74, "Here is the record on the public Etherlink Shadownet explorer, a Tezos layer-two test network. This transaction wrote this certificate.")] },
@@ -42,7 +42,7 @@ export const SCENES: Scene[] = [
     voice: [v("vo-10", 0.3, 5.9, "In this demo, one wallet signs the chain writes, and the regulator role is us.")] },
   { id: "adoption", dur: 12.0, kind: "adoption",
     voice: [v("vo-11", 0.3, 11.42, "Schools and training providers issue. Graduates share. Employers check for free. Our first target is course providers in Kosovo, then school-held keys and mainnet.")] },
-  { id: "end", dur: 5.2, kind: "end",
+  { id: "end", dur: 4.8, kind: "end",
     voice: [v("vo-12", 0.4, 2.26, "Scan it, and try it yourself.")] },
 ];
 export const FPS = 30;

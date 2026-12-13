@@ -134,7 +134,7 @@ export const Final: React.FC = () => {
             {s.voice?.map((vv) => (
               <Sequence key={vv.file} from={f(vv.at)} durationInFrames={f(vv.len + 0.3)}>
                 <Audio src={staticFile(`vo/${vv.file}.mp3`)} volume={1} />
-                {!s.nocap && <Caption text={vv.text} len={vv.len} />}
+                {!s.nocap && <Sequence durationInFrames={f((vv.capLen ?? vv.len) + 0.3)}><Caption text={vv.text} len={vv.capLen ?? vv.len} /></Sequence>}
               </Sequence>))}
           </Sequence>);
       })}
