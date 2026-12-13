@@ -1,4 +1,4 @@
-> **Update 6 Dec 2026** (independent check; details and sources in [RESEARCH-6-DEC.md](RESEARCH-6-DEC.md)). Changes to the notes below, which were written for v0.0.7:
+> **Update 6 Dec 2026** (independent check). Changes to the notes below, which were written for v0.0.7:
 >
 > - **Latest is v0.0.9** (tags v0.0.8 and v0.0.9, both 1 Dec 2026, after the guide; default branch `master`) ✅.
 > - **Port 6060, not 8080:** the repo's compose file publishes the API on 6060, the chain on 8545, the explorer on 5100. The README and the guide still say 8080 ✅.

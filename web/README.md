@@ -1,6 +1,6 @@
 # Diplomark web app (A1: scaffold, API types, client, mock API)
 
-Plan, API contract and task owners: [`docs/PLAN-MVP.md`](../docs/PLAN-MVP.md). This is A1 ([#9](https://github.com/VocaDev/blockjump-oic-2026/issues/9)).
+The API contract is in `lib/api/types.ts`. This is A1 ([#9](https://github.com/VocaDev/blockjump-oic-2026/issues/9)).
 
 > Status (Fri 11 Dec): Next.js 15 app with the §2.1 API types, a typed client and a mock backend for every endpoint. No Registry, chain or database yet: those land in A2, A4–A7.
 

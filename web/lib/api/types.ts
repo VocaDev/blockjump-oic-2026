@@ -1,4 +1,4 @@
-// API contract, docs/PLAN-MVP.md §2.1 (frozen Fri 11 Dec 19:30).
+// API contract (frozen Fri 11 Dec 19:30).
 // Owner: Arianit. Change it only with a note in the issue, so the other side knows.
 // The first block is copied from the plan unchanged; the second block names the
 // request bodies and the shapes the plan's endpoint table gives inline.

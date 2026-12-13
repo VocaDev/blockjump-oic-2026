@@ -12,7 +12,7 @@ Built in this docs repo because the `ura` code repo (A1, #9) did not exist yet o
 | F7 polish | `web/app/issuer/_ui/` (shared components, styles; checked at 375 px) |
 
 **Placeholders owned by Arianit (replace with A1's versions):** `web/package.json`, `web/tsconfig.json`, `web/next.config.mjs`,
-`web/app/layout.tsx`, `web/app/globals.css`, `web/app/page.tsx`, `web/lib/api/*` (types copied from PLAN-MVP §2.1, a fetch client, and an
+`web/app/layout.tsx`, `web/app/globals.css`, `web/app/page.tsx`, `web/lib/api/*` (types copied from the API contract, a fetch client, and an
 in-browser mock in `web/lib/api/mock/`). If A1's client exports the same `api` functions, nothing in Flutura's folders changes.
 
 ## Run it
