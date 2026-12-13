@@ -1,6 +1,6 @@
 # Idea 1: Ura, the certificate bridge (C1)
 
-Formerly "Certificate SaaS" (the file name stays). Status: **lead idea, not locked.** Shaped by UIBM's reply and the [certificates landscape](LANDSCAPE.md). The full list is in [ALL-IDEAS.md](ALL-IDEAS.md). Rules and tools: [REGISTRY.md](REGISTRY.md).
+Formerly "Certificate SaaS" (the file name stays). Status: **lead idea, not locked.** Shaped by UIBM's reply. Rules and tools: [REGISTRY.md](REGISTRY.md).
 
 ## Ura: the certificate bridge
 
@@ -12,7 +12,7 @@ Formerly "Certificate SaaS" (the file name stays). Status: **lead idea, not lock
   - then it registers the certificate and prints the QR.
 - **Verifier side** (companies hiring, HR, tender committees, embassies, other schools): scan the QR, type the code, or upload a list for a bulk check. The answer is **valid · forged · revoked · backdated**, plus whether the issuer was accredited then. Free.
 - **Who pays:** issuers pay (credibility, fewer verification calls, certificates students can share online); verifiers use it free. The pain sits with the verifiers (KEK checked 471 candidates by hand), so they get it free.
-- **Add-ons:** the German pack and CPD for health chambers stay add-ons (see [PROMISING-IDEAS.md](PROMISING-IDEAS.md)). The teammate's "tender file check" could later become Ura's "tender mode".
+- **Add-ons:** the German pack and CPD for health chambers stay add-ons. The teammate's "tender file check" could later become Ura's "tender mode".
 - **How we win:**
   - **70% (it works):** the version history *is* the product. Demo: issue → scan green → edited PDF red → "valid today but not on 16 Oct" → HR bulk check of 30 codes.
   - **30% (real user and buyer):** UIBM's coordinator called diplomas "very relevant and needed" (a letter of interest is realistic); KEK checked 471 candidates by hand; no local competitor found.
@@ -65,7 +65,7 @@ Many issuers (UIBM, private centres, language schools) and no shared register. A
 
 - **Providers** pay per certificate or monthly (they gain credibility and save phone calls); **checking is free**.
 - **Pilot:** UIBM (diplomas and certificates), then private trainers and language schools.
-- **Competitors:** Accredible ($45/month, has blockchain) ✅, Sertifier (free to 25, $750/year for 500) ✅; no local competitor found. Prices read 26 Nov 2026, details in [LANDSCAPE.md](LANDSCAPE.md).
+- **Competitors:** Accredible ($45/month, has blockchain) ✅, Sertifier (free to 25, $750/year for 500) ✅; no local competitor found. Prices read 26 Nov 2026.
 - **Our edge:** paper-first QR, Albanian, AKK issuer check, "valid on that date", local pilot, priced for small Kosovo providers.
 
 ## 2-minute demo

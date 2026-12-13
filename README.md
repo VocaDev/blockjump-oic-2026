@@ -80,7 +80,7 @@ random salt kept only in our database, and the PDF hash. All demo data is made u
 
 Code map: `web/lib/registry` (Registry client, write queue, read-back) · `web/lib/verify` (verdict engine) · `web/lib/tar` (TAR builders) ·
 `web/lib/certs` (issue/revoke/correct/public record) · `web/lib/checks` (bulk check, audit) · `web/app/v` (public check) ·
-`web/app/issuer`, `web/app/accreditor`, `web/app/employer` · `scripts/` (seed, smoke, story, export, secret scan) · plan: `docs/PLAN-MVP.md`.
+`web/app/issuer`, `web/app/accreditor`, `web/app/employer` · `scripts/` (seed, smoke, story, export, secret scan).
 
 Licence: MIT (`LICENSE`); third-party licences in `THIRD_PARTY_LICENSES.md`.
 
@@ -93,8 +93,6 @@ Licence: MIT (`LICENSE`); third-party licences in `THIRD_PARTY_LICENSES.md`.
 **Status: Top 3: OraZero (C3), Diplomark (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
 
 **Mockups of the Top 3 (design canvas, open to anyone with the link):** [BlockJump Top 3 mockups](https://claude.ai/artifact/5MZzyMs5G4ssWaTg5h118V#page-dcb81aee8d83). Main screen and a second view for OraZero, Diplomark and Gjurma e Pronës. Demo data only.
-
-Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 
 ## What it is
 
@@ -112,7 +110,7 @@ Official page: [kutia.net/block-jump-kosovo/open-innovation-challenges](https://
 
 Briefs: [C1](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_1_-_Certifications_v1.2.pdf) · [C2](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_2_-_Digital_Product_Passports_v1.2.pdf) · [C3](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_3_-_Cybersecurity_v1.2.pdf)
 
-Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) and [docs/RESEARCH.md](docs/RESEARCH.md)):
+Best option per challenge so far (details in [docs/RESEARCH.md](docs/RESEARCH.md)):
 
 - **C1:** Diplomark, verifiable certificates (issuers register checked certificates; verifiers check them free).
 - **C2:** none on the shortlist (Pastër is off).
@@ -135,7 +133,7 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 ## How we decide
 
-- Top 3 set 5 Dec; leaning C3; lock this weekend. See [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md#how-we-decide).
+- Top 3 set 5 Dec; leaning C3; lock this weekend.
 
 ## Open next steps
 
@@ -149,21 +147,8 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 | Doc | What is in it |
 |---|---|
-| [docs/STATUS-7-DEC.md](docs/STATUS-7-DEC.md) | **Start here (Albanian), 7 Dec evening:** Top 3 (Diplomark + CertiChain, device passport, cold chain), not locked; letter and expert status; next steps |
-| [docs/PER-EKSPERTIN-7-DEC.md](docs/PER-EKSPERTIN-7-DEC.md) | Brief for the blockchain expert (Albanian): Diplomark as SaaS, how it works, security inside Diplomark, the UMIB letter, what we ask |
 | [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
-| [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
-| [docs/ALL-IDEAS.md](docs/ALL-IDEAS.md) | Every idea raised, one row each, with status (⚪ new · 🟢 promising · 🔴 dropped) |
-| [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) | Top 3 + honorable mentions |
 | [docs/REGISTRY.md](docs/REGISTRY.md) | What we must use: local Registry, endpoints, verification, Shadownet, BCBCTI, local-vs-docs gaps |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Full research per track, with sources and scores |
-| [docs/RESEARCH-6-DEC.md](docs/RESEARCH-6-DEC.md) | Decision research, 6 Dec: how we are judged, Registry changes, Top 3 compared, who could sign letters, Central Bank rules, new ideas |
-| [docs/MARKET-TRENDS-6-DEC.md](docs/MARKET-TRENDS-6-DEC.md) | Market and trends, 6 Dec: blockchain in 2026, what pays, per-challenge gaps, Kosovo / Luxembourg / Germany, bets for 2027-2030, wording rules |
-| [docs/COMPETITORS-6-DEC.md](docs/COMPETITORS-6-DEC.md) | Competitors, 6 Dec: 11 public rival repos per challenge, what nobody does, how to beat them, our Top 5 vs the field, questions for the organiser |
-| [docs/TOP-5.md](docs/TOP-5.md) | Top 5 (Albanian), 7 Dec: OraZero leads (incident "black box", every law); Banesa në plan; new: Numërimi, Kilometrazhi, Konkursi i Vulosur; bench and removed ideas |
-| [docs/REFLECTION-7-DEC.md](docs/REFLECTION-7-DEC.md) | Reflection, 7 Dec: the rules, C3 fit of each idea, what we learned, the idea journey, questions before locking |
-| [docs/PLAN-MVP.md](docs/PLAN-MVP.md) | **The build plan to Sunday 23:59**: scope, API contract, data model, tasks per person (one GitHub issue each) |
-| [docs/research/](docs/research/) | Raw research notes A-Y and Z5-Z18 (6-11 Dec) with sources and ✅/⚠️/❓ marks; checker files verify the researcher files |
-| [docs/ORAZERO.md](docs/ORAZERO.md) | The OraZero plan (C3, bank incident clock) |
 
 Marks used in all docs: ✅ source page or file was read. ⚠️ search summary only. ❓ not confirmed. Fraud cases are allegations unless stated.

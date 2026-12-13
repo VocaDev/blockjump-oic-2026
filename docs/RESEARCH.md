@@ -1,7 +1,7 @@
 # Research per track
 
 ✅ = page or file read. ⚠️ = search summary only. Fraud cases are allegations unless stated. Research only: nobody contacted, no code written.
-Related: [ORAZERO.md](ORAZERO.md) · [PROMISING-IDEAS.md](PROMISING-IDEAS.md) · [REGISTRY.md](REGISTRY.md) · [README](../README.md)
+Related: [REGISTRY.md](REGISTRY.md) · [README](../README.md)
 
 > **Answer first**
 > - **Top 3:** 1A "Valid on that date" (C1) · 3A OraZero (C3) · 2A CertPass (C2).
@@ -188,12 +188,11 @@ The brief also covers course certificates, professional accreditations and licen
 
 ### Idea 3A: OraZero, incident clock (includes SAGE Clock / SAGE Seal)
 
-Full plan: [ORAZERO.md](ORAZERO.md).
 
 - **User:** the firm's CISO; CBK as verifier. **Payer:** the financial firm. **Untrusted:** the firm and its admins under deadline pressure.
 - **Registry:** `INC` record (detected → classified → 2 approvals → 4 h → 72 h → 30 d → closed), `LOG` record with hourly batch fingerprints, `EVD` records (each handover = new version). Sensitive fields hidden **by our app**. "Open past 72 h" = tag search + app filter.
 - **Demo:** 4-hour rule → SAGE alert → two approvals → "4 h met" → a rogue admin edits the database and deletes a log line → the verifier reads the chain and turns red → CBK view shows only form fields → evidence handover.
-- **Letter:** microfinance firms, insurers and the pension trust first, then banks, the Banking Association, a UMIB information-security professor (plan in [ORAZERO.md](ORAZERO.md)).
+- **Letter:** microfinance firms, insurers and the pension trust first, then banks, the Banking Association, a UMIB information-security professor.
 - **Fix before building:** drop the `DELETE`-as-archive step, built-in hidden fields and exact `find`.
 - **Weak points:** discovery time is self-declared (the chain only proves "recorded no later than"; log seals help); the rule does not ask for this; no local abuse case; finance firms answer students slowly.
 

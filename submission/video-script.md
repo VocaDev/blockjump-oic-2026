@@ -5,7 +5,7 @@
 **Voice:** English, calm, one sentence per action. Albanian subtitles optional.
 **Never say or show in a headline:** "token", "mint", "blockchain verified". Chain details only in the Advanced panel.
 **Must be said on camera (plan T8):** "The demo regulator is us; one wallet signs all writes."
-Follows the demo story in `docs/PLAN-MVP.md` §1, step by step. If A8/T6 are cut, drop beat 6 and give its 15 s to beat 4.
+Follows the 6-step demo story (`scripts/story.test.mjs`), step by step. If A8/T6 are cut, drop beat 6 and give its 15 s to beat 4.
 
 | # | Time | Story step | What is on screen | What is said |
 |---|---|---|---|---|

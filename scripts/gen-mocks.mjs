@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes web/lib/api/mock/*.json: synthetic demo data in the §2.1 shapes, with
-// TAR bytes built as in docs/PLAN-MVP.md §3 (canonical JSON, ASCII only).
+// TAR bytes built as in lib/tar (canonical JSON, ASCII only).
 // Mock TAR ids, block numbers and hashes are made up: nothing here is on a chain.
 // Rerun after changing the data below:  node scripts/gen-mocks.mjs
 import { createHash } from "node:crypto";

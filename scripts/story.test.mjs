@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A10 story test: the 6-step demo story of docs/PLAN-MVP.md §1, against the running stack + seed.
+// A10 story test: the 6-step demo story (issue, verify, forge/revoke/correct, valid on the day, bulk), against the running stack + seed.
 // The video follows the same steps. Run after `docker compose up -d --build`:
 //   node scripts/story.test.mjs    (env: BASE_URL, RPC_URL)
 import { mkdtempSync, writeFileSync } from "node:fs";
