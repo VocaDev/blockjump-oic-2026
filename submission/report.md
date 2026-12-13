@@ -6,8 +6,8 @@
 | Team or applicant | BlockChainers |
 | Members and roles | Gentian Voca — integration, backend and testing; Flutura Hyseni — issuer workflows, certificates and report; Tringa Hyseni — verification, translations and demo; Arianit Xhafa — Registry client, certificate API and database groundwork |
 | Contact email | gentian.voca@umib.net |
-| Code repository | https://github.com/VocaDev/blockjump-oic-2026 (private; access for the organisers) |
-| Demo video | [VIDEO LINK] |
+| Code repository | https://github.com/VocaDev/blockjump-oic-2026 |
+| Demo video | https://youtu.be/5GSsnj-w2E4 |
 | Live demo | https://diplomark.onrender.com — runs on Etherlink Shadownet, whose public explorer is https://shadownet.explorer.etherlink.com (the free host sleeps, so the first visit can take a minute) |
 
 ## 1. Scope and features
@@ -74,3 +74,9 @@ Writes are serialised. One configured Registry wallet deploys and owns every TAR
 4. *Trust and standards:* in this build a Verifier role sets accreditation (demo data). In production that role is the accreditation body. Kosovo's Accreditation Agency (KAA) publishes accredited institutions on akreditimi.rks-gov.net and the accredited programmes with expiry dates in a public PDF table, with decisions as PDFs. It has no API, so the first step is a hand-checked import of institution, programme, expiry and decision link, citing KAA as the source; KAA is not a partner and does not use Diplomark. Vocational providers sit with AKK. A W3C Verifiable Credentials and Europass-compatible export would let certificates travel to the EU.
 5. *Go-to-market:* two or three pilot schools or providers in Kosovo as the target (so far one non-binding expression of interest); per-certificate pricing after a free tier; employer checks free.
 6. *Quality:* keep CI from a fresh clone; a WCAG 2.1 AA accessibility audit; a load test for graduation peaks.
+
+## Screenshots from the live demo
+
+Taken from https://diplomark.onrender.com on 13 December 2026, with fictitious demo data.
+
+![Verdicts, certificate, employer check and Advanced panel](report-screens.png)
