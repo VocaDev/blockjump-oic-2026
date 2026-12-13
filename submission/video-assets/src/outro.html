@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diplomark video outro (10 s)</title>
+<!--
+  Outro clip, 1920x1080, 10 s. The "next steps" come from the roadmap in submission/report.md ("From MVP to a real product");
+  they are plans, not features of this build, and the clip says so. Edit the four lines here if the report's roadmap changes.
+  The live URL and team name are in the end card. Plain HTML/CSS; render.py turns it into MP4.
+-->
+<style>
+@font-face{font-family:Geist;src:url("../../../web/app/fonts/Geist-Variable.woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("../../../web/app/fonts/JetBrainsMono-SemiBold.woff2");font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070b1f}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Geist,"Segoe UI",sans-serif;color:#fff;
+  background:radial-gradient(1000px 650px at 50% 45%,#1b2a6b 0%,#0b1233 58%,#070b1f 100%)}
+.abs{position:absolute}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+
+/* next steps */
+#plan{left:0;top:0;width:1920px;height:1080px;animation:fadeOut .6s 6.6s both linear}
+#plan .label{left:270px;top:180px;font:600 34px/1 Geist,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#5ce1ff;animation:fadeIn .5s .1s both}
+#plan .label small{display:block;margin-top:16px;font:400 30px/1.2 Geist,sans-serif;letter-spacing:0;text-transform:none;color:#8fb2ff}
+.item{left:270px;width:1380px;display:flex;align-items:center;gap:36px;font:600 58px/1.15 Geist,sans-serif;letter-spacing:-.01em;animation:fadeUp .6s both ease-out}
+.item .n{flex:none;width:84px;height:84px;border-radius:24px;background:#1b2a6b;border:2px solid #5ce1ff;color:#5ce1ff;display:grid;place-items:center;font:600 40px/1 "JetBrains Mono",monospace}
+.item span.sub{display:block;font:400 34px/1.25 Geist,sans-serif;color:#8fb2ff;margin-top:6px;letter-spacing:0}
+#i1{top:380px;animation-delay:.5s}
+#i2{top:520px;animation-delay:1.6s}
+#i3{top:660px;animation-delay:2.7s}
+#i4{top:800px;animation-delay:3.8s}
+
+/* end card */
+#end{inset:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding-bottom:70px}
+#end .row{display:flex;align-items:center;gap:30px;animation:fadeUp .7s 7.2s both ease-out}
+#end .word{font:700 120px/1 Geist,sans-serif;letter-spacing:-.03em}
+#end .url{font:600 76px/1.1 "JetBrains Mono",monospace;color:#5ce1ff;animation:fadeUp .7s 7.8s both ease-out}
+#end .team{font:500 52px/1.1 Geist,sans-serif;color:#eef2ff;animation:fadeUp .7s 8.4s both ease-out}
+#end .team b{color:#8fb2ff;font-weight:500;margin-right:16px}
+
+/* honest line, whole clip */
+#honest{left:0;right:0;bottom:64px;text-align:center;font:400 34px/1.3 Geist,sans-serif;color:#b8c4ee;animation:fadeIn .6s .3s both}
+#honest::before{content:"";display:block;width:180px;height:2px;margin:0 auto 22px;background:rgba(143,178,255,.35)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="plan" class="abs">
+    <div class="abs label">Next steps<small>Plans, not built yet</small></div>
+    <div id="i1" class="abs item"><div class="n">1</div><div>Schools hold their own keys<span class="sub">device keys, HSM or KMS</span></div></div>
+    <div id="i2" class="abs item"><div class="n">2</div><div>Etherlink mainnet<span class="sub">and more Registry nodes with backups</span></div></div>
+    <div id="i3" class="abs item"><div class="n">3</div><div>Official accreditation data<span class="sub">then a Europass and W3C credentials export</span></div></div>
+    <div id="i4" class="abs item"><div class="n">4</div><div>Pilots with Kosovo schools<span class="sub">employer checks stay free</span></div></div>
+  </div>
+
+  <div id="end">
+    <div class="row">
+      <svg width="140" height="140" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#1b2a6b"/>
+        <g transform="translate(-1 -1)">
+          <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="26" cy="27" r="7.5" fill="#5ce1ff" stroke="#1b2a6b" stroke-width="2.4"/>
+          <path d="M22.4 27.2l2.6 2.7 4.8-5.4" fill="none" stroke="#070b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <div class="word">Diplomark</div>
+    </div>
+    <div class="url">diplomark.onrender.com</div>
+    <div class="team"><b>Team</b>BlockChainers</div>
+  </div>
+
+  <div id="honest" class="abs">In this demo one wallet signs the chain writes, and the regulator role is us.</div>
+</div>
+</body>
+</html>
