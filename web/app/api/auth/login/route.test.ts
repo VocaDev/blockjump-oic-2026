@@ -37,6 +37,14 @@ describe("sign-in throttle", () => {
     for (let i = 0; i < 4; i++) expect((await post(email, "wrong", "198.51.100.4")).status).toBe(401);
   });
 
+  it("rotating x-forwarded-for does not get around the limit: 20 failures per email, then 429", async () => {
+    const email = "nobody@college-a.demo";
+    const codes: number[] = [];
+    for (let i = 0; i < 22; i++) codes.push((await post(email, "wrong", `192.0.2.${i + 1}`)).status);
+    expect(codes.slice(0, 20).every((c) => c === 401)).toBe(true);
+    expect(codes.slice(20)).toEqual([429, 429]);
+  });
+
   it("wrong password is 401 with the bad_credentials code (translated in the UI)", async () => {
     const r = await post("staff@college-a.demo", "nope", "198.51.100.5");
     expect(r.status).toBe(401);
