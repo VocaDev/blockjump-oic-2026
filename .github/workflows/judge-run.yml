@@ -28,7 +28,7 @@ jobs:
         working-directory: ura
         run: |
           docker compose logs --no-color seed | tee ../seed.log
-          grep -oE 'URA-[A-Z0-9]{4}-[A-Z0-9]{4}' ../seed.log | sort -u > ../codes.txt
+          grep -oE '(DPM|URA)-[A-Z0-9]{4}-[A-Z0-9]{4}' ../seed.log | sort -u > ../codes.txt
           test -s ../codes.txt
       - name: first green (the public verify page answers)
         run: |

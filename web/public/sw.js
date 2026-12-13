@@ -1,4 +1,4 @@
-/* Ura service worker.
+/* Diplomark service worker.
    Rules:
    - /api/* is NEVER cached or served from cache: verification and staff data always come from the network.
      Offline, an /api call fails like any network error and the page shows its own error state.

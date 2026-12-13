@@ -1,4 +1,4 @@
-/* Ura app design system (v3 "Midnight Registry"). Plain CSS on the tokens in app/globals.css.
+/* Diplomark app design system (v3 "Midnight Registry"). Plain CSS on the tokens in app/globals.css.
    Used by: dashboards (issuer, accreditor, employer), settings, issuing, certificate detail, dialogs, tables, forms.
    The landing page (landing.css) and the auth pages (auth.css) build on the same pieces. Mobile first; checked at 375, 768, 1280, 1440. */
 

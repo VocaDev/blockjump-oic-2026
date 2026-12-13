@@ -1,4 +1,5 @@
 import { readPdfReferences } from "@/lib/checks/pdf-references";
+import { isCertCode } from "./code";
 import { sha256Hex } from "./hash";
 import { pdfCandidates } from "./source";
 
@@ -19,7 +20,7 @@ export async function inspectPdf(
   let exact: string[] = [];
   try { exact = await lookup(hash); }
   catch { lookupUnavailable = true; }
-  const uraCodes = (codes: string[]) => [...new Set(codes.filter(code => /^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)))];
+  const uraCodes = (codes: string[]) => [...new Set(codes.filter(code => isCertCode(code)))];
   const codes = uraCodes(exact);
   if (codes.length) return { codes, links: [], lookupUnavailable };
 

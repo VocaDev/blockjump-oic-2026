@@ -6,7 +6,7 @@ import { SchoolView } from "./SchoolView";
 import { SchoolMissing } from "./NotFound";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ura", robots: { index: true } };
+export const metadata = { title: "Diplomark", robots: { index: true } };
 
 export default async function Page({ params }: { params: Promise<{ issuer: string }> }) {
   const { issuer } = await params;

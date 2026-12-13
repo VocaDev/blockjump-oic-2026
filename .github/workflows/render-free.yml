@@ -46,7 +46,7 @@ jobs:
           for i in $(seq 1 180); do docker logs c1 2>&1 | grep -qE "seed finished|seed failed" && break; sleep 5; done
           docker logs c1 2>&1 | tail -40
           docker logs c1 2>&1 | grep -q "seed finished"
-          docker logs c1 2>&1 | grep -oE 'URA-[A-Z0-9]{4}-[A-Z0-9]{4}' | sort -u > codes.txt
+          docker logs c1 2>&1 | grep -oE '(DPM|URA)-[A-Z0-9]{4}-[A-Z0-9]{4}' | sort -u > codes.txt
           docker stats --no-stream c1
       - name: the Registry is not reachable from outside (listens on 127.0.0.1 only, behind the 127.0.0.1:6060 backup proxy)
         run: |

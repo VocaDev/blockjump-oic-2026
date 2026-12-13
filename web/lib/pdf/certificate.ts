@@ -13,7 +13,7 @@ import QRCode from "qrcode";
 import { fieldNames, type PdfTemplate } from "@/lib/templates/layout";
 
 export type CertificatePdfInput = {
-  code: string; // e.g. "URA-7K2M-9QXD"
+  code: string; // e.g. "DPM-7K2M-9QXD"
   holderName: string; // shown on the PDF only, never on chain
   programme: string;
   grade: string;
@@ -186,8 +186,8 @@ export async function renderCertificatePdf(input: CertificatePdfInput, template?
   doc.setTitle(`${L.title} ${input.code}`);
   doc.setSubject(input.programme);
   doc.setAuthor(input.issuerName);
-  doc.setCreator("Ura");
-  doc.setProducer("Ura (pdf-lib)");
+  doc.setCreator("Diplomark");
+  doc.setProducer("Diplomark (pdf-lib)");
   doc.setCreationDate(date);
   doc.setModificationDate(date);
 

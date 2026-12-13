@@ -1,4 +1,4 @@
-# Ura on ONE free Render web service (no private service, no disk on the free plan).
+# Diplomark on ONE free Render web service (no private service, no disk on the free plan).
 # The Compellio Registry (DCAP.Web v0.0.9, GPL-3.0, unmodified) and the Next.js app share this container:
 #  - the Registry listens on 127.0.0.1:6060 only, so it is never reachable from the internet;
 #  - its files (/data) are copied to Postgres after every write and restored on start (free instances

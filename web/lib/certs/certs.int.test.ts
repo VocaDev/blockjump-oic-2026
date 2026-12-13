@@ -84,7 +84,7 @@ const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("h
     const c = await issueCert(d, adminA, body);
     code = c.code; tarId = c.tarId;
     expect(c).toMatchObject({ version: 1, status: "active", readBack: true, holderName: body.holderName, programme: body.programme });
-    expect(c.code).toMatch(/^URA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    expect(c.code).toMatch(/^DPM-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
     expect(c.verifyUrl).toBe(`http://localhost:3000/v/${c.code}`);
     expect(c.warning).toBeUndefined();
 

@@ -8,12 +8,12 @@ export type Mail = { to: string; subject: string; text: string };
 export async function sendMail(mail: Mail): Promise<void> {
   const url = process.env.MAIL_API_URL;
   if (!url) throw new HttpError(503, "mail_not_configured", "Email sending is not set up on this server, so no code can be sent.");
-  const from = process.env.MAIL_FROM || "no-reply@ura.local";
+  const from = process.env.MAIL_FROM || "no-reply@diplomark.local";
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     // Mailpit's schema: https://mailpit.axllent.org/docs/api-v1/ (POST /api/v1/send)
-    body: JSON.stringify({ From: { Email: from, Name: "Ura" }, To: [{ Email: mail.to }], Subject: mail.subject, Text: mail.text }),
+    body: JSON.stringify({ From: { Email: from, Name: "Diplomark" }, To: [{ Email: mail.to }], Subject: mail.subject, Text: mail.text }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`mail API answered ${res.status}`);

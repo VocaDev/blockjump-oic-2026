@@ -88,7 +88,7 @@ export default function BulkIssuePage() {
       <PageHeader
         title={L("Certifikatat e klasës", "Class certificates")}
         sub={L("Zgjidhni modelin e shkollës dhe listën e klasës. Çdo nxënës merr një PDF me kodin e vet të verifikimit.", "Choose the school’s design and enter a class roster. Each student receives a PDF with an individual verification code.")}
-        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="ura-shabllon.csv"><Download size={16} aria-hidden /> {L("Shembull CSV", "CSV example")}</a>}
+        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="diplomark-shabllon.csv"><Download size={16} aria-hidden /> {L("Shembull CSV", "CSV example")}</a>}
       />
       <NotAccreditedBanner issuer={issuer} />
       <fieldset hidden={mode === "pdfs"} disabled={!!rows} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>

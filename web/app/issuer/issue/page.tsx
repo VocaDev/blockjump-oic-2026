@@ -52,8 +52,8 @@ export default function IssuePage() {
         template = { background: new Uint8Array(await response.arrayBuffer()), layout: design.layout };
       }
       return renderCertificatePdf({
-        code: "URA-XXXX-XXXX", holderName: f.holderName, programme: f.programme, grade: f.grade, issuedOn: f.issuedOn,
-        expiresOn: f.expiresOn, issuerName: me?.orgName ?? "", verifyUrl: window.location.origin + "/v/URA-XXXX-XXXX",
+        code: "DPM-XXXX-XXXX", holderName: f.holderName, programme: f.programme, grade: f.grade, issuedOn: f.issuedOn,
+        expiresOn: f.expiresOn, issuerName: me?.orgName ?? "", verifyUrl: window.location.origin + "/v/DPM-XXXX-XXXX",
       }, template);
     }
     makePreview().then(bytes => { if (live) setPreview(bytes); }).catch(error => {

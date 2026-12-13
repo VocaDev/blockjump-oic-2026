@@ -88,7 +88,7 @@ export function ExistingPdfs() {
               <input className="u-input" value={d.grade} disabled={running} maxLength={20} onChange={(e) => setD({ ...d, grade: e.target.value })} /></label>
             <div className="u-field"><span>{L("Skedar emrash (CSV, opsional)", "Names file (CSV, optional)")}</span>
               <input type="file" accept=".csv,text/csv" disabled={running} onChange={(e) => { void takeMapping(e.target.files?.[0]); e.target.value = ""; }} />
-              <a className="u-link" href={csvHref} download="ura-pdf-emrat.csv">{L("Shembull", "Example")}</a></div>
+              <a className="u-link" href={csvHref} download="diplomark-pdf-emrat.csv">{L("Shembull", "Example")}</a></div>
           </div>
 
           <div className="u-row" style={{ marginBottom: 10 }}>

@@ -122,7 +122,7 @@ export default function BulkCheckPage() {
           disabled={busy}
           maxLength={200000}
           onChange={(e) => { setText(e.target.value); setRes(null); }}
-          placeholder={"code,holder_name\nURA-7K2M-9QXD,Arta K."}
+          placeholder={"code,holder_name\nDPM-7K2M-9QXD,Arta K."}
           spellCheck={false}
         />
         {problem && !err && <p className="u-alert err" role="alert">{t("emp.check.noCodeColumn")}</p>}

@@ -1,11 +1,11 @@
-# Ura on Render's FREE plan: one web service, nothing to pay (database on Supabase's free plan).
+# Diplomark on Render's FREE plan: one web service, nothing to pay (database on Supabase's free plan).
 # The Registry runs inside the same container on 127.0.0.1 (never public); its files are kept in Postgres;
 # the demo data is seeded by itself on the first start. See deploy/render-free/ and docs/HOSTED-DEMO.md.
 # Free instances sleep after 15 min without visits; the first visit after that takes about a minute.
 # Paid alternative (private Registry + disk, no sleep): render.paid.yaml.
 services:
   - type: web
-    name: ura-certificates
+    name: diplomark
     runtime: docker
     plan: free
     region: frankfurt

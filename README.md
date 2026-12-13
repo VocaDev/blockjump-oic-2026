@@ -1,15 +1,17 @@
-# Ura: certificates anyone can check with one scan (BlockJump OIC 2026, C1)
+# Diplomark: certificates anyone can check with one scan (BlockJump OIC 2026, C1)
 
 An issuer records each certificate as a TAR on the **Compellio Registry**; anyone checks it by QR or code, with no account.
 The browser re-computes SHA-256 of the exact record bytes and compares them with `getChecksum()` read from the chain,
 and also checks "valid on the day" against a versioned issuer-accreditation TAR.
+
+*Diplomark was called Ura until 13 Dec 2026. Certificate codes are `DPM-XXXX-XXXX`; codes issued under the old name (`URA-XXXX-XXXX`) still verify. Internal names (`URA_*` environment variables, database and compose names, the Registry profile types) keep the old spelling on purpose.*
 
 ## Run it (judges)
 
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
 ```bash
-git clone https://github.com/VocaDev/blockjump-oic-2026.git ura && cd ura   # private repo: sign in with the account we gave access to
+git clone https://github.com/VocaDev/blockjump-oic-2026.git diplomark && cd diplomark   # private repo: sign in with the account we gave access to
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the demo codes and the verdict each must show
 ```
@@ -60,7 +62,7 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | Employer bulk CSV check (same engine on the server), name match, saved checks, audit log | **Works** (A8, T6) |
 | Issuer CSV bulk issue | **Works** (F6) |
 | Evidence bundle download (`/api/bundle/:code`) and its check on `/v`; public index export for a hosted page (`scripts/export-public.mjs`) | **Works** (A11) |
-| Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Ura proxy") | **Works** |
+| Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Diplomark proxy") | **Works** |
 | `NEXT_PUBLIC_API_MOCK=1`: the UI runs on JSON mocks with a pretend chain (yellow banner says so) | **Mocked**: development only, never in the demo |
 | Accreditor identity: the demo regulator is us; one wallet signs all writes | **Mocked** (stated limit) |
 | School signatures: each school has its own ECDSA P-256 key; its public key is published (versioned) in the ISSUER TAR's `organization_key`, every certificate version carries `issuerSig`, and `/v` checks it in the browser against the key in force when it was recorded ("Signed by the school") | **Works** |
@@ -86,9 +88,9 @@ Licence: MIT (`LICENSE`); third-party licences in `THIRD_PARTY_LICENSES.md`.
 
 ## The competition: BlockJump Open Innovation Challenges 2026
 
-**Status: Top 3: OraZero (C3), Ura (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
+**Status: Top 3: OraZero (C3), Diplomark (C1), Gjurma e Pronës (C3). Not locked. A new ideas round is in progress.**
 
-**Mockups of the Top 3 (design canvas, open to anyone with the link):** [BlockJump Top 3 mockups](https://claude.ai/artifact/5MZzyMs5G4ssWaTg5h118V#page-dcb81aee8d83). Main screen and a second view for OraZero, Ura and Gjurma e Pronës. Demo data only.
+**Mockups of the Top 3 (design canvas, open to anyone with the link):** [BlockJump Top 3 mockups](https://claude.ai/artifact/5MZzyMs5G4ssWaTg5h118V#page-dcb81aee8d83). Main screen and a second view for OraZero, Diplomark and Gjurma e Pronës. Demo data only.
 
 Have an idea? Add a row to docs/ALL-IDEAS.md (status ⚪).
 
@@ -110,7 +112,7 @@ Briefs: [C1](https://kutia.net/wp-content/uploads/2026/11/BlockJump_Challenge_1_
 
 Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROMISING-IDEAS.md) and [docs/RESEARCH.md](docs/RESEARCH.md)):
 
-- **C1:** Ura, the certificate bridge (issuers register checked certificates; verifiers check them free).
+- **C1:** Diplomark, verifiable certificates (issuers register checked certificates; verifiers check them free).
 - **C2:** none on the shortlist (Pastër is off).
 - **C3:** OraZero (a cyber-incident clock for financial firms), then Gjurma e Pronës (land-document trail).
 
@@ -145,8 +147,8 @@ Best option per challenge so far (details in [docs/PROMISING-IDEAS.md](docs/PROM
 
 | Doc | What is in it |
 |---|---|
-| [docs/STATUS-7-DEC.md](docs/STATUS-7-DEC.md) | **Start here (Albanian), 7 Dec evening:** Top 3 (Ura + CertiChain, device passport, cold chain), not locked; letter and expert status; next steps |
-| [docs/PER-EKSPERTIN-7-DEC.md](docs/PER-EKSPERTIN-7-DEC.md) | Brief for the blockchain expert (Albanian): Ura as SaaS, how it works, security inside Ura, the UMIB letter, what we ask |
+| [docs/STATUS-7-DEC.md](docs/STATUS-7-DEC.md) | **Start here (Albanian), 7 Dec evening:** Top 3 (Diplomark + CertiChain, device passport, cold chain), not locked; letter and expert status; next steps |
+| [docs/PER-EKSPERTIN-7-DEC.md](docs/PER-EKSPERTIN-7-DEC.md) | Brief for the blockchain expert (Albanian): Diplomark as SaaS, how it works, security inside Diplomark, the UMIB letter, what we ask |
 | [docs/IDEA-1-CERTIFICATE-SAAS.md](docs/IDEA-1-CERTIFICATE-SAAS.md) | The lead idea card: problem, product, Registry use, demo, limits |
 | [docs/LANDSCAPE.md](docs/LANDSCAPE.md) | How certificates are protected in Kosovo and abroad, competitor prices, fraud stories |
 | [docs/ALL-IDEAS.md](docs/ALL-IDEAS.md) | Every idea raised, one row each, with status (⚪ new · 🟢 promising · 🔴 dropped) |

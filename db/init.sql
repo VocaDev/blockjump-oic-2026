@@ -1,4 +1,4 @@
--- Ura database (plan §3). Runs once on an empty Postgres volume (mounted into
+-- Diplomark database (plan §3). Runs once on an empty Postgres volume (mounted into
 -- /docker-entrypoint-initdb.d by docker-compose.yml). Demo data only: no real people.
 
 CREATE TABLE orgs (

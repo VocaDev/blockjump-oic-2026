@@ -28,7 +28,7 @@ const bad = await call("POST", "/api/certs", { cookie: staff, body: { ...issue, 
 ok(bad.status === 400, "POST /api/certs with a bad date -> 400");
 
 const c = await call("POST", "/api/certs", { cookie: staff, body: issue });
-ok(c.status === 201 && c.data?.readBack === true && c.data?.version === 1 && /^URA-/.test(c.data?.code), "POST /api/certs -> 201, readBack:true, version 1", c.data?.code);
+ok(c.status === 201 && c.data?.readBack === true && c.data?.version === 1 && /^DPM-/.test(c.data?.code), "POST /api/certs -> 201, readBack:true, version 1", c.data?.code);
 const code = c.data?.code;
 const list = await call("GET", "/api/certs", { cookie: staff });
 ok(list.status === 200 && list.data.some((x) => x.code === code), "GET /api/certs lists it");

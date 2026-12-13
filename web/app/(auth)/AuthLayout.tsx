@@ -25,7 +25,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <div className="a-cred-top"><span className="crest wide">UMIB</span><div><small>{L("Institucioni lëshues", "Issuing institution")}</small><b>Universiteti Isa Boletini</b></div><span className="ok"><BadgeCheck size={13} />{L("E vlefshme", "Valid")}</span></div>
             <div className="a-cred-title">{L("Certifikatë", "Certificate")}</div>
             <div className="a-cred-name">BlockChainers</div>
-            <div className="a-cred-line"><span className="u-mono">URA-7K2M-9QXD</span><span className="seal"><BadgeCheck size={16} /></span></div>
+            <div className="a-cred-line"><span className="u-mono">DPM-7K2M-9QXD</span><span className="seal"><BadgeCheck size={16} /></span></div>
             <span className="a-beam" />
           </div>
         </div>

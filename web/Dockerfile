@@ -1,4 +1,4 @@
-# Ura web app (A10). Two targets:
+# Diplomark web app (A10). Two targets:
 #   builder : full source + node_modules; the compose `seed` service runs `npx tsx lib/seed/run.ts` from it
 #   runner  : Next.js standalone server on :3000 (compose `web`)
 # NEXT_PUBLIC_* values are baked into the browser bundle at build time, so they are build args.

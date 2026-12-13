@@ -10,7 +10,7 @@ export function CodePage({ raw }: { raw: string }) {
   const router = useRouter();
   const { t } = useI18n();
   const code = normCode(raw);
-  // /v/ura%207k2m%209qxd → /v/URA-7K2M-9QXD (one canonical URL per certificate)
+  // /v/dpm%207k2m%209qxd → /v/DPM-7K2M-9QXD (one canonical URL per certificate)
   useEffect(() => {
     if (code !== raw) router.replace(`/v/${encodeURIComponent(code)}${window.location.search}`);
   }, [code, raw, router]);

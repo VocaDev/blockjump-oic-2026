@@ -23,7 +23,7 @@
 A lying server never gets a green: edited bytes, a hidden later version (revocation or suspension), a false block number, another
 certificate's record under this code, a certificate pointing at another issuer record, or one written by another wallet → `forged`.
 RPC down, wrong chain, or the record API failing → an error card ("Cannot reach the chain…"), **never** a verdict (review focus 5).
-The RPC is `NEXT_PUBLIC_RPC_URL` (build time) before the record's `rpcUrl`; if the browser is blocked (CORS) it tries `/api/rpc` and the Advanced panel says "chain read via Ura proxy".
+The RPC is `NEXT_PUBLIC_RPC_URL` (build time) before the record's `rpcUrl`; if the browser is blocked (CORS) it tries `/api/rpc` and the Advanced panel says "chain read via Diplomark proxy".
 The same module runs on the server (Node ≥ 20) for A8's bulk check.
 
 ## Run it

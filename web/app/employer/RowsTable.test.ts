@@ -33,8 +33,9 @@ describe("employer rows: the why column is translated, with local dates", () => 
   it("older saved checks: the fixed English reasons are mapped to translations", () => {
     const t = (k: string) => `T(${k})`;
     const time = (v: unknown) => String(v);
-    expect(reasonText(withNotes(undefined, ["No Ura record for this code"]), t, time)).toBe("T(note.not_registered)");
-    expect(reasonText(withNotes(undefined, ["Invalid Ura code"]), t, time)).toBe("T(emp.reason.invalid_code)");
+    expect(reasonText(withNotes(undefined, ["No Diplomark record for this code"]), t, time)).toBe("T(note.not_registered)");
+    expect(reasonText(withNotes(undefined, ["Invalid Diplomark code"]), t, time)).toBe("T(emp.reason.invalid_code)");
+    expect(reasonText(withNotes(undefined, ["No Ura record for this code"]), t, time)).toBe("T(note.not_registered)"); // saved before the rename
     expect(reasonText(withNotes(undefined, ["something else"]), t, time)).toBe("something else");
   });
 });

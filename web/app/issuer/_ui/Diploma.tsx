@@ -21,13 +21,13 @@ const ICON: Record<DiplomaTone, ReactNode> = {
 const initials = (s: string) => s.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 function SealRing({ text }: { text: string }) {
-  const t = `${text} • `.repeat(3);
+  const t = `${text} • `; // one lap: the ring is ~250 units round, so textLength spreads it evenly
   return (
     <svg className="ring" viewBox="0 0 100 100" aria-hidden>
       <defs><path id="u-seal-path" d="M50 50 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0" /></defs>
       <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(27,32,54,.18)" strokeDasharray="1.5 3" />
       <text fontSize="8.2" fontWeight="700" letterSpacing="2.2" fill="rgba(27,32,54,.55)" fontFamily="var(--font)">
-        <textPath href="#u-seal-path">{t}</textPath>
+        <textPath href="#u-seal-path" textLength="248" lengthAdjust="spacing">{t}</textPath>
       </text>
     </svg>
   );
@@ -89,7 +89,7 @@ export function Diploma({ issuerName, holderName, programme, issuedOn, code, ver
             <small>{L("Skanoni për ta verifikuar kundrejt zinxhirit", "Scan to verify against the chain")}</small>
           </div>
           <div className={`u-dip-seal ${tone}`} aria-hidden>
-            <SealRing text={L("URA · REGJISTRUAR", "URA · REGISTERED")} />
+            <SealRing text={L("DIPLOMARK · REGJISTRUAR", "DIPLOMARK · REGISTERED")} />
             <span className="core">{ICON[tone]}</span>
           </div>
         </div>

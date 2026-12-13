@@ -57,7 +57,7 @@ export async function checkRow(
     chainFor: async () => chain,
     pdfSha256,
   });
-  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"], notes: [{ key: "not_registered" }] };
+  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Diplomark record for this code"], notes: [{ key: "not_registered" }] };
   if (!r.ok) return { ...base, verdict: "error", nameMatch: null, reasons: [`${r.error}: ${r.message}`] };
   let nameMatch: boolean | null = null;
   if (holderName.trim()) {

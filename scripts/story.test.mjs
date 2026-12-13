@@ -23,7 +23,7 @@ ok(pdf.status === 200 && pdf.buf.subarray(0, 4).toString() === "%PDF", "1 issue:
 const pdfPath = join(tmp, "arta.pdf");
 writeFileSync(pdfPath, pdf.buf);
 
-// 2. QR: /v/URA-… opens with no login.
+// 2. QR: /v/DPM-… opens with no login.
 ok(issued.data?.verifyUrl?.endsWith(`/v/${code}`), "2 QR: verify URL inside the certificate", issued.data?.verifyUrl);
 ok((await call("GET", `/v/${code}`)).status === 200, "2 QR: /v page opens with no login");
 

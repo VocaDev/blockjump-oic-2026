@@ -19,7 +19,7 @@ export default function ForgotPage() {
         <p className="a-lead">{L(`Llogaritë në ${APP_NAME} menaxhohen nga organizata juaj, prandaj fjalëkalimi rivendoset nga ata, jo me email automatik.`, `${APP_NAME} accounts are managed by your organisation, so a password is reset by them, not by an automatic email.`)}</p>
         <ol className="a-steps">
           <li><span><b>{L("Stafi i institucionit:", "Institution staff:")}</b> {L("kërkojini administratorit të institucionit tuaj një fjalëkalim të ri.", "ask your institution's administrator for a new password.")}</span></li>
-          <li><span><b>{L("Administratori i institucionit:", "Institution administrator:")}</b> {L("kontaktoni operatorin e Ura për institucionin tuaj.", "contact the Ura operator for your institution.")}</span></li>
+          <li><span><b>{L("Administratori i institucionit:", "Institution administrator:")}</b> {L("kontaktoni operatorin e Diplomarkut për institucionin tuaj.", "contact the Diplomark operator for your institution.")}</span></li>
           <li><span><b>{L("Punëdhënësit:", "Employers:")}</b> {L("kontaktoni personin që ju krijoi llogarinë e organizatës.", "contact the person who created your organisation's account.")}</span></li>
         </ol>
         <div className="u-row">
