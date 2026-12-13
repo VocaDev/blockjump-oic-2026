@@ -40,10 +40,10 @@ Env read by these pages: `NEXT_PUBLIC_RPC_URL`, `NEXT_PUBLIC_API_MOCK`, `NEXT_PU
 `NEXT_PUBLIC_RECORD_SOURCE=static` (hosted page reads `/public-index.json`), `NEXT_PUBLIC_VERIFY_SAMPLES=0` (hides the MOCK-* links on `/v`).
 
 ## Checked on 11 Dec (Playwright, Chromium, 375 px and 1200 px, mock mode, `next build` passes)
-- `ura 7k2m 9qxd` typed on `/v` → `/v/URA-7K2M-9QXD`; `/v/ura%207k2m%209qxd` redirects to the canonical URL;
+- `dpm 7k2m 9qxd` typed on `/v` → `/v/DPM-7K2M-9QXD` (new codes are `DPM-`; `ura 7k2m 9qxd` → `/v/URA-7K2M-9QXD` still works for codes issued before the rename); `/v/dpm%207k2m%209qxd` redirects to the canonical URL;
 - all five MOCK-* pages show their verdict and the Advanced panel with checksums; no horizontal scroll at 375 px;
 - SQ → EN → DE changes every string (`E revokuar` / `Revoked` / `Widerrufen`) and survives a reload;
-- mock records: URA-7K2M-9QXD valid, URA-3F8P-2LWA revoked, URA-9TQR-5HNC changed, unknown code forged;
+- mock records (fixtures keep the older `URA-` prefix on purpose, which also tests it): URA-7K2M-9QXD valid, URA-3F8P-2LWA revoked, URA-9TQR-5HNC changed, unknown code forged;
 - an edited PDF dropped on a valid certificate → red "Not valid / the file does not match"; removing it → green again; a non-PDF is refused;
 - an evidence bundle (`/api/bundle/:code`) dropped on `/v` verifies;
 - employer: demo login → 5-row example → 5 rows with verdict + name match → CSV export (6 lines) → saved checks → saved check opens → activity log shows "bulk check".

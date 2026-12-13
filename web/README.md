@@ -82,7 +82,7 @@ Mock logins, password `demo1234` (the same accounts as Flutura's login page):
 
 A holder name containing `fail` makes `POST /api/certs` answer `502 read_back_failed` (Registry 201, chain write not confirmed: the UI must never say "issued").
 
-Mock certificates: `URA-7K2M-9QXD` (valid), `URA-2NHS-7CUG` (valid), `URA-3F8P-2LWA` (revoked), `URA-9TQR-5HNC` (corrected), `URA-4JXV-8MZE` (College B, before suspension), `URA-6WDK-1RBY` (College B, issued while suspended). Codes also resolve in lowercase or with spaces (`ura 7k2m 9qxd`).
+Mock certificates (the fixtures keep the older `URA-` prefix on purpose; newly issued codes are `DPM-XXXX-XXXX`): `URA-7K2M-9QXD` (valid), `URA-2NHS-7CUG` (valid), `URA-3F8P-2LWA` (revoked), `URA-9TQR-5HNC` (corrected), `URA-4JXV-8MZE` (College B, before suspension), `URA-6WDK-1RBY` (College B, issued while suspended). Codes also resolve in lowercase or with spaces (`ura 7k2m 9qxd`, or `dpm …` for a `DPM-` code).
 
 To change the mock data, edit `scripts/gen-mocks.mjs` and run `node scripts/gen-mocks.mjs`.
 
