@@ -4,7 +4,7 @@ import { api } from "@/lib/api/client";
 import type { BulkCheckResult } from "@/lib/api/types";
 import type { SelectedDocument } from "@/lib/checks/documents";
 import { MAX_FILES, MAX_ROWS } from "@/lib/checks/input";
-import { BadgeCheck, Download, FileSpreadsheet, Play, Rows3, Sparkles, TriangleAlert } from "lucide-react";
+import { BadgeCheck, Download, FileSpreadsheet, Play, Rows3, TriangleAlert } from "lucide-react";
 import { Kpi } from "../issuer/_ui/viz";
 import { useI18n } from "@/lib/i18n";
 import { errorText } from "../issuer/_ui/hooks";
@@ -87,7 +87,7 @@ export default function BulkCheckPage() {
             }}
           />
           <button className="u-btn ghost" type="button" disabled={busy} onClick={() => file.current?.click()}><FileSpreadsheet size={16} aria-hidden /> {t("emp.check.file")}</button>
-          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="u-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}><Sparkles size={14} aria-hidden /> {t("emp.check.example")}</button>}
+          {process.env.NEXT_PUBLIC_API_MOCK === "1" && <button className="u-btn ghost small" type="button" onClick={() => { setText(EXAMPLE_CSV); setRes(null); }}>{t("emp.check.example")}</button>}
         </div>
         {files.length > 0 && <ul style={{ listStyle: "none", margin: "0 0 12px", padding: 0 }}>
           {files.map((entry, i) => {

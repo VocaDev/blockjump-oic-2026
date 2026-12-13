@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { api } from "@/lib/api/client";
-import { Ban, BadgeCheck, FileBadge, FileSpreadsheet, Files, Globe, PencilLine, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Ban, BadgeCheck, FileBadge, FileSpreadsheet, Files, Globe, PencilLine, Plus, RefreshCw, Search } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { CertStatusBadge, Skeleton, useStatusLabel, useTitle } from "./_ui/components";
 import { errorText } from "./_ui/hooks";
@@ -141,7 +141,7 @@ export default function IssuerDashboard() {
             <p className="u-muted" style={{ margin: "14px 0 0" }}>{L(`${confirmed} nga ${counts.all} të konfirmuara nga zinxhiri (lexim pas shkrimit).`, `${confirmed} of ${counts.all} confirmed by the chain (read back after writing).`)}</p>
           </section>
           <section className="u-card" style={{ marginBottom: 0 }} aria-labelledby="recent-title">
-            <div className="u-section-title"><div><b id="recent-title">{L("Aktiviteti i fundit", "Recent activity")}</b><small>{L("Certifikatat më të reja", "Newest certificates")}</small></div><Sparkles size={18} style={{ color: "var(--blue-600)" }} aria-hidden /></div>
+            <div className="u-section-title"><div><b id="recent-title">{L("Aktiviteti i fundit", "Recent activity")}</b><small>{L("Certifikatat më të reja", "Newest certificates")}</small></div></div>
             <ul className="u-feed">
               {recent.map((c) => (
                 <li key={c.code}>

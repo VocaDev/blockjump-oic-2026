@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
 import { toast } from "sonner";
-import { CircleCheck, CircleX, ClipboardPaste, Download, FileSpreadsheet, ListChecks, RotateCcw, Sparkles } from "lucide-react";
+import { CircleCheck, CircleX, ClipboardPaste, Download, FileSpreadsheet, ListChecks, RotateCcw } from "lucide-react";
 import type { CertSummary } from "@/lib/api/types";
 import { Spinner, useTitle } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
@@ -115,7 +115,7 @@ export default function BulkIssuePage() {
             </label>
             <div className="u-actions">
               <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}><ListChecks size={16} aria-hidden /> {L("Shiko paraprakisht", "Preview")}</button>
-              <button className="u-btn ghost" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}><Sparkles size={15} aria-hidden /> {L("Provo me shembullin", "Try the example")}</button>
+              <button className="u-btn ghost" onClick={() => { setText(CSV_EXAMPLE); preview(CSV_EXAMPLE); }} disabled={running}>{L("Provo me shembullin", "Try the example")}</button>
             </div>
           </div>
           <aside>
