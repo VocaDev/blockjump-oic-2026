@@ -12,7 +12,7 @@ export default function StaffPage() {
   const { L } = useLang();
   useTitle(L("Stafi", "Staff"));
   const PERMS: [string, boolean, boolean][] = [
-    [L("Lëshon certifikata (një nga një ose me CSV)", "Issues certificates (one by one or by CSV)"), true, true],
+    [L("Lëshon certifikata (një nga një ose nga Excel)", "Issues certificates (one by one or from Excel)"), true, true],
     [L("Revokon dhe korrigjon", "Revokes and corrects"), true, true],
     [L("Sheh akreditimin e institucionit", "Sees the institution's accreditation"), true, false],
     [L("Sheh stafin", "Sees the staff list"), true, false],

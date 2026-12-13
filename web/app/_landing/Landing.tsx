@@ -106,7 +106,7 @@ export function Landing() {
                 <span className="w-n">{L("Hapi 1", "Step 1")}</span>
                 <span className="w-ic"><Building2 size={22} aria-hidden /></span>
                 <h3>{L("Institucioni lëshon", "The institution issues")}</h3>
-                <p>{L("Një nga një ose me CSV. Diplomark e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or by CSV. Diplomark registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
+                <p>{L("Një nga një ose nga një skedar Excel. Diplomark e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or from an Excel file. Diplomark registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
               </li>
               <li data-reveal>
                 <span className="w-n">{L("Hapi 2", "Step 2")}</span>
@@ -176,7 +176,7 @@ export function Landing() {
               <span className="u-eyebrow"><Landmark size={13} aria-hidden />{L("Për universitetet dhe institucionet", "For universities and institutions")}</span>
               <h2 id="inst-title" className="p-h2">{L("Lëshoni diploma që nuk falsifikohen, pa ndryshuar mënyrën si punoni.", "Issue diplomas that cannot be forged, without changing how you work.")}</h2>
               <ul className="i-list">
-                <li><span><FileSpreadsheet size={18} aria-hidden /></span><div><b>{L("Lëshim në grup me CSV", "Bulk issue by CSV")}</b><p>{L("Ngarkoni listën e të diplomuarve, shihni paraprakisht, lëshoni. Çdo rresht me rezultatin e vet.", "Upload the graduate list, preview, issue. Every row with its own result.")}</p></div></li>
+                <li><span><FileSpreadsheet size={18} aria-hidden /></span><div><b>{L("Lëshim në grup nga Excel", "Bulk issue from Excel")}</b><p>{L("Ngarkoni listën e të diplomuarve, shihni paraprakisht, lëshoni. Çdo rresht me rezultatin e vet.", "Upload the graduate list, preview, issue. Every row with its own result.")}</p></div></li>
                 <li><span><GitBranch size={18} aria-hidden /></span><div><b>{L("Korrigjim dhe revokim transparent", "Transparent correction and revocation")}</b><p>{L("Një gabim në notë? Version i ri me arsye publike. Versioni i vjetër mbetet i lexueshëm.", "A wrong grade? A new version with a public reason. The old one stays readable.")}</p></div></li>
                 <li><span><Users size={18} aria-hidden /></span><div><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh akreditimin dhe stafin; stafi lëshon dhe revokon. Akreditori mbikëqyr institucionet.", "Admins see accreditation and staff; staff issue and revoke. The accreditor oversees institutions.")}</p></div></li>
               </ul>

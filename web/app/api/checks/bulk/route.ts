@@ -12,14 +12,14 @@ export async function POST(req: NextRequest) {
   const user = await requireRole(req, ["verifier"]);
   if (user instanceof NextResponse) return user;
   const b = await readJson<BulkCheckBody>(req);
-  if (!b || typeof b !== "object") return apiError(400, "bad_request", "Provide CSV or document rows");
+  if (!b || typeof b !== "object") return apiError(400, "bad_request", "Provide spreadsheet rows or a document");
   let batch: string | CheckInput[];
   if ("csv" in b && typeof b.csv === "string") {
-    if (b.csv.length > 200_000) return apiError(400, "too_large", "CSV is too large");
-    if (csvProblem(b.csv)) return apiError(400, "no_code_column", "The CSV needs a `code` column: first line `code,holder_name`.");
+    if (b.csv.length > 200_000) return apiError(400, "too_large", "The list is too large");
+    if (csvProblem(b.csv)) return apiError(400, "no_code_column", "The list needs a `code` column: the first row must be code, holder_name.");
     batch = b.csv;
   } else if ("rows" in b && Array.isArray(b.rows)) batch = b.rows;
-  else return apiError(400, "bad_request", "Provide CSV or document rows");
+  else return apiError(400, "bad_request", "Provide spreadsheet rows or a document");
   const input = typeof batch === "string" ? dataRows(batch) : batch;
   if (!input.length || input.length > MAX_ROWS) return apiError(400, "bad_request", `Provide 1 to ${MAX_ROWS} rows`);
   if (!input.every(isCheckInput)) return apiError(400, "bad_request", "Invalid code, name, source or PDF fingerprint");

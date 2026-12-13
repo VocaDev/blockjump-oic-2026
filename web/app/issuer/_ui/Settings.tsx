@@ -24,7 +24,7 @@ export function SettingsPage() {
     issuer_admin: { label: L("Admin i institucionit", "Institution admin"), can: L("Lëshon, korrigjon dhe revokon certifikata; sheh akreditimin dhe stafin.", "Issues, corrects and revokes certificates; sees accreditation and staff.") },
     issuer_staff: { label: L("Staf i institucionit", "Institution staff"), can: L("Lëshon, korrigjon dhe revokon certifikata.", "Issues, corrects and revokes certificates.") },
     accreditor: { label: t("role.schoolVerifier"), can: t("verifier.permissions") },
-    verifier: { label: L("Punëdhënësi", "Employer"), can: L("Kontrollon lista certifikatash me CSV dhe ruan kontrollet.", "Checks lists of certificates by CSV and keeps the checks.") },
+    verifier: { label: L("Punëdhënësi", "Employer"), can: L("Kontrollon lista certifikatash nga një skedar Excel dhe ruan kontrollet.", "Checks lists of certificates from an Excel file and keeps the checks.") },
   };
   const LANGS: { l: Lang; name: string; hint: string }[] = [
     { l: "sq", name: "Shqip", hint: L("Gjuha e paracaktuar", "Default language") },

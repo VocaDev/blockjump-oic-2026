@@ -3,10 +3,13 @@ import { isDate, validExpiry } from "@/lib/certs/dates";
 import { tr } from "../_ui/lang-core";
 
 export const CSV_HEADER = ["holder_name", "holder_dob", "programme", "grade", "issued_on"] as const;
-export const CSV_EXAMPLE =
-  "holder_name,holder_dob,programme,grade,issued_on,expires_on\n" +
-  "Arta K.,2001-04-12,Nursing Assistant (Level 4),9,2026-12-10,2028-12-10\n" +
-  "Blerim S.,1999-09-30,Nursing Assistant (Level 4),8,2026-12-10,\n";
+export const EXAMPLE_ROWS: string[][] = [
+  ["holder_name", "holder_dob", "programme", "grade", "issued_on", "expires_on"],
+  ["Arta K.", "2001-04-12", "Nursing Assistant (Level 4)", "9", "2026-12-10", "2028-12-10"],
+  ["Blerim S.", "1999-09-30", "Nursing Assistant (Level 4)", "8", "2026-12-10", ""],
+];
+/** The same example as text, for the paste box. */
+export const CSV_EXAMPLE = EXAMPLE_ROWS.map((r) => r.join(",")).join("\n") + "\n";
 
 export type CsvRow = { row: number; body: IssueCertBody; errors: string[] };
 
