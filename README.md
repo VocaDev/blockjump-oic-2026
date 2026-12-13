@@ -4,7 +4,7 @@ An issuer records each certificate as a TAR on the **Compellio Registry**; anyon
 The browser re-computes SHA-256 of the exact record bytes and compares them with `getChecksum()` read from the chain,
 and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
-**Demo video (under 2 minutes):** https://youtu.be/5GSsnj-w2E4
+**Demo video (under 2 minutes):** https://youtu.be/7kPXboXQRMQ
 
 **Fastest way to try it:** the live demo, https://diplomark.onrender.com (Etherlink Shadownet; the free host sleeps, so the first visit can take a minute). On the sign-in page use the one-click demo buttons (school, employer, verifier); no password needed.
 
