@@ -90,7 +90,7 @@ run("Registry client against the real stack", () => {
   });
 
   it("a failed write does not block the next one", async () => {
-    const bad = createRegistry({ registryUrl: "http://localhost:1", rpcUrl: RPC_URL });
+    const bad = createRegistry({ registryUrl: "http://localhost:1", rpcUrl: RPC_URL, retryDelaysMs: [0, 0, 0] });
     await expect(bad.post(cert(1))).rejects.toMatchObject({ status: 502, code: "registry_unreachable" });
     await expect(bad.post(cert(1))).rejects.toBeInstanceOf(RegistryError);
     const ok = await registry.post(cert(1));
