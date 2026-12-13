@@ -103,6 +103,29 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 - **Screen:** `submission/video-assets/outro.mp4`: four next steps taken from the report's roadmap (schools hold their own keys; Etherlink mainnet and more Registry nodes; official accreditation data, then a Europass and W3C export; pilots with Kosovo schools, employer checks stay free), then the URL `diplomark.onrender.com` and the team name BlockChainers. A line at the bottom says: "In this demo one wallet signs the chain writes, and the regulator role is us."
 - **Voice-over:** "Next: schools holding their own keys, mainnet, official accreditation data, and pilots in Kosovo. Checking stays free for employers. Diplomark, by BlockChainers."
 
+## Optional: AI-generated intro
+
+Default stays the HTML intro and outro clips in `submission/video-assets/`. Use this only if the team wants a more cinematic opening. The team has ChatGPT (images, Sora video); the prompts are for them to paste. Check the plan's current video length and resolution limits; if Sora gives less than 5 s, use the still image with a slow zoom in the editor.
+
+**Prompt 1: video, 5-6 s (ChatGPT / Sora).** Paste as it is:
+
+> Cinematic close-up, 16:9, 5 to 6 seconds, soft natural window light, shallow depth of field. On a tidy office desk, a hand in a plain shirt cuff slides a cream-coloured diploma with a gold seal across the wooden desk toward an HR professional seated opposite. The HR person is seen from the shoulder and hands only, faces out of focus or out of frame. Neutral modern office, muted navy and warm wood colours. No readable text anywhere: the diploma shows only blurred generic lines and a plain gold seal, no names, no logos, no flags, no school or institution marks. Slow, calm camera move, slight push-in. No music, no captions, no watermark.
+
+**Prompt 2: still image, fallback (ChatGPT image).** Paste as it is:
+
+> Photorealistic still, 16:9, soft natural window light, shallow depth of field. On a tidy office desk, a hand in a plain shirt cuff holds a cream-coloured diploma with a gold seal, sliding it across the wooden desk toward an HR professional seated opposite. Only shoulders and hands of the HR person are visible, no face in focus. Neutral modern office, muted navy and warm wood tones. No readable text: the diploma shows only blurred generic lines and a plain gold seal. No names, no logos, no flags, no institution marks, no watermark. Leave the right third of the frame calm and uncluttered.
+
+**After the AI shot (in the editor):**
+1. Trim to 4-5 s. For the still, add a slow zoom-in (3-5 %) over 5 s.
+2. Add the big red X over the diploma (draw it as a shape, or reuse the X from `intro.mp4`) for about 1.5 s.
+3. Finish with the Diplomark logo and the line "Every diploma, proven in one scan.": cut to the last 2 s of `submission/video-assets/intro.mp4`, or use the logo from `web/components/brand/Mark.tsx`. Total intro stays at 7 s so the timeline does not move.
+
+**Rules.**
+- AI only for the intro mood shot and, if you want, a soft background behind the outro text. **Every app shot (shots 2-10) must be a real screen recording of the live site.** The jury checks that the video matches the system.
+- Never show a real school, ROI, a real person or a real certificate. Look at the generated frame before you use it: reject it if any readable text, logo, flag, face or name appears, and regenerate.
+- Say nothing in the voice-over that the AI shot implies about a real event. The line stays: "A fake certificate looks exactly like a real one."
+- Do not hide that the shot is generated if asked; a one-line note in the submission text is enough ("opening shot generated with AI").
+
 ## What was left out of 2:00
 
 - The Verifier role, school NUI check and school email verification: not shown as their own shot. The NUI appears for a second in the "Issuer" check of shot 6. If you want it, cut shot 10 and use that 9 s for the Verifier page (`/accreditor`, **Suspend** on a school; do not suspend College A, which the seeded certificates use).
