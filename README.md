@@ -4,14 +4,17 @@ An issuer records each certificate as a TAR on the **Compellio Registry**; anyon
 The browser re-computes SHA-256 of the exact record bytes and compares them with `getChecksum()` read from the chain,
 and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
+**Fastest way to try it:** the live demo, https://diplomark.onrender.com (Etherlink Shadownet; the free host sleeps, so the first visit can take a minute). On the sign-in page use the one-click demo buttons (school, employer, verifier); no password needed.
+
 *Diplomark was called Ura until 13 Dec 2026. Certificate codes are `DPM-XXXX-XXXX`; codes issued under the old name (`URA-XXXX-XXXX`) still verify. Internal names (`URA_*` environment variables, database and compose names, the Registry profile types) keep the old spelling on purpose.*
 
 ## Run it (judges)
 
 Needs Docker (Compose v2.24+) and Node 22 (only for the tests). About 5–10 minutes on a fresh clone.
 
+
 ```bash
-git clone https://github.com/VocaDev/blockjump-oic-2026.git diplomark && cd diplomark   # private repo: sign in with the account we gave access to
+git clone https://github.com/VocaDev/blockjump-oic-2026.git diplomark && cd diplomark   # if GitHub shows a 404, sign in with the account that was given access
 docker compose up -d --build        # chain (Anvil), Registry (DCAP.Web v0.0.9), Postgres, web app, one-shot seed
 docker compose logs seed            # prints the demo codes and the verdict each must show
 ```
@@ -41,7 +44,7 @@ node scripts/story.test.mjs         # the 6-step demo story, end to end (same as
 (cd web && npx vitest run && npm run test:int)   # unit + integration tests
 node scripts/secret-scan.mjs        # no private key except the public Anvil test key
 ```
-CI (`.github/workflows/smoke.yml`) runs all of these on every push.
+CI (`.github/workflows/smoke.yml`) runs all of these on every push. Last full run (commit 3e63d41): 377 unit tests and 43 integration tests passed, one optional test skipped.
 
 > **Production: set `URA_KEY_ENCRYPTION_KEY`** (a random value of at least 32 characters). It encrypts every platform-held school signing key (a school that holds its own key has nothing on the server to encrypt).
 > `docker compose` uses a public demo default; a production build without the variable refuses to sign.
@@ -58,7 +61,7 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | Registry POST (issue) and PUT (revoke, correct, issuer status) with chain read-back after **every** write; a 201 alone is never success | **Works** (A4, A7) |
 | `@context` profile TARs (issuer, certificate) registered by the seed and used by every record | **Works** (A5) |
 | Deterministic certificate PDF with QR; its SHA-256 is in the certificate TAR (binds the grade, which never goes on chain) | **Works** (F2) |
-| Public verify `/v/[code]`: browser re-hashes every version, reads `totalVersions`, `getChecksum`, `owner` and the `Updated` event block time; 5 verdicts (valid, changed, revoked, forged, not accredited on the day); PDF drop; Advanced panel; sq/en/de | **Works** (T1–T5) |
+| Public verify `/v/[code]`: browser re-hashes every version, reads `totalVersions`, `getChecksum`, `owner` and the `Updated` event block time; 6 verdicts (valid, changed, revoked, expired, forged, not accredited on the day); PDF drop; Advanced panel; sq/en (German strings exist, not switchable) | **Works** (T1–T5) |
 | "Valid on the day": issuer status taken from the last ISSUER version recorded at or before the certificate's first version | **Works** (T2, seed B1/B2) |
 | Login with seeded accounts, sessions in Postgres, 4 roles; demo-login buttons with `DEMO_MODE=1` | **Works** (A6) |
 | Employer bulk check from Excel, spreadsheet, Word or PDF files (same engine on the server), name match, saved checks, audit log | **Works** (A8, T6) |
@@ -73,7 +76,8 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | One Registry wallet (Compellio API) writes every TAR, for every school; the school is identified by its account and, on every record, by its own signature | **Works** (stated limit: for a school that holds its own key the platform cannot forge a certificate; it could still publish a *new* key for that school, which shows publicly as a new ISSUER version with a new key fingerprint) |
 | Key rotation: platform → school custody (new key version; older certificates keep verifying against their own key version) | **Works** (a platform → platform rotation has no UI) |
 | Registry DELETE and `/sd` (broken in v0.0.9) | **Not built** |
-| Email delivery, SSO, API keys, webhooks, LMS connectors | **Not built** |
+| School email verification: a code sent to an address on the school's own domain (free mailboxes refused). Local stack: Mailpit. The hosted demo has no mail provider; its seeded schools are pre-verified, and one setting (`MAIL_API_URL`) connects one | **Works** locally; not connected on the hosted demo |
+| SSO, API keys, webhooks, LMS connectors | **Not built** |
 
 Personal data: names, birth dates and grades never go on chain. A certificate TAR holds `holderHash = SHA-256(salt|name|dob)` with a
 random salt kept only in our database, and the PDF hash. All demo data is made up.
