@@ -119,7 +119,75 @@ function SchoolProfile() {
           {saved && <span className="u-muted" role="status">{t("school.nuiSaved")}</span>}
         </div>
       </form>}
+      {profile && <SchoolEmail profile={profile} onProfile={setProfile} />}
     </section>
+  );
+}
+
+/** Website + an email on the website's own domain, proved with a 6-digit code (the Verifier cannot verify the school before). */
+function SchoolEmail({ profile, onProfile }: { profile: IssuerSummary; onProfile: (p: IssuerSummary) => void }) {
+  const { t } = useLang();
+  const [website, setWebsite] = useState(profile.website ?? "");
+  const [email, setEmail] = useState(profile.contactEmail ?? "");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState<"send" | "verify" | null>(null);
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState("");
+  const changed = website.trim() !== (profile.website ?? "") || email.trim().toLowerCase() !== (profile.contactEmail ?? "");
+
+  async function run(kind: "send" | "verify", job: () => Promise<IssuerSummary>, done: string) {
+    if (busy) return;
+    setBusy(kind);
+    setErr("");
+    setNote("");
+    try {
+      const next = await job();
+      onProfile(next);
+      setWebsite(next.website ?? "");
+      setEmail(next.contactEmail ?? "");
+      setCode("");
+      setNote(done);
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 20 }} aria-labelledby="school-email-h">
+      <div className="u-section-title">
+        <b id="school-email-h">{t("school.email.title")}</b>
+        {profile.emailVerified
+          ? <span className="u-badge green">{t("school.email.verifiedDomain", { domain: profile.emailDomain ?? "" })}</span>
+          : <span className="u-badge grey">{t("school.email.notVerified")}</span>}
+      </div>
+      <p className="u-muted">{t("school.email.intro")}</p>
+      {err && <div className="u-alert err" role="alert">{err}</div>}
+      {note && <div className="u-alert ok" role="status">{note}</div>}
+      <form onSubmit={(e) => { e.preventDefault(); if (changed || !profile.emailVerified) run("send", () => api.sendSchoolEmailCode(website.trim(), email.trim()), t("school.email.sent")); }}>
+        <label className="u-field"><span>{t("school.email.website")}</span>
+          <input className="u-input" type="url" required placeholder="https://college.edu" value={website} disabled={!!busy} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
+        <label className="u-field"><span>{t("school.email.address")}</span>
+          <input className="u-input" type="email" required placeholder="registrar@college.edu" value={email} disabled={!!busy} onChange={(e) => setEmail(e.target.value)} />
+          <small>{t("school.email.note")}</small>
+        </label>
+        <div className="u-row">
+          <button className="u-btn" type="submit" disabled={!!busy || (profile.emailVerified && !changed) || !website.trim() || !email.trim()}>{busy === "send" && <Spinner />}{t(profile.contactEmail && !changed ? "school.email.resend" : "school.email.send")}</button>
+        </div>
+      </form>
+      {profile.contactEmail && !profile.emailVerified && !changed && (
+        <form onSubmit={(e) => { e.preventDefault(); if (/^[0-9]{6}$/.test(code)) run("verify", () => api.confirmSchoolEmail(code), t("school.email.done")); }} style={{ marginTop: 12 }}>
+          <label className="u-field"><span>{t("school.email.code")}</span>
+            <input className="u-input u-mono" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={!!busy}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-describedby="school-email-code-note" />
+            <small id="school-email-code-note">{t("school.email.codeNote", { email: profile.contactEmail })}</small>
+          </label>
+          <div className="u-row"><button className="u-btn" type="submit" disabled={!!busy || code.length !== 6}>{busy === "verify" && <Spinner />}{t("school.email.confirm")}</button></div>
+        </form>
+      )}
+    </div>
   );
 }
 

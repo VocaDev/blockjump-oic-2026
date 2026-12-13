@@ -9,9 +9,9 @@ export const DEMO_PASSWORD = "demo1234";
 
 export const DEMO_ORGS = [
   { id: "org-acc", kind: "accreditor", name: "Demo Verifier (AKK)", issuerId: null, colour: null, nui: null },
-  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", colour: "#1d4ed8", nui: "810000001" },
-  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", colour: "#047857", nui: "810000002" },
-  { id: "org-c", kind: "issuer", name: "Demo College C", issuerId: "ISS-C", colour: "#6d28d9", nui: "810000003" },
+  { id: "org-a", kind: "issuer", name: "Demo College A", issuerId: "ISS-A", colour: "#1d4ed8", nui: "810000001", domain: "college-a.demo" },
+  { id: "org-b", kind: "issuer", name: "Demo College B", issuerId: "ISS-B", colour: "#047857", nui: "810000002", domain: "college-b.demo" },
+  { id: "org-c", kind: "issuer", name: "Demo College C", issuerId: "ISS-C", colour: "#6d28d9", nui: "810000003", domain: "college-c.demo" },
   { id: "org-emp", kind: "employer", name: "Demo Employer Ltd", issuerId: null, colour: null, nui: null },
 ] as const;
 

@@ -7,6 +7,7 @@ import type { Registry } from "@/lib/registry/client";
 import { issueCert, issueSeedSuspendedCertificate, setIssuerStatus, updateCert, type Deps } from "@/lib/certs/service";
 import { buildIssuerTar } from "@/lib/certs/tar";
 import { getOrCreateKey, orgKeyField } from "@/lib/keys";
+import { ensureEmailColumns } from "@/lib/issuers/email-schema";
 import { ensureSettings, getSetting, PROFILE_CERT_KEY, PROFILE_ISSUER_KEY, setSetting } from "./settings";
 
 export type SeedConfig = { pool: Pool; registry: Registry; verifyBase: string; rpcUrl: string; explorerBase?: string; log?: (s: string) => void };
@@ -73,6 +74,20 @@ export async function runSeed(cfg: SeedConfig): Promise<SeedResult> {
   await step("demo-nui", "demo school NUIs", async () => {
     for (const { id, nui } of DEMO_ORGS) {
       if (nui) await pool.query("UPDATE orgs SET nui = $2 WHERE id = $1 AND nui IS NULL", [id, nui]);
+    }
+    return "";
+  });
+
+  // The demo schools start with an email already verified on their own (demo) domain. `.demo` is not a real TLD, so the seed
+  // sets it directly; a real school goes through the code flow (lib/issuers/email.ts).
+  await step("demo-email", "demo school websites and verified emails", async () => {
+    await ensureEmailColumns(pool);
+    for (const o of DEMO_ORGS) {
+      if ("domain" in o)
+        await pool.query(
+          "UPDATE orgs SET website = $2, contact_email = $3, email_verified_at = now() WHERE id = $1 AND website IS NULL AND contact_email IS NULL",
+          [o.id, `https://${o.domain}`, `registrar@${o.domain}`],
+        );
     }
     return "";
   });

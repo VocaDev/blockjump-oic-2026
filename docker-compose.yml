@@ -1,5 +1,5 @@
 # Ura local stack. `docker compose up -d` starts the local chain, the Compellio
-# Registry (DCAP.Web), Postgres, the web app (:3000) and a one-shot seed. Images are pinned by digest
+# Registry (DCAP.Web), Postgres, Mailpit (:8025, the mail inbox), the web app (:3000) and a one-shot seed. Images are pinned by digest
 # (pulled 11 Dec 2026). Shadownet instead of the local chain: docker-compose.shadownet.yml (A9).
 # The browser reads the chain at http://localhost:8545; the server (web, seed) at http://chain:8545.
 name: ura
@@ -46,6 +46,13 @@ services:
       - db-data:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
+  mailpit:
+    # Catches every mail the app sends (the school email verification codes); nothing leaves this machine.
+    # Inbox in the browser: http://localhost:8025. Mailpit v1.35.0 (pulled 12 Dec 2026). The app sends through Mailpit's HTTP API (port 8025 inside the compose network).
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+    ports:
+      - "127.0.0.1:${URA_MAIL_PORT:-8025}:8025"
+
   web:
     build:
       context: ./web
@@ -73,6 +80,9 @@ services:
       NEXT_PUBLIC_RPC_URL: "${NEXT_PUBLIC_RPC_URL:-http://localhost:${URA_CHAIN_PORT:-8545}}"
       NEXT_PUBLIC_EXPLORER_BASE: "${NEXT_PUBLIC_EXPLORER_BASE:-}"
       # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
+      # Outgoing mail (school email codes) goes to the local Mailpit over its HTTP send API; production swaps in any email HTTP API.
+      MAIL_API_URL: "${MAIL_API_URL:-http://mailpit:8025/api/v1/send}"
+      MAIL_FROM: "${MAIL_FROM:-no-reply@ura.local}"
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 
   seed:

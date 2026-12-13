@@ -34,9 +34,19 @@ export function useMe(allowed: Role[]) {
   return me;
 }
 
+const SCHOOL_ERRORS = [
+  "school_not_verified", "invalid_nui", "invalid_reason", "invalid_accreditation",
+  "invalid_website", "invalid_email", "free_mail", "domain_mismatch", "no_code", "wrong_code", "code_expired",
+  "too_many_attempts", "too_many_requests", "mail_failed", "email_not_verified", "domain_taken", "mail_not_configured",
+];
+
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
-    if (["school_not_verified", "invalid_nui", "invalid_reason", "invalid_accreditation"].includes(e.code))
+    if (e.code === "wrong_code") {
+      const left = /(\d+) tr(?:y|ies) left/.exec(e.message)?.[1];
+      if (left) return translate(getLang(), "school.error.wrong_code_left", { n: left });
+    }
+    if (SCHOOL_ERRORS.includes(e.code))
       return translate(getLang(), `school.error.${e.code}`);
     if (e.code === "key_not_on_device") return tr("Çelësi i kësaj shkolle është në një pajisje tjetër. Lëshojeni nga ajo pajisje, ose krijoni një çelës të ri te Cilësimet.", "This school's key is on another device. Issue from that device, or make a new key in Settings.");
     if (e.code === "bad_signature" || e.code === "key_changed") return tr(`Nënshkrimi nuk u pranua; asgjë nuk u shkrua. (${e.message})`, `The signature was not accepted; nothing was written. (${e.message})`);

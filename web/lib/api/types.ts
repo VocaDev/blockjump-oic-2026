@@ -44,6 +44,13 @@ export type IssuerSummary = {
   orgId?: string;
   nui?: string | null;
   accreditation?: Accreditation;
+  /** the school's own https site; its contact email must be on this domain */
+  website?: string | null;
+  /** only in the school's own profile; never public */
+  contactEmail?: string | null;
+  emailVerified?: boolean;
+  /** domain of the verified email (never the address); null until verified */
+  emailDomain?: string | null;
   /** the school's current signing key (own school only); custody "school" = only its public key is on the server */
   signingKey?: { keyVersion: number; custody: "school" | "platform"; publicKey: string };
 };

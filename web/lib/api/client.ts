@@ -114,6 +114,8 @@ export function createApiClient(opts: ClientOptions = {}) {
     listIssuers: () => json<IssuerSummary[]>("GET", "/api/issuers"),
     issuerProfile: () => json<IssuerSummary>("GET", "/api/issuers/profile"),
     updateIssuerNui: (nui: string) => json<IssuerSummary>("PUT", "/api/issuers/profile", { nui }),
+    sendSchoolEmailCode: (website: string, email: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email", { website, email }),
+    confirmSchoolEmail: (code: string) => json<IssuerSummary>("POST", "/api/issuers/profile/email/verify", { code }),
     /** Publishes a key held by this school (public part only) as a new key version in its ISSUER TAR. */
     publishSchoolKey: (publicKey: string) => json<IssuerSummary>("POST", "/api/issuers/key", { publicKey }),
     setIssuerStatus: (issuerId: string, body: IssuerStatusBody) =>
