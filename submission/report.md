@@ -54,7 +54,7 @@ Writes are serialised. The organiser's Registry signs every chain write with one
 
 **What exists today.** Most Kosovo providers we checked publish no way to verify a certificate. The few that do (e.g. TenTen, Infotech, TecTigon) look up a code or let the holder download the school's copy; none we could open checks the file a candidate hands over. Diplomark checks that file and puts every school in one place.
 
-**How we reach them.** The University "Isa Boletini" in Mitrovica (UIBM) wrote on 8 December 2026 that it is interested in examining Diplomark and a possible integration for its graduates after the competition (an email, non-binding; `submission/evidence/uibm-email-8-dec-2026.pdf`). We prepared outreach to course providers; the one written expression of interest so far is the UIBM email of 8 December (non-binding). AKK is the institutional partner we would approach next. Kosovo is the pilot market, the Western Balkans the next one. The first pilot is one cohort with a school administrator and one employer.
+**How we reach them.** The University "Isa Boletini" in Mitrovica (UIBM) wrote on 8 December 2026 that it is interested in examining Diplomark and a possible integration for its graduates after the competition (email of 8 Dec 2026, non-binding, available to the jury on request). We prepared outreach to course providers; the one written expression of interest so far is the UIBM email of 8 December (non-binding). AKK is the institutional partner we would approach next. Kosovo is the pilot market, the Western Balkans the next one. The first pilot is one cohort with a school administrator and one employer.
 
 ## 3. Innovation and impact
 
