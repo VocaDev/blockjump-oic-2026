@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description: "Diploma dhe certifikata që kushdo i verifikon me një skanim, të regjistruara në Compellio Registry.",
   applicationName: APP_NAME,
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
-  icons: { icon: [{ url: "/pwa-icon/any-192", type: "image/png" }], apple: [{ url: "/pwa-icon/apple-180" }] },
+  icons: { icon: [{ url: "/icon", type: "image/png", sizes: "32x32" }], apple: [{ url: "/pwa-icon/apple-180" }] },
   formatDetection: { telephone: false },
 };
 export const viewport: Viewport = { themeColor: "#070b1f", width: "device-width", initialScale: 1, viewportFit: "cover" };

@@ -1,29 +1,30 @@
-// The Diplomark mark: a bridge arch whose keystone is a verified node (drawn when the product was called "Ura", Albanian for bridge):
-// the product bridges the institution that issues a diploma and anyone who needs to trust it.
-import { useId } from "react";
+// The Diplomark mark ("marked diploma"): a diploma sheet with a folded corner and a check seal on its lower corner, on a navy tile.
+// It means a diploma that has been sealed and approved, the way a school stamps one.
+// Two drawings: the full one (text lines, fine fold) from 33 px up, and a bolder one for 32 px and below
+// (favicon, tiny header uses) with no text lines, because at 16 px the lines and the fold turn to mush.
+// app/icon.tsx and app/pwa-icon/[kind]/route.tsx draw the same paths (ImageResponse takes plain SVG only).
 
-export function UraMark({ size = 32, className = "" }: { size?: number; className?: string }) {
-  const u = useId().replace(/:/g, "");
+export function DiplomarkMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+  const small = size <= 32;
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 40 40" aria-hidden focusable="false">
-      <defs>
-        <linearGradient id={`b${u}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1b2a6b" />
-          <stop offset="1" stopColor="#070b1f" />
-        </linearGradient>
-        <linearGradient id={`a${u}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8fb2ff" />
-          <stop offset="1" stopColor="#5ce1ff" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill={`url(#b${u})`} />
-      <rect x=".5" y=".5" width="39" height="39" rx="10.5" fill="none" stroke="rgba(255,255,255,.14)" />
-      <path d="M9 28.5c0-9 22-9 22 0" fill="none" stroke={`url(#a${u})`} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M7 28.5h26" stroke="rgba(255,255,255,.55)" strokeWidth="2" strokeLinecap="round" />
-      <path d="M14.5 28.5v-5.3M25.5 28.5v-5.3" stroke="rgba(255,255,255,.4)" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="20" cy="21.7" r="3.6" fill="#5ce1ff" />
-      <circle cx="20" cy="21.7" r="6.4" fill="none" stroke="#5ce1ff" strokeOpacity=".35" strokeWidth="1.2" />
-      <path d="m18.4 21.8 1.2 1.2 2.2-2.4" fill="none" stroke="#070b1f" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="40" height="40" rx="10" fill="#1b2a6b" />
+      {small ? (
+        <>
+          <path d="M7 5h14l8 8v19H7z" fill="#eef2ff" stroke="#eef2ff" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M21 5v8h8" fill="#8fb2ff" stroke="#8fb2ff" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="26.5" cy="27.5" r="9" fill="#5ce1ff" stroke="#1b2a6b" strokeWidth="3" />
+          <path d="m22.3 27.6 3 3.1 5.5-6.2" fill="none" stroke="#070b1f" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <g transform="translate(-1 -1)">
+          <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="26" cy="27" r="7.5" fill="#5ce1ff" stroke="#1b2a6b" strokeWidth="2.4" />
+          <path d="M22.4 27.2l2.6 2.7 4.8-5.4" fill="none" stroke="#070b1f" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </svg>
   );
 }

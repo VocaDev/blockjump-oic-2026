@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const SESSION_COOKIE = "ura_session";
 const GUARDED = ["/issuer", "/accreditor", "/employer"];
 /** Paths the hosted verify-only deploy serves. */
-const HOSTED_OPEN = [/^\/v(\/|$)/, /^\/public-index\.json$/, /^\/api\/rpc$/, /^\/favicon\.ico$/];
+const HOSTED_OPEN = [/^\/v(\/|$)/, /^\/public-index\.json$/, /^\/api\/rpc$/, /^\/favicon\.ico$/, /^\/icon$/, /^\/pwa-icon\//];
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + "/");
 
