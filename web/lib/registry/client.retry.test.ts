@@ -28,10 +28,12 @@ import { RegistryError } from "./errors";
 type Step = "ok" | "flaky" | "flaky-landed" | "other500" | "bad" | "reset";
 let script: Step[] = [];
 let writes = 0;
+let answerAfterMs = 0; // how long the stub Registry takes to answer a write (fake timers)
 beforeEach(() => {
   chain.versions = [];
   script = [];
   writes = 0;
+  answerAfterMs = 0;
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
@@ -39,6 +41,7 @@ beforeEach(() => {
     if (method === "POST" || method === "PUT") {
       writes++;
       const step = script.shift() ?? "ok";
+      if (answerAfterMs > 0) await new Promise((r) => setTimeout(r, answerAfterMs));
       if (step === "reset") throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
       if (step === "flaky") return new Response(FLAKY, { status: 500 });
       if (step === "other500") return new Response("System.InvalidOperationException: something else", { status: 500 });
@@ -130,6 +133,30 @@ describe("Registry write retries", () => {
     await vi.advanceTimersByTimeAsync(9_999); expect(writes).toBe(3);
     await vi.advanceTimersByTimeAsync(1); expect(writes).toBe(4);
     await expect(done).resolves.toMatchObject({ version: 1 });
+  });
+
+  it("stops retrying when the next pause plus a full request timeout would pass the 60 s budget", async () => {
+    vi.useFakeTimers();
+    answerAfterMs = 25_000; // each try takes 25 s before it answers 500
+    script = ["flaky", "flaky", "flaky", "flaky"];
+    const { reg } = make(undefined); // default pauses 3/6/10 s, default 30 s timeout
+    const done = reg.post({ a: 1 });
+    const result = expect(done).rejects.toMatchObject({ code: "registry_error", message: expect.stringContaining("answered 500") });
+    await vi.advanceTimersByTimeAsync(25_000); // try 1 ends at 25 s: 25 + 3 + 30 = 58 s fits, so retry
+    await vi.advanceTimersByTimeAsync(3_000 + 25_000); // try 2 ends at 53 s: 53 + 6 + 30 = 89 s does not fit
+    await result;
+    expect(writes).toBe(2);
+    expect(chain.versions).toHaveLength(0);
+  });
+
+  it("PUT: a 400 is not retried", async () => {
+    const { reg } = make([0, 0, 0]);
+    await reg.post({ v: 1 });
+    writes = 0;
+    script = ["bad", "ok"];
+    await expect(reg.put(TAR, { v: 2 })).rejects.toMatchObject({ code: "registry_error" });
+    expect(writes).toBe(1);
+    expect(chain.versions).toHaveLength(1);
   });
 
   it("PUT: retries a flaky 500 when the chain did not get the first attempt", async () => {

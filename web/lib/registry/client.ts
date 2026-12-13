@@ -19,6 +19,8 @@ export type RegistryConfig = {
   readBackDelayMs?: number;
   /** pauses before each retry of a write the Registry failed to deploy (default 3 s, 6 s, 10 s); tests use [0, 0, 0] */
   retryDelaysMs?: number[];
+  /** overall time one write may spend on tries and pauses (default 60 s, under a 100 s proxy limit); tests can raise it */
+  retryBudgetMs?: number;
 };
 
 export type WriteResult = {
@@ -46,6 +48,7 @@ const READ_BACK_BUDGET_MS = 9_000;
  */
 const FLAKY_DEPLOY = /Contract deployment failed|NullReferenceException/;
 const DEFAULT_RETRY_DELAYS_MS = [3_000, 6_000, 10_000];
+const DEFAULT_RETRY_BUDGET_MS = 60_000;
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 export function createRegistry(cfg: RegistryConfig) {
@@ -54,6 +57,7 @@ export function createRegistry(cfg: RegistryConfig) {
   const backoff = cfg.readBackDelayMs ?? 250;
   const index = cfg.index ?? new MemoryTarIndex();
   const retryDelays = cfg.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS;
+  const retryBudget = cfg.retryBudgetMs ?? DEFAULT_RETRY_BUDGET_MS;
   const chain: PublicClient = createChainClient(cfg.rpcUrl);
 
   // One Registry write at a time. A failed write never blocks the next one.
@@ -83,9 +87,12 @@ export function createRegistry(cfg: RegistryConfig) {
    * POST/PUT with retries for the Registry's flaky contract deployment (500 with the texts above) and for no
    * answer at all (timeout, connection reset). Never retries a 4xx or any other 500 text. Runs inside the write
    * queue, so it is still one write at a time, and the caller still does the chain read-back afterwards.
+   * A retry is not started if its pause plus one full request timeout could run past the overall budget
+   * (60 s): a hanging Registry then fails after one timeout instead of after 4 timeouts and all the pauses.
    * `alreadyApplied` (PUT): before a retry, ask the chain whether the first attempt did land, so a version is never written twice.
    */
   async function writeWithRetry(method: "POST" | "PUT", path: string, body: string, alreadyApplied?: () => Promise<boolean>) {
+    const started = Date.now();
     for (let attempt = 0; ; attempt++) {
       let last: { status: number; text: string } | RegistryError;
       let why: string;
@@ -99,7 +106,7 @@ export function createRegistry(cfg: RegistryConfig) {
         last = e;
         why = "no answer from the Registry";
       }
-      if (attempt >= retryDelays.length) {
+      if (attempt >= retryDelays.length || Date.now() - started + retryDelays[attempt] + timeout > retryBudget) {
         if (last instanceof RegistryError) throw last;
         return last;
       }
