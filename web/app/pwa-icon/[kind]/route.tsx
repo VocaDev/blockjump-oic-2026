@@ -22,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ kind: s
       <div style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: full ? "#070b1f" : "transparent" }}>
         <svg width={mark} height={mark} viewBox="0 0 40 40">
           <rect width="40" height="40" rx="10" fill="#1b2a6b" />
-          <g transform="translate(-1 -1)">
+          <g transform="translate(0.25 0.75)">
             <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" strokeWidth="1.6" strokeLinejoin="round" />
             <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" strokeWidth="1.6" strokeLinejoin="round" />
             <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" strokeWidth="2.4" strokeLinecap="round" />

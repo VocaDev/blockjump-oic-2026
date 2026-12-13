@@ -18,15 +18,21 @@ const SEAL = rows([[8, 10, 12], [9, 9, 13], [10, 8, 14], [11, 8, 14], [12, 8, 14
 // check: a 1 px short arm and a 2 px long arm, on whole pixels, inside the seal
 const CHECK = rows([[10, 13, 13], [11, 12, 13], [12, 9, 9], [12, 11, 12], [13, 10, 11]]);
 
+// The art is 13 px wide and tall on a 16 px tile, so on the whole-pixel grid it sits 2 px from one edge and 1 px from the other (the best a
+// 16 px icon can do). From 17 px up, half a grid unit is a whole device pixel at 32 px, so the art moves up and left by 0.5 unit and
+// the padding is equal all round (1.5 units).
 export function faviconArt(px: number, className = ""): ReactElement {
+  const nudge = px === 16 ? 0 : -0.5;
   return (
     <svg className={className} width={px} height={px} viewBox="0 0 16 16" shapeRendering={px % 16 === 0 ? "crispEdges" : "auto"} aria-hidden focusable="false">
       <rect width="16" height="16" rx="4" fill={NAVY} />
-      <path d={SHEET} fill="#ffffff" />
-      <path d={FLAP} fill="#8fb2ff" />
-      <path d={GAP} fill={NAVY} />
-      <path d={SEAL} fill="#5ce1ff" />
-      <path d={CHECK} fill="#070b1f" />
+      <g transform={nudge ? `translate(${nudge} ${nudge})` : undefined}>
+        <path d={SHEET} fill="#ffffff" />
+        <path d={FLAP} fill="#8fb2ff" />
+        <path d={GAP} fill={NAVY} />
+        <path d={SEAL} fill="#5ce1ff" />
+        <path d={CHECK} fill="#070b1f" />
+      </g>
     </svg>
   );
 }
