@@ -17,6 +17,10 @@ export type RegistryConfig = {
   timeoutMs?: number;
   /** first pause between read-back attempts (doubles each time); tests use 0 */
   readBackDelayMs?: number;
+  /** pauses before each retry of a write the Registry failed to deploy (default 3 s, 6 s, 10 s); tests use [0, 0, 0] */
+  retryDelaysMs?: number[];
+  /** overall time one write may spend on tries and pauses (default 60 s, under a 100 s proxy limit); tests can raise it */
+  retryBudgetMs?: number;
 };
 
 export type WriteResult = {
@@ -37,6 +41,14 @@ const API = "/api/v1/TAR";
 const READ_BACK_ATTEMPTS = 5;
 /** A user never waits longer than this for the read-back to settle (each chain call is ~4 s at worst). */
 const READ_BACK_BUDGET_MS = 9_000;
+/**
+ * The Registry deploys one contract per new TAR and sometimes reads a null receipt before the node has it:
+ * HTTP 500 "Contract deployment failed ..." / NullReferenceException, although the transaction went through.
+ * It stores nothing on that failure, so trying again is a clean new deployment (an orphan contract is harmless).
+ */
+const FLAKY_DEPLOY = /Contract deployment failed|NullReferenceException/;
+const DEFAULT_RETRY_DELAYS_MS = [3_000, 6_000, 10_000];
+const DEFAULT_RETRY_BUDGET_MS = 60_000;
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 export function createRegistry(cfg: RegistryConfig) {
@@ -44,6 +56,8 @@ export function createRegistry(cfg: RegistryConfig) {
   const timeout = cfg.timeoutMs ?? 30_000;
   const backoff = cfg.readBackDelayMs ?? 250;
   const index = cfg.index ?? new MemoryTarIndex();
+  const retryDelays = cfg.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS;
+  const retryBudget = cfg.retryBudgetMs ?? DEFAULT_RETRY_BUDGET_MS;
   const chain: PublicClient = createChainClient(cfg.rpcUrl);
 
   // One Registry write at a time. A failed write never blocks the next one.
@@ -66,6 +80,39 @@ export function createRegistry(cfg: RegistryConfig) {
     } catch (e) {
       console.error("Registry request failed", method, path, e);
       throw new RegistryError("registry_unreachable", `The Registry did not answer (${safeMessage(e)})`);
+    }
+  }
+
+  /**
+   * POST/PUT with retries for the Registry's flaky contract deployment (500 with the texts above) and for no
+   * answer at all (timeout, connection reset). Never retries a 4xx or any other 500 text. Runs inside the write
+   * queue, so it is still one write at a time, and the caller still does the chain read-back afterwards.
+   * A retry is not started if its pause plus one full request timeout could run past the overall budget
+   * (60 s): a hanging Registry then fails after one timeout instead of after 4 timeouts and all the pauses.
+   * `alreadyApplied` (PUT): before a retry, ask the chain whether the first attempt did land, so a version is never written twice.
+   */
+  async function writeWithRetry(method: "POST" | "PUT", path: string, body: string, alreadyApplied?: () => Promise<boolean>) {
+    const started = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      let last: { status: number; text: string } | RegistryError;
+      let why: string;
+      try {
+        const res = await http(method, path, body);
+        if (res.status !== 500 || !FLAKY_DEPLOY.test(res.text)) return res;
+        last = res;
+        why = "the Registry could not confirm the contract deployment (HTTP 500)";
+      } catch (e) {
+        if (!(e instanceof RegistryError) || e.code !== "registry_unreachable") throw e;
+        last = e;
+        why = "no answer from the Registry";
+      }
+      if (attempt >= retryDelays.length || Date.now() - started + retryDelays[attempt] + timeout > retryBudget) {
+        if (last instanceof RegistryError) throw last;
+        return last;
+      }
+      console.warn(`Registry ${method} retry ${attempt + 1}/${retryDelays.length} in ${retryDelays[attempt] / 1000} s: ${why}`);
+      await sleep(retryDelays[attempt]);
+      if (alreadyApplied && (await alreadyApplied())) return { status: 201, text: "{}" }; // it landed; the read-back below checks it
     }
   }
 
@@ -172,7 +219,7 @@ export function createRegistry(cfg: RegistryConfig) {
       const raw = canonicalJson(data); // throws before anything is sent (floats, odd values)
       return enqueue(async () => {
         const fromBlock = await writeStartBlock();
-        const res = await http("POST", API, raw);
+        const res = await writeWithRetry("POST", API, raw);
         if (res.status !== 201) throw new RegistryError("registry_error", `Registry POST answered ${res.status}: ${res.text.slice(0, 200)}`);
         const tarId = (JSON.parse(res.text) as { id: string }).id;
         return readBack(tarId, 1, raw, fromBlock);
@@ -193,7 +240,13 @@ export function createRegistry(cfg: RegistryConfig) {
         }
         await reconcile(tarId, contract, before);
         const fromBlock = await writeStartBlock();
-        const res = await http("PUT", `${API}/${encodeURIComponent(tarId)}`, raw);
+        const res = await writeWithRetry("PUT", `${API}/${encodeURIComponent(tarId)}`, raw, async () => {
+          try {
+            return (await totalVersions(chain, contract)) > before;
+          } catch (e) {
+            throw new RegistryError("chain_unreachable", `The chain did not answer, so the write was not repeated (${safeMessage(e)})`);
+          }
+        });
         if (res.status !== 201) throw new RegistryError("registry_error", `Registry PUT answered ${res.status}: ${res.text.slice(0, 200)}`);
         return readBack(tarId, before + 1, raw, fromBlock);
       });
