@@ -1,19 +1,20 @@
 "use client";
 // Public landing page. Every action on it is real: the code field opens /v/<code>, the demo runs the real verdict
 // engine on the bundled demo samples, sign-in goes to /login. The phone and laptop show real screenshots of the
-// running app with seed data (Devices.tsx). No invented statistics, partners or chain data; the one drawing left
-// (the version chain in the security section) is labelled as an illustration.
+// running app with seed data (Devices.tsx). No invented statistics, partners or chain data; the security section is a
+// diagram of the real check (Diagram.tsx), and its example hashes are real SHA-256 values of a demo text.
 // Motion (#87): a soft fade-in when a section appears and short hover changes only; no endless loops.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowRight, ArrowUp, Blocks, Building2, CalendarCheck, Download, EyeOff, FileSpreadsheet, FileText, Fingerprint,
-  GitBranch, Globe2, History, Landmark, Link2, Lock, QrCode, ScanLine, Search, ShieldCheck, Smartphone, Users,
+  ArrowRight, ArrowUp, Blocks, Building2, EyeOff, FileSpreadsheet, FileText, Fingerprint,
+  GitBranch, Globe2, Landmark, Link2, QrCode, ScanLine, Search, Smartphone, Users,
 } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
 import { HeroDevices, Laptop, Phone } from "./Devices";
 import { VerifyDemo } from "./VerifyDemo";
+import { TrustDiagram } from "./Diagram";
 import { PublicFooter, PublicNav, useReveal } from "./PublicChrome";
 import "../issuer/_ui/ui.css";
 import "./landing.css";
@@ -58,8 +59,8 @@ export function Landing() {
                 <span className="h-accent">{L("e vërtetë në një skanim.", "proven in one scan.")}</span>
               </h1>
               <p className="h-lead">{L(
-                "Institucionet lëshojnë diploma dixhitale me kod QR. Kushdo, kudo, e verifikon në pak sekonda: nëse është e vlefshme, kush e lëshoi dhe nëse ishte i akredituar atë ditë.",
-                "Institutions issue digital diplomas with a QR code. Anyone, anywhere, verifies them in seconds: whether it is valid, who issued it, and whether they were accredited that day.",
+                "Institucionet lëshojnë diploma dixhitale me kod QR. Kushdo, kudo, e verifikon në pak sekonda: nëse është e vlefshme, kush e lëshoi dhe nëse shkolla është e verifikuar.",
+                "Institutions issue digital diplomas with a QR code. Anyone, anywhere, verifies them in seconds: whether it is valid, who issued it, and whether the school is verified.",
               )}</p>
               <form className="h-check" onSubmit={check} noValidate>
                 <label htmlFor="code" className="u-sr">{L("Kodi i certifikatës", "Certificate code")}</label>
@@ -124,48 +125,10 @@ export function Landing() {
           </div>
         </section>
 
-        {/* 4 · SECURITY */}
+        {/* 4 · SECURITY: how a certificate is protected (#101) */}
         <section className="p-sec light fit" id="siguria" aria-labelledby="sec-title">
           <div className="p-in">
-            <div className="p-head" data-reveal>
-              <span className="u-eyebrow"><ShieldCheck size={13} aria-hidden />{L("Siguria dhe autenticiteti", "Security and authenticity")}</span>
-              <h2 id="sec-title">{L("Besimi nuk vjen nga serveri ynë. Vjen nga matematika.", "Trust does not come from our server. It comes from mathematics.")}</h2>
-              <p>{L("Çdo certifikatë ka një gjurmë kriptografike (SHA-256) të shkruar në zinxhir. Nëse ndryshon edhe një shkronjë, gjurma nuk përputhet më, dhe kushdo e sheh.", "Every certificate has a cryptographic fingerprint (SHA-256) written on the chain. Change a single letter and the fingerprint no longer matches, and anyone can see it.")}</p>
-            </div>
-            <div className="s-bento">
-              <article className="s-card wide" data-reveal>
-                <div className="s-chain" aria-hidden>
-                  <div className="blk ok"><small>v1</small><b>{L("Lëshuar", "Issued")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
-                  <i />
-                  <div className="blk warn"><small>v2</small><b>{L("Korrigjuar", "Corrected")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
-                  <i />
-                  <div className="blk bad"><small>v3</small><b>{L("Revokuar", "Revoked")}</b><span><Fingerprint size={12} aria-hidden />SHA-256</span></div>
-                </div>
-                <h3><History size={18} aria-hidden />{L("Historia nuk fshihet kurrë", "History is never erased")}</h3>
-                <p>{L("Korrigjimet dhe revokimet janë versione të reja me arsye publike, jo fshirje. Verifikuesi sheh çdo version dhe kur u regjistrua.", "Corrections and revocations are new versions with a public reason, not deletions. The verifier sees every version and when it was recorded.")}</p>
-                <span className="s-tag">{L("Ilustrim", "Illustration")}</span>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Fingerprint size={20} aria-hidden /></span>
-                <h3>{L("Verifikim në pajisjen tuaj", "Verified on your device")}</h3>
-                <p>{L("Shfletuesi e lexon zinxhirin vetë. Diplomark nuk është burim besimi; edhe një server i komprometuar nuk mund ta kalojë një falsifikim.", "Your browser reads the chain itself. Diplomark is not the source of trust; even a compromised server cannot pass a forgery.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><CalendarCheck size={20} aria-hidden /></span>
-                <h3>{L("Akreditimi i asaj dite", "Accreditation on that day")}</h3>
-                <p>{L("Çdo certifikatë kontrollohet kundrejt statusit të institucionit në ditën e regjistrimit, jo vetëm sot.", "Every certificate is checked against the institution's status on the day it was recorded, not just today.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Lock size={20} aria-hidden /></span>
-                <h3>{L("Privatësia e mbajtësit", "Holder privacy")}</h3>
-                <p>{L("Emri, data e lindjes dhe nota nuk dalin në regjistrin publik. Aty është vetëm një hash me kripë.", "Name, date of birth and grade never appear in the public record. Only a salted hash does.")}</p>
-              </article>
-              <article className="s-card" data-reveal>
-                <span className="s-ic"><Download size={20} aria-hidden /></span>
-                <h3>{L("Prova që merrni me vete", "Proof you can take with you")}</h3>
-                <p>{L("Shkarkoni paketën e provës (.json) dhe verifikojeni sërish kundrejt zinxhirit, kudo dhe kurdo.", "Download the evidence bundle (.json) and re-verify it against the chain, anywhere, any time.")}</p>
-              </article>
-            </div>
+            <TrustDiagram />
           </div>
         </section>
 
@@ -178,7 +141,7 @@ export function Landing() {
               <ul className="i-list">
                 <li><span><FileSpreadsheet size={18} aria-hidden /></span><div><b>{L("Lëshim në grup nga Excel", "Bulk issue from Excel")}</b><p>{L("Ngarkoni listën e të diplomuarve, shihni paraprakisht, lëshoni. Çdo rresht me rezultatin e vet.", "Upload the graduate list, preview, issue. Every row with its own result.")}</p></div></li>
                 <li><span><GitBranch size={18} aria-hidden /></span><div><b>{L("Korrigjim dhe revokim transparent", "Transparent correction and revocation")}</b><p>{L("Një gabim në notë? Version i ri me arsye publike. Versioni i vjetër mbetet i lexueshëm.", "A wrong grade? A new version with a public reason. The old one stays readable.")}</p></div></li>
-                <li><span><Users size={18} aria-hidden /></span><div><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh akreditimin dhe stafin; stafi lëshon dhe revokon. Akreditori mbikëqyr institucionet.", "Admins see accreditation and staff; staff issue and revoke. The accreditor oversees institutions.")}</p></div></li>
+                <li><span><Users size={18} aria-hidden /></span><div><b>{L("Role të qarta", "Clear roles")}</b><p>{L("Administratori sheh statusin e shkollës dhe stafin; stafi lëshon dhe revokon. Verifikuesi i kontrollon dhe i verifikon shkollat.", "Admins see the school's status and staff; staff issue and revoke. The Verifier checks and verifies schools.")}</p></div></li>
               </ul>
               <p className="i-free"><b>{L("Falas për punëdhënësit dhe të diplomuarit · shkollat: 250 certifikatat e para në vit falas", "Free for employers and graduates · schools: first 250 certificates a year free")}</b></p>
               <ul className="i-answers">
