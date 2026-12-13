@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { Toaster, toast } from "sonner";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, Download, LogOut, Menu, ScanLine, Settings, UserRound, X, type LucideIcon } from "lucide-react";
-import { UraMark } from "@/components/brand/Mark";
+import { DiplomarkMark } from "@/components/brand/Mark";
 import { api } from "@/lib/api/client";
 import type { CertSummary, IssuerStatus, Me } from "@/lib/api/types";
 import { isVerified, verificationStatus } from "@/lib/issuers/details";
@@ -20,7 +20,7 @@ export function Logo({ href = "/", dark = false }: { href?: string; dark?: boole
   const { L } = useLang();
   return (
     <Link href={href} className={`u-logo ${dark ? "dark" : ""}`} aria-label={L(`${APP_NAME}, faqja kryesore`, `${APP_NAME}, home page`)}>
-      <UraMark size={34} />{APP_NAME}
+      <DiplomarkMark size={34} />{APP_NAME}
     </Link>
   );
 }
