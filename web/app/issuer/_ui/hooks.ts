@@ -40,8 +40,11 @@ const SCHOOL_ERRORS = [
   "too_many_attempts", "too_many_requests", "mail_failed", "email_not_verified", "domain_taken", "mail_not_configured",
 ];
 
+const AUTH_ERRORS = ["bad_credentials", "login_rate_limited"];
+
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
+    if (AUTH_ERRORS.includes(e.code)) return translate(getLang(), `auth.error.${e.code}`);
     if (e.code === "wrong_code") {
       const left = /(\d+) tr(?:y|ies) left/.exec(e.message)?.[1];
       if (left) return translate(getLang(), "school.error.wrong_code_left", { n: left });

@@ -17,10 +17,10 @@ export function NextStep({ code, issuerId, unknown }: { code: string; issuerId: 
       <div className="vr-row">
         {ask && (ask.startsWith("mailto:")
           ? <a className="vr-btn ghost" href={ask}><Mail size={16} aria-hidden /> {x.ask}</a>
-          : <Link className="vr-btn ghost" href={ask}><School size={16} aria-hidden /> {x.ask}</Link>)}
+          : <Link className="vr-btn ghost" href={ask}><School size={16} aria-hidden /> {x.school}</Link>)}
         {unknown && <a className="vr-btn ghost" href={inviteSchoolHref({ origin, lang })}><Mail size={16} aria-hidden /> {x.invite}</a>}
       </div>
-      <p className="vr-hint">{unknown ? x.inviteHint : x.askHint}</p>
+      <p className="vr-hint">{unknown ? x.inviteHint : ask?.startsWith("mailto:") ? x.askHint : x.schoolHint}</p>
     </section>
   );
 }

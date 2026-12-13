@@ -86,7 +86,7 @@ services:
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 
   seed:
-    # One-shot: profiles, issuers A/B, six demo certificates. Rerun = no-op (markers in the `settings` table).
+    # One-shot: profiles, issuers A/B/C, seven demo certificates. Rerun = no-op (markers in the `settings` table).
     build:
       context: ./web
       target: builder

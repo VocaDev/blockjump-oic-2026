@@ -8,7 +8,7 @@ export function NotAccreditedBanner({ issuer }: { issuer: IssuerSummary | null }
   if (!issuer || isVerified(issuer.status)) return null;
   return (
     <div className="u-alert warn" role="status">
-      <strong>{t("school.notVerified")}</strong>{" "}
+      <strong>{t(issuer.status === "suspended" ? "school.suspendedNow" : "school.notVerified")}</strong>{" "}
       {t("school.issueBlocked")}
     </div>
   );

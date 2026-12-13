@@ -232,3 +232,6 @@
 /* LinkedIn + "Try to fake it" sit closer together under the verdict */
 .vr-row:has(> a[href*="linkedin"]) + .vr-row { margin-top: -6px; }
 .vr-layout { margin-bottom: 16px; }
+
+/* a long verdict badge in a result row wraps inside its cell */
+.vr-table .vr-badge { white-space: normal; max-width: 100%; text-align: left; line-height: 1.25; }

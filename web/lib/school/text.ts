@@ -29,6 +29,7 @@ const T = {
     unavailableBody: "Provo përsëri pas pak.",
     home: "Kontrollo një certifikatë",
     publicNote: "Kjo faqe është publike dhe nuk tregon asnjë person.",
+    keyPublished: (n: number, school: boolean) => `Çelësi i nënshkrimit v${n} u publikua${school ? " (mbahet nga shkolla)" : ""}`,
   },
   en: {
     eyebrow: "Public school page",
@@ -57,6 +58,7 @@ const T = {
     unavailableBody: "Please try again in a moment.",
     home: "Check a certificate",
     publicNote: "This page is public and shows no person.",
+    keyPublished: (n: number, school: boolean) => `Signing key v${n} published${school ? " (held by the school)" : ""}`,
   },
   de: {
     eyebrow: "Öffentliche Seite der Schule",
@@ -85,7 +87,14 @@ const T = {
     unavailableBody: "Bitte gleich noch einmal versuchen.",
     home: "Zertifikat prüfen",
     publicNote: "Diese Seite ist öffentlich und zeigt keine Person.",
+    keyPublished: (n: number, school: boolean) => `Signaturschlüssel v${n} veröffentlicht${school ? " (von der Schule verwahrt)" : ""}`,
   },
 };
 
 export const schoolText = (lang: Lang) => T[lang] ?? T.en;
+
+/** Reasons the app itself writes into the ISSUER TAR are English on the chain; show the known ones in the reader's language. */
+export function historyReason(reason: string, lang: Lang): string {
+  const m = /^signing key v(\d+) published( \(held by the school\))?$/.exec(reason);
+  return m ? schoolText(lang).keyPublished(Number(m[1]), !!m[2]) : reason;
+}

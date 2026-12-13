@@ -57,7 +57,7 @@ export async function checkRow(
     chainFor: async () => chain,
     pdfSha256,
   });
-  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"] };
+  if (missing) return { ...base, verdict: "unregistered", nameMatch: null, reasons: ["No Ura record for this code"], notes: [{ key: "not_registered" }] };
   if (!r.ok) return { ...base, verdict: "error", nameMatch: null, reasons: [`${r.error}: ${r.message}`] };
   let nameMatch: boolean | null = null;
   if (holderName.trim()) {
@@ -67,7 +67,8 @@ export async function checkRow(
   // the "checked: ..." line says nothing per row
   const reasons = r.result.reasons.filter((x) => !x.startsWith("checked:"));
   const trustedPdf = r.result.verdict !== "forged" || r.result.notes.some(note => note.key === "pdf_no_match");
-  return { ...base, verdict: r.result.verdict, pdf: trustedPdf ? r.result.pdf : undefined, nameMatch, reasons };
+  const notes = r.result.notes.filter((n) => n.key !== "checked_record" && n.key !== "checked_pdf");
+  return { ...base, verdict: r.result.verdict, pdf: trustedPdf ? r.result.pdf : undefined, nameMatch, reasons, notes };
 }
 
 export async function bulkCheck(d: Deps, user: Me, batch: string | CheckInput[], chain: ChainReader = rpcReader(serverRpcUrl())): Promise<BulkCheckResult> {

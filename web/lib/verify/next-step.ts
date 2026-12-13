@@ -28,9 +28,9 @@ const TEXT = {
 const T = (lang: Lang) => TEXT[lang] ?? TEXT.en;
 
 export const nextStepText = {
-  sq: { title: "Hapi tjetër", ask: "Pyet shkollën", askHint: "Hap një email me kodin e plotësuar.", school: "Faqja e shkollës", invite: "Shkolla nuk është ende në Ura? Ftojeni", inviteHint: "Hap një email me një tekst të shkurtër ftese; shtoni vetë marrësin." },
-  en: { title: "Next step", ask: "Ask the school", askHint: "Opens an email with the code filled in.", school: "School page", invite: "Is the school not on Ura yet? Invite it", inviteHint: "Opens an email with a short invitation; add the recipient yourself." },
-  de: { title: "Nächster Schritt", ask: "Schule fragen", askHint: "Öffnet eine E-Mail mit eingetragenem Code.", school: "Seite der Schule", invite: "Die Schule ist noch nicht bei Ura? Einladen", inviteHint: "Öffnet eine E-Mail mit kurzem Einladungstext; Empfänger selbst eintragen." },
+  sq: { title: "Hapi tjetër", ask: "Pyet shkollën", askHint: "Hap një email me kodin e plotësuar.", school: "Shiko faqen publike të shkollës", schoolHint: "Hap faqen publike të shkollës: historiku i saj dhe kontrolli i kodit. Nuk dërgon asnjë email.", invite: "Shkolla nuk është ende në Ura? Ftojeni", inviteHint: "Hap një email me një tekst të shkurtër ftese; shtoni vetë marrësin." },
+  en: { title: "Next step", ask: "Ask the school", askHint: "Opens an email with the code filled in.", school: "See the school's public page", schoolHint: "Opens the school's public page: its history and the code check. It does not send an email.", invite: "Is the school not on Ura yet? Invite it", inviteHint: "Opens an email with a short invitation; add the recipient yourself." },
+  de: { title: "Nächster Schritt", ask: "Schule fragen", askHint: "Öffnet eine E-Mail mit eingetragenem Code.", school: "Öffentliche Seite der Schule ansehen", schoolHint: "Öffnet die öffentliche Seite der Schule: Verlauf und Codeprüfung. Es wird keine E-Mail gesendet.", invite: "Die Schule ist noch nicht bei Ura? Einladen", inviteHint: "Öffnet eine E-Mail mit kurzem Einladungstext; Empfänger selbst eintragen." },
 };
 export const stepText = (lang: Lang) => nextStepText[lang] ?? nextStepText.en;
 
@@ -46,7 +46,7 @@ export function issuerIdOf(rec: Pick<PublicRecord, "issuer"> | null | undefined)
   } catch { return null; }
 }
 
-/** `contactEmail`: only if we store one for the school (we do not today); otherwise the school page, with the code. */
+/** A mailto only when a contact address is passed in (the verify page has none: schools' addresses are never public); otherwise the school's public page, with the code. */
 export function askSchoolHref(o: { code: string; origin: string; lang: Lang; issuerId?: string | null; contactEmail?: string | null }): string | null {
   const url = `${o.origin}/v/${o.code}`;
   if (o.contactEmail && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(o.contactEmail))

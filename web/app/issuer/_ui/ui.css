@@ -525,7 +525,7 @@
 [data-sonner-toaster] [data-sonner-toast] { font-family: var(--font) !important; border-radius: var(--r-md) !important; box-shadow: var(--sh-3) !important; }
 
 /* ---------- settings ---------- */
-.u-settings { display: grid; gap: 18px; max-width: 860px; }
+.u-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 860px; }
 .u-set-row { display: grid; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line-2); }
 .u-set-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .u-set-row:first-child { padding-top: 0; }
@@ -549,3 +549,6 @@
 .u-field input[type="file"]::file-selector-button:hover { border-color: var(--text-2); }
 .u-adv-fold { border-top: 1px solid var(--line); padding-top: 10px; }
 .u-adv-fold > summary { cursor: pointer; font-weight: 650; font-size: 14px; color: var(--text-2); padding: 6px 0 10px; }
+/* long status text (e.g. "school was suspended when this was recorded") wraps instead of running over the logo at 375px */
+.u-dip-top { flex-wrap: wrap; }
+.u-dip-top .u-badge { white-space: normal; max-width: 100%; line-height: 1.25; }

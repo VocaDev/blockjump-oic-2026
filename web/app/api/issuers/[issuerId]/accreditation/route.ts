@@ -11,7 +11,7 @@ async function write(req: NextRequest, issuerId: string, remove: boolean) {
   let accreditation: Accreditation | null = null;
   if (!remove) {
     const badge = readAccreditation(await readJson<unknown>(req));
-    if (!badge) return apiError(400, "invalid_accreditation", "Enter an ASCII body and reference, and a valid date in YYYY-MM-DD format.");
+    if (!badge) return apiError(400, "invalid_accreditation", "Enter the accrediting body and reference in plain text, and a valid date in YYYY-MM-DD format.");
     accreditation = badge;
   }
   if (isMock()) return handleServiceErrors(() => NextResponse.json(changeIssuer(user, issuerId, { accreditation })));

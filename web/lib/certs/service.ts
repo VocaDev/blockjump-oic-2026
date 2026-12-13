@@ -119,6 +119,7 @@ async function ensureKeyPublished(d: Deps, org: IssuerOrg & { tarId: string }, k
       ...f.data,
       organization_key: orgKeyField(k, issued),
       keyVersion: k.keyVersion,
+      // on-chain text stays English; the school page shows it in the reader's language (lib/school/text.ts historyReason)
       reason: `signing key v${k.keyVersion} published${k.custody === "school" ? " (held by the school)" : ""}`,
     });
   });

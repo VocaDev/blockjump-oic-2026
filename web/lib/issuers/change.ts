@@ -1,7 +1,7 @@
 import { HttpError } from "@/lib/api/errors";
 import type { IssuerStatusBody } from "@/lib/api/types";
 import { isDate } from "@/lib/certs/dates";
-import { isAsciiText, isNui, isVerified, readAccreditation, type Accreditation } from "./details";
+import { isPlainText, isNui, isVerified, readAccreditation, type Accreditation } from "./details";
 
 export type IssuerChange = { status: IssuerStatusBody } | { accreditation: Accreditation | null };
 
@@ -11,8 +11,8 @@ export function applyIssuerChange(previous: Record<string, unknown>, nui: unknow
     const { status, effectiveFrom, reason } = change.status;
     if ((!isVerified(status) && status !== "suspended" && status !== "withdrawn") || !isDate(effectiveFrom))
       throw new HttpError(400, "bad_request", "Choose a verification status and a valid effective date.");
-    if ((status === "suspended" || reason !== undefined) && !isAsciiText(reason, 200))
-      throw new HttpError(400, "invalid_reason", "Enter a suspension reason using ASCII characters (up to 200 characters).");
+    if ((status === "suspended" || reason !== undefined) && !isPlainText(reason, 200))
+      throw new HttpError(400, "invalid_reason", "Enter a suspension reason in plain text (letters, digits and punctuation, up to 200 characters).");
     if (isVerified(status)) {
       if (!isNui(nui)) throw new HttpError(400, "invalid_nui", "The school needs a 9-digit NUI before it can be verified.");
       if (!emailVerified) throw new HttpError(409, "email_not_verified", "The school has not verified an email on its own website domain yet.");
@@ -21,7 +21,7 @@ export function applyIssuerChange(previous: Record<string, unknown>, nui: unknow
     next.status = isVerified(status) ? "verified" : status;
     next.effectiveFrom = effectiveFrom;
     delete next.reason;
-    if (reason) next.reason = reason.trim();
+    if (reason) next.reason = reason.trim().normalize("NFC");
     return next;
   }
 
@@ -32,7 +32,7 @@ export function applyIssuerChange(previous: Record<string, unknown>, nui: unknow
   }
   const accreditation = readAccreditation(change.accreditation);
   if (!accreditation)
-    throw new HttpError(400, "invalid_accreditation", "Enter an ASCII body and reference, and a valid date in YYYY-MM-DD format.");
+    throw new HttpError(400, "invalid_accreditation", "Enter the accrediting body and reference in plain text, and a valid date in YYYY-MM-DD format.");
   next.accreditation = accreditation;
   next.accreditationRef = accreditation.reference;
   return next;

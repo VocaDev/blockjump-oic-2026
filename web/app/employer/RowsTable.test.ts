@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { BulkRow } from "@/lib/api/types";
-import { RowsTable } from "./RowsTable";
+import { RowsTable, reasonText } from "./RowsTable";
 
 // Same rule as /v: a red verdict never shows a green or positive-looking cell.
 const row = (verdict: string, n: number): BulkRow =>
@@ -21,3 +21,21 @@ describe("employer rows: no green under a red verdict", () => {
     expect(h).toContain("vr-badge green");
   });
 });
+
+describe("employer rows: the why column is translated, with local dates", () => {
+  const withNotes = (notes: unknown, reasons: string[]) => ({ ...row("revoked", 1), notes, reasons }) as unknown as BulkRow;
+  it("renders notes, not the English text with a raw ISO timestamp", () => {
+    const h = renderToStaticMarkup(createElement(RowsTable, { rows: [withNotes([{ key: "revoked", params: { at: "2026-12-13T08:41:25.000Z", reason: "issued in error" } }], ["revoked on 2026-12-13T08:41:25.000Z: issued in error"])] }));
+    expect(h).not.toContain("2026-12-13T08:41:25.000Z");
+    expect(h).not.toContain("revoked on");
+    expect(h).toContain("issued in error");
+  });
+  it("older saved checks: the fixed English reasons are mapped to translations", () => {
+    const t = (k: string) => `T(${k})`;
+    const time = (v: unknown) => String(v);
+    expect(reasonText(withNotes(undefined, ["No Ura record for this code"]), t, time)).toBe("T(note.not_registered)");
+    expect(reasonText(withNotes(undefined, ["Invalid Ura code"]), t, time)).toBe("T(emp.reason.invalid_code)");
+    expect(reasonText(withNotes(undefined, ["something else"]), t, time)).toBe("something else");
+  });
+});
+
