@@ -136,17 +136,31 @@ if (done) {
   log("URA_AUTO_SEED=0: not seeding");
 } else {
   log("first start: seeding the demo data (takes a few minutes on Shadownet)");
-  let out = "";
-  const seed = spawn("node", ["--max-old-space-size=160", "node_modules/tsx/dist/cli.mjs", "lib/seed/run.ts"], {
-    cwd: "/srv/web", env: appEnv, stdio: ["ignore", "pipe", "inherit"],
-  });
-  seed.stdout.on("data", (d) => { process.stdout.write(d); out += d; });
-  seed.on("exit", async (c) => {
-    await syncNow();
-    if (c !== 0) { log(`seed failed (${c}); it resumes on the next start`); return; }
-    const summary = out.slice(out.indexOf("Demo certificates"));
-    await pool.query(`INSERT INTO settings (key, value) VALUES ('seed:complete', now()::text), ('seed:output', $1)
-                      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [summary]);
-    log("seed finished and saved");
-  });
+  // A failed seed (a flaky chain write that the client's own retries did not cover) is run again up to
+  // SEED_RETRIES more times after SEED_RETRY_MS; every run resumes where the last one stopped.
+  const SEED_RETRIES = 2, SEED_RETRY_MS = 20_000;
+  const runSeed = (attempt) => {
+    let out = "";
+    const seed = spawn("node", ["--max-old-space-size=160", "node_modules/tsx/dist/cli.mjs", "lib/seed/run.ts"], {
+      cwd: "/srv/web", env: appEnv, stdio: ["ignore", "pipe", "inherit"],
+    });
+    seed.stdout.on("data", (d) => { process.stdout.write(d); out += d; });
+    seed.on("exit", async (c) => {
+      await syncNow();
+      if (c !== 0) {
+        if (attempt <= SEED_RETRIES) {
+          log(`seed failed (${c}); trying again in ${SEED_RETRY_MS / 1000} s (retry ${attempt}/${SEED_RETRIES}, it resumes where it stopped)`);
+          setTimeout(() => runSeed(attempt + 1), SEED_RETRY_MS);
+        } else {
+          log(`seed failed (${c}) after ${attempt} runs; it resumes on the next start`);
+        }
+        return;
+      }
+      const summary = out.slice(out.indexOf("Demo certificates"));
+      await pool.query(`INSERT INTO settings (key, value) VALUES ('seed:complete', now()::text), ('seed:output', $1)
+                        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [summary]);
+      log("seed finished and saved");
+    });
+  };
+  runSeed(1);
 }
