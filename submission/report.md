@@ -8,7 +8,7 @@
 | Contact email | gentian.voca@umib.net |
 | Code repository | https://github.com/VocaDev/blockjump-oic-2026 (private; access for the organisers) |
 | Demo video | [VIDEO LINK] |
-| Live demo | https://diplomark.onrender.com (Etherlink Shadownet; the free host sleeps, so the first visit can take a minute) |
+| Live demo | https://diplomark.onrender.com — runs on Etherlink Shadownet, whose public explorer is https://shadownet.explorer.etherlink.com (the free host sleeps, so the first visit can take a minute) |
 
 ## 1. Scope and features
 
