@@ -1,4 +1,4 @@
-# Ura local stack. `docker compose up -d` starts the local chain, the Compellio
+# Diplomark local stack. `docker compose up -d` starts the local chain, the Compellio
 # Registry (DCAP.Web), Postgres, Mailpit (:8025, the mail inbox), the web app (:3000) and a one-shot seed. Images are pinned by digest
 # (pulled 11 Dec 2026). Shadownet instead of the local chain: docker-compose.shadownet.yml (A9).
 # The browser reads the chain at http://localhost:8545; the server (web, seed) at http://chain:8545.
@@ -82,7 +82,7 @@ services:
       # Encrypts the schools' signing keys in Postgres. Demo default only: production MUST set its own (README).
       # Outgoing mail (school email codes) goes to the local Mailpit over its HTTP send API; production swaps in any email HTTP API.
       MAIL_API_URL: "${MAIL_API_URL:-http://mailpit:8025/api/v1/send}"
-      MAIL_FROM: "${MAIL_FROM:-no-reply@ura.local}"
+      MAIL_FROM: "${MAIL_FROM:-no-reply@diplomark.local}"
       URA_KEY_ENCRYPTION_KEY: "${URA_KEY_ENCRYPTION_KEY:-ura-demo-only-key-encryption-key-set-your-own-in-production}"
 
   seed:

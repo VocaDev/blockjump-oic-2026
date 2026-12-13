@@ -1,4 +1,4 @@
-// The Ura mark: a bridge arch whose keystone is a verified node. "Ura" means bridge in Albanian:
+// The Diplomark mark: a bridge arch whose keystone is a verified node (drawn when the product was called "Ura", Albanian for bridge):
 // the product bridges the institution that issues a diploma and anyone who needs to trust it.
 import { useId } from "react";
 

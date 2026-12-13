@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, ExternalLink, X } from "lucide-react";
 import type { BulkRow } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
+import { isCertCode } from "@/lib/verify/code";
 import { TONE, isRed, noteLine } from "@/components/verdict/labels";
 
 export function VerdictBadge({ v }: { v: BulkRow["verdict"] }) {
@@ -22,6 +23,10 @@ export function summary(rows: BulkRow[]) {
 
 /** Fixed English reasons older saved checks and input problems carry, mapped to translations. */
 const FIXED_REASON: Record<string, string> = {
+  "No Diplomark record for this code": "note.not_registered",
+  "Invalid Diplomark code": "emp.reason.invalid_code",
+  "Missing Diplomark code": "emp.reason.missing_code",
+  // saved checks from before the rename
   "No Ura record for this code": "note.not_registered",
   "Invalid Ura code": "emp.reason.invalid_code",
   "Missing Ura code": "emp.reason.missing_code",
@@ -74,7 +79,7 @@ export function RowsTable({ rows }: { rows: BulkRow[] }) {
               </td>
               <td data-label={t("emp.col.reasons")}>{reasonText(r, t, time)}</td>
               <td data-label="">
-                {/^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(r.code) && (
+                {isCertCode(r.code) && (
                   <Link className="vr-link" href={`/v/${r.code}`} target="_blank" rel="noopener">{t("emp.open")} <ExternalLink size={13} aria-hidden /></Link>
                 )}
               </td>

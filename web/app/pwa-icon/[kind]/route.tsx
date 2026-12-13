@@ -1,5 +1,5 @@
 // PWA icons, drawn once at build time (no binary files in the repo).
-// The Ura mark (bridge arch with a verified keystone) on midnight navy. maskable-512 keeps the mark inside the safe zone.
+// The Diplomark mark (bridge arch with a verified keystone) on midnight navy. maskable-512 keeps the mark inside the safe zone.
 import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";

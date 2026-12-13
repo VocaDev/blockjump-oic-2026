@@ -40,7 +40,7 @@ function viemReader(client: PublicClient, label: string, viaProxy: boolean): Cha
 /** ~4 s per call, at most one retry; probes (is the chain there at all?) use retryCount 0 so a dead chain answers in ~8 s at worst. */
 export function rpcReader(rpcUrl: string, viaProxy = false, retryCount = 1): ChainReader {
   const client = createPublicClient({ transport: http(rpcUrl, { retryCount, retryDelay: 250, timeout: 4_000 }) });
-  return viemReader(client, viaProxy ? `${rpcUrl} (Ura proxy)` : rpcUrl, viaProxy);
+  return viemReader(client, viaProxy ? `${rpcUrl} (Diplomark proxy)` : rpcUrl, viaProxy);
 }
 
 /**

@@ -1,4 +1,4 @@
-# Ura
+# Diplomark
 
 Review copy for Challenge 1, prepared 12 December 2026. Review with the team and replace the video field after filming.
 
@@ -10,15 +10,15 @@ Review copy for Challenge 1, prepared 12 December 2026. Review with the team and
 | Contact email | gentian.voca@umib.net |
 | Code repository | https://github.com/VocaDev/blockjump-oic-2026 |
 | Demo video | [Add shareable link after filming] |
-| Live demo | [Add the Render URL after the deploy, #72 (planned: https://ura-certificates.onrender.com)] |
+| Live demo | [Add the Render URL after the deploy, #72 (planned: https://diplomark.onrender.com)] |
 
 ## 1. Scope and features
 
-A genuine QR can be copied onto an altered certificate. An employer who follows the link needs to know both whether the award is current and whether the PDF submitted with the application is the file the school issued. Ura lets a school keep its own certificate design and give each graduate a printable PDF with a verification code. A graduate or employer can use it without a wallet.
+A genuine QR can be copied onto an altered certificate. An employer who follows the link needs to know both whether the award is current and whether the PDF submitted with the application is the file the school issued. Diplomark lets a school keep its own certificate design and give each graduate a printable PDF with a verification code. A graduate or employer can use it without a wallet.
 
-School staff issue one award or a class from a saved design and roster. Ura fills in each student’s details, adds a QR and registers each PDF individually. Staff can download the originals together or print a combined copy. For a previously issued PDF, the school can instead register the existing bytes and supply a separate verification link.
+School staff issue one award or a class from a saved design and roster. Diplomark fills in each student’s details, adds a QR and registers each PDF individually. Staff can download the originals together or print a combined copy. For a previously issued PDF, the school can instead register the existing bytes and supply a separate verification link.
 
-Ura uses Compellio DCAP.Web v0.0.9. Each school and each certificate has a versioned Tokenised Asset Record linked to a profile. Issuance sends a POST to the Registry. A certificate record contains the issuer reference, programme, claimed issue date, optional expiry, salted holder hash and SHA-256 fingerprint of the PDF. A correction or revocation sends a PUT. Ura serializes writes and then reads the version count and checksum back from the contract before reporting success.
+Diplomark uses Compellio DCAP.Web v0.0.9. Each school and each certificate has a versioned Tokenised Asset Record linked to a profile. Issuance sends a POST to the Registry. A certificate record contains the issuer reference, programme, claimed issue date, optional expiry, salted holder hash and SHA-256 fingerprint of the PDF. A correction or revocation sends a PUT. Diplomark serializes writes and then reads the version count and checksum back from the contract before reporting success.
 
 The public verifier hashes the downloaded record versions and compares them with the chain. Scanning a QR checks the record. Dropping the original PDF also checks the file. After a correction, an old PDF can still match an earlier version. A changed file can fail to match even when its printed QR opens a genuine record. Expiry and revocation are separate outcomes. If the chain cannot be reached, the verifier reports that it cannot complete the check.
 
@@ -32,7 +32,7 @@ Our first users are course administrators who prepare a graduating class and emp
 
 Kosovo’s National Qualifications Authority reported verifying and stamping about 8,017 certificates in 2022. This measures activity in accredited vocational certification. Employer inquiries and the addressable market for paid software have yet to be measured. Providers already have alternatives. Tectigon lets a verifier retrieve a certificate using a name and certificate ID. TenTen gives graduates a QR linking to award details. We would ask where staff still handle exceptions, old PDFs or corrections by hand. [AKK annual report, p. 37](https://akkks.rks-gov.net/wp-content/uploads/dokumentet/raportet-vjetore/2022/raporti-vjetor-2022.pdf#page=37) · [Tectigon](https://www.tectigonacademy.com/verify) · [TenTen](https://tenten.academy/certifikata)
 
-On 8 December 2026, UIBM expressed written interest in examining Ura and a possible integration for graduates after the competition. This is non-binding. Our first proposed pilot is one cohort with a school administrator and one employer. The team also has direct contacts through a former TecTigon student and a teammate currently taking a course. Neither course has committed to a pilot. We would ask who approves the budget and whether the provider would pay for a second cohort after seeing the results.
+On 8 December 2026, UIBM expressed written interest in examining Diplomark and a possible integration for graduates after the competition. This is non-binding. Our first proposed pilot is one cohort with a school administrator and one employer. The team also has direct contacts through a former TecTigon student and a teammate currently taking a course. Neither course has committed to a pilot. We would ask who approves the budget and whether the provider would pay for a second cohort after seeing the results.
 
 ## 3. Innovation and impact
 

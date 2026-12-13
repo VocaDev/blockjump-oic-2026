@@ -52,7 +52,7 @@ ok(certs.status === 200 && Array.isArray(certs.data) && certs.data.length === 4,
 
 const issue = { holderName: "Test Person", holderDob: "2000-01-01", programme: "Demo Course", grade: "10", issuedOn: "2026-12-12" };
 const issued = await call("POST", "/api/certs", { cookie: S, body: issue });
-ok(issued.status === 201 && /^URA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(issued.data.code) && issued.data.readBack === true, "POST /api/certs -> CertSummary", issued.data.code);
+ok(issued.status === 201 && /^DPM-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(issued.data.code) && issued.data.readBack === true, "POST /api/certs -> CertSummary", issued.data.code);
 const failIssue = await call("POST", "/api/certs", {
   cookie: S,
   body: { holderName: "Fail Test", holderDob: "2000-01-01", programme: "Demo Course", grade: "10", issuedOn: "2026-12-12" },

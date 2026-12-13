@@ -1,5 +1,5 @@
 // Read-only JSON-RPC pass-through to the chain (plan §2): the verify page falls back to it when the
-// RPC blocks the browser (CORS). The page then says "chain read via Ura proxy" in the Advanced panel.
+// RPC blocks the browser (CORS). The page then says "chain read via Diplomark proxy" in the Advanced panel.
 // Only the read methods the verifier uses are forwarded; no writes, no batches.
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, readJson } from "@/lib/api/server";

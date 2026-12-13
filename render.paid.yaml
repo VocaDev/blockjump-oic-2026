@@ -1,7 +1,7 @@
 # Paid setup (private Registry service + disk). The free setup is render.yaml.
 services:
   - type: pserv
-    name: ura-registry
+    name: diplomark-registry
     runtime: image
     image:
       url: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
@@ -24,7 +24,7 @@ services:
         value: "127823"
 
   - type: web
-    name: ura-certificates
+    name: diplomark
     runtime: node
     region: frankfurt
     plan: 0.5c-512mb
@@ -44,7 +44,7 @@ services:
         generateValue: true
       - key: REGISTRY_HOSTPORT
         fromService:
-          name: ura-registry
+          name: diplomark-registry
           type: pserv
           property: hostport
       - key: REQUIRE_PUBLIC_VERIFY_BASE

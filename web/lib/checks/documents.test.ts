@@ -18,7 +18,7 @@ describe("employer document checks", () => {
   afterAll(() => vi.unstubAllGlobals());
 
   it("distinguishes codes in prose or encoded links from ordinary text", () => {
-    expect(referenceCodes("Ura code here. https://example.invalid/v/ura%2D7k2m%2D9qxd and URA- AB12 - CD34")).toEqual([A, B]);
+    expect(referenceCodes("Diplomark code here. https://example.invalid/v/ura%2D7k2m%2D9qxd and URA- AB12 - CD34")).toEqual([A, B]);
   });
 
   it("reads Word codes split over styled runs and hidden hyperlink destinations", () => {

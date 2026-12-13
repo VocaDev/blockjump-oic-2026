@@ -51,9 +51,9 @@ export function DesignPicker({ selected, onSelect, onEditChange }: { selected: s
     let live = true;
     const timer = setTimeout(() => {
       renderCertificatePdf({
-        code: "URA-DEMO-DEMO", holderName: "BlockChainers", programme: "Nursing Assistant (Level 4)",
+        code: "DPM-DEMO-DEMO", holderName: "BlockChainers", programme: "Nursing Assistant (Level 4)",
         grade: "9", issuedOn: "2026-12-12", expiresOn: "2028-12-12", issuerName: "Universiteti Isa Boletini",
-        verifyUrl: window.location.origin + "/v/URA-DEMO-DEMO",
+        verifyUrl: window.location.origin + "/v/DPM-DEMO-DEMO",
       }, { background, layout }).then(bytes => {
         if (live) setPreview({ bytes, version: ++version.current });
       }).catch(e => { if (live) { setPreview(null); setError(errorText(e)); } });
@@ -120,7 +120,7 @@ export function DesignPicker({ selected, onSelect, onEditChange }: { selected: s
     <h2 className="u-h2" style={{ marginBottom: 14 }}>{L("Modeli i certifikatës", "Certificate design")}</h2>
     {!draft ? <div className="u-row">
       <select className="u-input" style={{ maxWidth: 350 }} aria-label={L("Modeli i certifikatës", "Certificate design")} value={selected} disabled={busy} onChange={e => onSelect(e.target.value, items.find(item => item.id === e.target.value))}>
-        <option value="">{L("Modeli standard Ura", "Standard Ura design")}</option>
+        <option value="">{L("Modeli standard Diplomark", "Standard Diplomark design")}</option>
         {items.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
       <button className="u-btn ghost small" disabled={busy} onClick={() => { setError(""); setDraft({ name: "", background: null, layout: defaultLayout }); }}>{L("Shto model PDF", "Add PDF design")}</button>

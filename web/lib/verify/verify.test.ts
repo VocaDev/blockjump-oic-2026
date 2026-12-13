@@ -382,7 +382,7 @@ describe("A2 go/no-go fixture (real chain checksums from 11 Dec)", () => {
     for (const v of fx.versions) expect(sha(v.raw)).toBe(v.chainChecksum);
   });
 
-  it("the go/no-go payloads match the chain but lack Ura certificate identity", async () => {
+  it("the go/no-go payloads match the chain but lack Diplomark certificate identity", async () => {
     const chain = new FakeChain();
     chain.add(fx.contract, fx.versions.map((v) => ({ raw: v.raw, blockNumber: v.blockNumber, blockTime: v.blockTime, checksum: v.chainChecksum })));
     const iss = addr(0xb2);

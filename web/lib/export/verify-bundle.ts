@@ -1,4 +1,4 @@
-// Check a downloaded bundle or exported index without running Ura, Postgres or the Registry.
+// Check a downloaded bundle or exported index without running Diplomark, Postgres or the Registry.
 import { readFile } from "node:fs/promises";
 import { rpcReader } from "@/lib/verify/chain";
 import { isRecord } from "@/lib/verify/source";

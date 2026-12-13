@@ -5,8 +5,8 @@ export const MAX_ROWS = 500;
 export const MAX_FILES = 20;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const ISSUE_TEXT: Record<CheckIssue, string> = {
-  no_reference: "No readable Ura code or verification link was found.",
-  no_fingerprint: "No Ura record was found for these exact PDF bytes or its readable references.",
+  no_reference: "No readable Diplomark code or verification link was found.",
+  no_fingerprint: "No Diplomark record was found for these exact PDF bytes or its readable references.",
   unsupported: "Choose a CSV, DOCX, XLSX or PDF file.",
   unreadable: "The document could not be read. Check its format or remove password protection.",
   too_large: "The file exceeds the 10 MB limit.",
@@ -37,7 +37,7 @@ export function inputProblem(input: CheckInput, row: number): BulkRow | null {
     return { row, code, holderName, source, pdfSha256, issue, nameMatch: null, verdict, reasons: [ISSUE_TEXT[issue]] };
   }
   if (looksLikeCode(raw)) return null;
-  return { row, code, holderName, source, pdfSha256, verdict: "error", nameMatch: null, reasons: [raw.trim() ? "Invalid Ura code" : "Missing Ura code"] };
+  return { row, code, holderName, source, pdfSha256, verdict: "error", nameMatch: null, reasons: [raw.trim() ? "Invalid Diplomark code" : "Missing Diplomark code"] };
 }
 
 export function inputCsv(rows: CheckInput[]): string {

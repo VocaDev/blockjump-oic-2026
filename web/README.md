@@ -1,4 +1,4 @@
-# Ura web app (A1: scaffold, API types, client, mock API)
+# Diplomark web app (A1: scaffold, API types, client, mock API)
 
 Plan, API contract and task owners: [`docs/PLAN-MVP.md`](../docs/PLAN-MVP.md). This is A1 ([#9](https://github.com/VocaDev/blockjump-oic-2026/issues/9)).
 

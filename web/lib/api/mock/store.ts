@@ -20,7 +20,7 @@ import checksJson from "./checks.json";
 import auditJson from "./audit.json";
 import { dataRows } from "@/lib/checks/csv";
 import { inputCsv, inputProblem } from "@/lib/checks/input";
-import { normCode as normalizeReference } from "@/lib/verify/code";
+import { CODE_PREFIX, normCode as normalizeReference } from "@/lib/verify/code";
 import type { Note } from "@/lib/verify/types";
 import type {
   AuditAction,
@@ -84,10 +84,11 @@ export function store(): Store {
 
 export const ROLES: Role[] = ["accreditor", "issuer_admin", "issuer_staff", "verifier"];
 
-/** `ura 7k2m 9qxd` → `URA-7K2M-9QXD` (same rule T3 uses on the input field). */
+/** `dpm 7k2m 9qxd` → `DPM-7K2M-9QXD`; the older URA- codes keep their prefix (same rule T3 uses on the input field). */
 export function normCode(raw: string): string {
   const s = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return s.length === 11 && s.startsWith("URA") ? `URA-${s.slice(3, 7)}-${s.slice(7)}` : raw.trim().toUpperCase();
+  const m = /^(DPM|URA)([A-Z0-9]{4})([A-Z0-9]{4})$/.exec(s);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : raw.trim().toUpperCase();
 }
 /** NFD, strip accents, lowercase, collapse spaces (plan §3). */
 export const normName = (s: string) =>
@@ -182,7 +183,7 @@ export async function issueCert(user: Me, body: IssueCertBody, template?: PdfTem
   let code: string;
   do {
     const r = randomBytes(8).toString("hex").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    code = `URA-${r.slice(0, 4)}-${r.slice(4, 8)}`;
+    code = `${CODE_PREFIX}-${r.slice(0, 4)}-${r.slice(4, 8)}`;
   } while (s.records[code]);
   const tarId = tarHex();
   const verifyUrl = `${process.env.NEXT_PUBLIC_VERIFY_BASE || "http://localhost:3000"}/v/${code}`;
@@ -300,7 +301,7 @@ export function bulkCheck(user: Me, batch: string | CheckInput[]): SavedCheck {
     const code = normalizeReference(entry.code);
     const base = { ...entry, row: i + 1, code };
     const rec = s.records[code];
-    if (!rec) return { ...base, verdict: "unregistered", reasons: ["No Ura record for this code"], notes: [{ key: "not_registered" }], nameMatch: null };
+    if (!rec) return { ...base, verdict: "unregistered", reasons: ["No Diplomark record for this code"], notes: [{ key: "not_registered" }], nameMatch: null };
     const { verdict, reasons } = mockVerdict(rec);
     const cert = s.certs.find((c) => c.summary.code === code);
     const nameMatch = cert && entry.holderName.trim() ? normName(cert.summary.holderName) === normName(entry.holderName) : null;

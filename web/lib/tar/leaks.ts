@@ -18,7 +18,7 @@ const OPAQUE: Record<string, (v: string) => boolean> = {
   public_key: (v) => b64Bytes(v) === 91,
   "@context": TAR_ID,
   issuerTar: TAR_ID,
-  code: re(/^URA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/),
+  code: re(/^(DPM|URA)-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/), // URA- = issued before the rename
 };
 /** Field names that would mean personal data, whatever their value. */
 const PERSONAL_KEY = /name.*holder|holder.*name|birth|dob|grade|personal|idnumber|nationalid/i;

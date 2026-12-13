@@ -1,6 +1,6 @@
 // Refreshes the real screenshots on the landing page (web/public/landing/*.webp, #87).
 // Needs: the stack with seed data (`docker compose up -d`), the web app on :3000, Playwright, and Python with Pillow.
-//   node scripts/landing-shots.mjs URA-XXXX-XXXX     (a "valid" code from `docker compose logs seed`)
+//   node scripts/landing-shots.mjs DPM-XXXX-XXXX     (a "valid" code from `docker compose logs seed`)
 // Phone: /v/<code> at 375 x 750 css px, 2x. Laptop: /v/<code> and the school dashboard (admin@college-a.demo) at 1440 x 900.
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";

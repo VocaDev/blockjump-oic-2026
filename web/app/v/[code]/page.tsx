@@ -1,4 +1,4 @@
-// T1/T5 (Tringa): /v/URA-XXXX-XXXX, the page the QR code opens.
+// T1/T5 (Tringa): /v/DPM-XXXX-XXXX, the page the QR code opens.
 import { CodePage } from "./CodePage";
 import { APP_NAME } from "@/lib/brand";
 

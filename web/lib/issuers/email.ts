@@ -147,10 +147,10 @@ export function checkCode(state: CodeState | null, email: string, typed: unknown
 
 export function codeEmail(code: string, school: string): { subject: string; text: string } {
   return {
-    subject: "Ura: your school email verification code",
+    subject: "Diplomark: your school email verification code",
     text:
-      `Your Ura verification code for ${school} is ${code}\n\n` +
+      `Your Diplomark verification code for ${school} is ${code}\n\n` +
       `It expires in 15 minutes. If you did not ask for it, ignore this email.\n\n` +
-      `Kodi juaj i verifikimit në Ura për ${school} është ${code}. Skadon pas 15 minutash.\n`,
+      `Kodi juaj i verifikimit në Diplomark për ${school} është ${code}. Skadon pas 15 minutash.\n`,
   };
 }

@@ -65,7 +65,7 @@ export function Landing() {
                 <label htmlFor="code" className="u-sr">{L("Kodi i certifikatës", "Certificate code")}</label>
                 <div className="h-field">
                   <Search size={18} aria-hidden />
-                  <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder={L("Shkruani kodin, p.sh. URA-7K2M-9QXD", "Enter the code, e.g. URA-7K2M-9QXD")} autoComplete="off" spellCheck={false} aria-invalid={err ? true : undefined} aria-describedby="code-hint" />
+                  <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder={L("Shkruani kodin, p.sh. DPM-7K2M-9QXD", "Enter the code, e.g. DPM-7K2M-9QXD")} autoComplete="off" spellCheck={false} aria-invalid={err ? true : undefined} aria-describedby="code-hint" />
                 </div>
                 <button className="u-btn primary lg" type="submit">{L("Verifiko", "Verify")}<ArrowRight size={17} className="arrow" aria-hidden /></button>
               </form>
@@ -106,7 +106,7 @@ export function Landing() {
                 <span className="w-n">{L("Hapi 1", "Step 1")}</span>
                 <span className="w-ic"><Building2 size={22} aria-hidden /></span>
                 <h3>{L("Institucioni lëshon", "The institution issues")}</h3>
-                <p>{L("Një nga një ose me CSV. Ura e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or by CSV. Ura registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
+                <p>{L("Një nga një ose me CSV. Diplomark e regjistron certifikatën në Compellio Registry dhe e lexon përsëri nga zinxhiri para se ta quajë të suksesshme.", "One by one or by CSV. Diplomark registers the certificate on the Compellio Registry and reads it back from the chain before calling it a success.")}</p>
               </li>
               <li data-reveal>
                 <span className="w-n">{L("Hapi 2", "Step 2")}</span>
@@ -148,7 +148,7 @@ export function Landing() {
               <article className="s-card" data-reveal>
                 <span className="s-ic"><Fingerprint size={20} aria-hidden /></span>
                 <h3>{L("Verifikim në pajisjen tuaj", "Verified on your device")}</h3>
-                <p>{L("Shfletuesi e lexon zinxhirin vetë. Ura nuk është burim besimi; edhe një server i komprometuar nuk mund ta kalojë një falsifikim.", "Your browser reads the chain itself. Ura is not the source of trust; even a compromised server cannot pass a forgery.")}</p>
+                <p>{L("Shfletuesi e lexon zinxhirin vetë. Diplomark nuk është burim besimi; edhe një server i komprometuar nuk mund ta kalojë një falsifikim.", "Your browser reads the chain itself. Diplomark is not the source of trust; even a compromised server cannot pass a forgery.")}</p>
               </article>
               <article className="s-card" data-reveal>
                 <span className="s-ic"><CalendarCheck size={20} aria-hidden /></span>
