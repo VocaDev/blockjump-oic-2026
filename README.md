@@ -24,9 +24,9 @@ Open [local sign-in](http://localhost:3000/login) and choose **School or course*
 | `admin@college-b.demo` / `staff@college-b.demo` | issuer (Demo College B, suspended by the seed) | `/issuer` with a warning banner |
 | `admin@college-c.demo` / `staff@college-c.demo` | issuer (Demo College C, verified but not accredited) | `/issuer`: issues like College A, without an accreditation badge |
 | `accreditor@demo.ura` | accreditor | `/accreditor`: suspend / re-accredit an issuer |
-| `hr@employer.demo` | employer (verifier) | `/employer`: bulk CSV check, saved checks, activity log |
+| `hr@employer.demo` | employer (verifier) | `/employer`: bulk check from an Excel file, saved checks, activity log |
 
-The public check needs no login: **http://localhost:3000/v** (type one of the codes printed by `docker compose logs seed`; they are random per clone, and lowercase with spaces such as `ura ab12 cd34` is accepted) or scan a certificate's QR.
+The public check needs no login: **http://localhost:3000/v** (type one of the codes printed by `docker compose logs seed`; they are random per clone, and lowercase with spaces such as `dpm ab12 cd34` is accepted; the older `URA-` codes work too) or scan a certificate's QR.
 Registry Swagger: http://localhost:6060/swagger.
 
 **Rate limits and `TRUSTED_PROXY_HOPS`.** Sign-in allows 5 wrong attempts per email and client address per 15 minutes, and 20 per email whatever the address (then `429`). The name check on `/v/<code>` is limited per code and address. The client address comes from `x-forwarded-for`, which is only trustworthy behind your own proxy: set `TRUSTED_PROXY_HOPS=1` behind one proxy (Render), and `0` when the web port is exposed directly (a client can then send any header; the limits fall back to per email and per code). Default: 1. See `.env.example`.
@@ -61,8 +61,8 @@ CI (`.github/workflows/smoke.yml`) runs all of these on every push.
 | Public verify `/v/[code]`: browser re-hashes every version, reads `totalVersions`, `getChecksum`, `owner` and the `Updated` event block time; 5 verdicts (valid, changed, revoked, forged, not accredited on the day); PDF drop; Advanced panel; sq/en/de | **Works** (T1–T5) |
 | "Valid on the day": issuer status taken from the last ISSUER version recorded at or before the certificate's first version | **Works** (T2, seed B1/B2) |
 | Login with seeded accounts, sessions in Postgres, 4 roles; demo-login buttons with `DEMO_MODE=1` | **Works** (A6) |
-| Employer bulk CSV check (same engine on the server), name match, saved checks, audit log | **Works** (A8, T6) |
-| Issuer CSV bulk issue | **Works** (F6) |
+| Employer bulk check from Excel, spreadsheet, Word or PDF files (same engine on the server), name match, saved checks, audit log | **Works** (A8, T6) |
+| Issuer bulk issue from an Excel or spreadsheet file (.xlsx or .csv) | **Works** (F6) |
 | Evidence bundle download (`/api/bundle/:code`) and its check on `/v`; public index export for a hosted page (`scripts/export-public.mjs`) | **Works** (A11) |
 | Read-only `/api/rpc` pass-through when an RPC blocks the browser (labelled "via Diplomark proxy") | **Works** |
 | `NEXT_PUBLIC_API_MOCK=1`: the UI runs on JSON mocks with a pretend chain (yellow banner says so) | **Mocked**: development only, never in the demo |

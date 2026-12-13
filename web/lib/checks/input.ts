@@ -7,12 +7,12 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const ISSUE_TEXT: Record<CheckIssue, string> = {
   no_reference: "No readable Diplomark code or verification link was found.",
   no_fingerprint: "No Diplomark record was found for these exact PDF bytes or its readable references.",
-  unsupported: "Choose a CSV, DOCX, XLSX or PDF file.",
+  unsupported: "Choose an Excel, Word or PDF file (.xlsx, .csv, .docx, .pdf).",
   unreadable: "The document could not be read. Check its format or remove password protection.",
   too_large: "The file exceeds the 10 MB limit.",
   too_complex: "The document exceeds the extraction limit.",
   lookup_failed: "The fingerprint lookup is unavailable. Retry the check.",
-  no_code_column: "The CSV needs a `code` column: first line `code,holder_name`.",
+  no_code_column: "The file needs a `code` column: the first row must be code, holder_name.",
 };
 
 export class DocumentIssue extends Error {

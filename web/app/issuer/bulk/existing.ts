@@ -21,14 +21,16 @@ export type PdfRow = {
 export type Mapped = { holderName: string; holderDob: string; programme?: string; grade?: string; issuedOn?: string };
 export type FileState = { state: "waiting" | "running" | "done" | "error"; cert?: CertSummary; message?: string };
 
-export const MAPPING_EXAMPLE =
-  "file_name,holder_name,holder_dob\n" +
-  "arta-k.pdf,Arta K.,2001-04-12\n" +
-  "blerim-s.pdf,Blerim S.,1999-09-30\n";
+export const MAPPING_ROWS: string[][] = [
+  ["file_name", "holder_name", "holder_dob"],
+  ["arta-k.pdf", "Arta K.", "2001-04-12"],
+  ["blerim-s.pdf", "Blerim S.", "1999-09-30"],
+];
+export const MAPPING_EXAMPLE = MAPPING_ROWS.map((r) => r.join(",")).join("\n") + "\n";
 
 const key = (name: string) => name.trim().toLowerCase();
 
-/** CSV: file_name, holder_name, holder_dob (+ optional programme, grade, issued_on). Unknown columns are ignored. */
+/** A table (Excel or text): file_name, holder_name, holder_dob (+ optional programme, grade, issued_on). Unknown columns are ignored. */
 export function parseMapping(text: string): { map: Map<string, Mapped>; error?: string } {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim() !== "");
   const head = (lines[0] ? splitLine(lines[0]) : []).map((h) => h.toLowerCase());

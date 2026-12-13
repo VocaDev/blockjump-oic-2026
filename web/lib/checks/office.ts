@@ -125,3 +125,48 @@ export function workbookRows(bytes: Uint8Array): CheckInput[] {
   }
   return result;
 }
+
+const csvCell = (v: string) => (/[",;\r\n]/.test(v) || v !== v.trim() ? `"${v.replace(/"/g, '""')}"` : v);
+/** Excel stores a date as a day count since 1899-12-30. */
+function serialToIso(value: string): string {
+  if (!/^\d{1,7}(?:\.\d+)?$/.test(value)) return value;
+  const days = Math.floor(Number(value));
+  if (days < 1 || days > 2_958_465) return value;
+  return new Date(Date.UTC(1899, 11, 30) + days * 86_400_000).toISOString().slice(0, 10);
+}
+const DATE_COLUMNS = new Set(["holder_dob", "dob", "issued_on", "expires_on"]);
+
+/**
+ * The first worksheet of an .xlsx as CSV text, so a school's spreadsheet goes through the same code as a CSV file.
+ * Cells that Excel stores as dates become YYYY-MM-DD in the date columns (holder_dob, issued_on, expires_on).
+ */
+export function workbookCsv(bytes: Uint8Array): string {
+  const parts = officeParts(bytes, /^xl\/(?:workbook\.xml|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/);
+  if (!parts.has("xl/workbook.xml")) throw new DocumentIssue("unreadable");
+  const shared = parts.get("xl/sharedStrings.xml");
+  const strings = shared ? elements(xml(shared), "si").map(si => texts(si, "t")) : [];
+  const sheetPath = [...parts.keys()].filter(p => /^xl\/worksheets\/[^/]+\.xml$/.test(p)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }))[0];
+  if (!sheetPath) throw new DocumentIssue("unreadable");
+  const table: string[][] = [];
+  let cells = 0;
+  for (const row of elements(xml(parts.get(sheetPath)), "row")) {
+    const values: string[] = [];
+    let next = 0;
+    for (const cell of elements(row, "c")) {
+      if (++cells > 30_000) throw new DocumentIssue("too_complex");
+      const ref = cell.getAttribute("r") ?? "";
+      const col = ref ? column(ref) : next;
+      next = col + 1;
+      if (col < 0 || col >= 200) throw new DocumentIssue("unreadable");
+      const v = texts(cell, "v");
+      const type = cell.getAttribute("t");
+      values[col] = (type === "s" ? strings[Number(v)] ?? "" : type === "inlineStr" ? texts(cell, "t") : v).trim();
+    }
+    const dense = Array.from(values, v => v ?? "");
+    if (dense.some(v => v !== "")) table.push(dense);
+  }
+  if (!table.length) throw new DocumentIssue("unreadable");
+  const header = table[0].map(h => h.toLowerCase());
+  const dates = header.map(h => DATE_COLUMNS.has(h));
+  return table.map((r, i) => r.map((v, c) => csvCell(i > 0 && dates[c] ? serialToIso(v) : v)).join(",")).join("\n") + "\n";
+}

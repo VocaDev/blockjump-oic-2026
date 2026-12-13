@@ -9,7 +9,9 @@ import { Spinner } from "../_ui/components";
 import { errorText } from "../_ui/hooks";
 import { Progress } from "../_ui/kit";
 import { useLang } from "../_ui/lang";
-import { MAPPING_EXAMPLE, MAX_FILES, applyMapping, parseMapping, problems, registerAll, type Defaults, type FileState, type PdfRow } from "./existing";
+import { downloadXlsx } from "@/lib/checks/xlsx-write";
+import { TABLE_ACCEPT, tableProblem, tableText } from "./read-table";
+import { MAPPING_ROWS, MAX_FILES, applyMapping, parseMapping, problems, registerAll, type Defaults, type FileState, type PdfRow } from "./existing";
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 
@@ -46,7 +48,9 @@ export function ExistingPdfs() {
   }
   async function takeMapping(f: File | undefined) {
     if (!f) return;
-    const { map, error } = parseMapping(await f.text());
+    let text: string;
+    try { text = await tableText(f); } catch { return setNote(tableProblem()); }
+    const { map, error } = parseMapping(text);
     if (error) return setNote(error);
     setRows((cur) => applyMapping(cur, map));
     setNote(L(`Lista u lexua: ${map.size} emra.`, `Mapping read: ${map.size} names.`));
@@ -61,8 +65,6 @@ export function ExistingPdfs() {
     if (res.failed) toast.warning(L(`U regjistruan ${res.done}, dështuan ${res.failed}`, `${res.done} registered, ${res.failed} failed`));
     else toast.success(L(`U regjistruan ${res.done} PDF`, `${res.done} PDFs registered`));
   }
-
-  const csvHref = `data:text/csv;charset=utf-8,${encodeURIComponent(MAPPING_EXAMPLE)}`;
 
   return (
     <div className="u-card" style={{ marginBottom: 0 }}>
@@ -86,9 +88,9 @@ export function ExistingPdfs() {
               <input className="u-input" type="date" max={today()} value={d.issuedOn} disabled={running} onChange={(e) => setD({ ...d, issuedOn: e.target.value })} /></label>
             <label className="u-field"><span>{L("Nota (opsionale)", "Grade (optional)")}</span>
               <input className="u-input" value={d.grade} disabled={running} maxLength={20} onChange={(e) => setD({ ...d, grade: e.target.value })} /></label>
-            <div className="u-field"><span>{L("Skedar emrash (CSV, opsional)", "Names file (CSV, optional)")}</span>
-              <input type="file" accept=".csv,text/csv" disabled={running} onChange={(e) => { void takeMapping(e.target.files?.[0]); e.target.value = ""; }} />
-              <a className="u-link" href={csvHref} download="diplomark-pdf-emrat.csv">{L("Shembull", "Example")}</a></div>
+            <div className="u-field"><span>{L("Skedar emrash (Excel, opsional)", "Names file (Excel, optional)")}</span>
+              <input type="file" accept={TABLE_ACCEPT} disabled={running} onChange={(e) => { void takeMapping(e.target.files?.[0]); e.target.value = ""; }} />
+              <a className="u-link" href="#example" onClick={(e) => { e.preventDefault(); downloadXlsx("diplomark-pdf-emrat.xlsx", MAPPING_ROWS); }}>{L("Shkarko shembullin (Excel)", "Download example (Excel)")}</a></div>
           </div>
 
           <div className="u-row" style={{ marginBottom: 10 }}>

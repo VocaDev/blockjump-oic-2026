@@ -73,7 +73,7 @@ export async function checkRow(
 
 export async function bulkCheck(d: Deps, user: Me, batch: string | CheckInput[], chain: ChainReader = rpcReader(serverRpcUrl())): Promise<BulkCheckResult> {
   const input = typeof batch === "string" ? dataRows(batch) : batch;
-  if (input.length === 0) throw new HttpError(400, "bad_request", "csv (code,holder_name) has no rows");
+  if (input.length === 0) throw new HttpError(400, "bad_request", "The list has no rows (columns: code, holder_name)");
   if (input.length > MAX_ROWS) throw new HttpError(400, "too_many_rows", `At most ${MAX_ROWS} rows`);
   const rows = await mapLimit(input, PARALLEL, (x, i) => checkRow(d, chain, i + 1, x));
   const checkId = "chk-" + randomBytes(6).toString("hex");

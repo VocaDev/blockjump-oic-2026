@@ -11,7 +11,9 @@ import { NotAccreditedBanner } from "../_ui/NotAccreditedBanner";
 import { useOwnIssuer } from "../_ui/useOwnIssuer";
 import { DropZone, PageHeader, Progress, Stepper } from "../_ui/kit";
 import { useLang } from "../_ui/lang";
-import { CSV_EXAMPLE, CSV_HEADER, parseCsv, type CsvRow } from "./csv";
+import { downloadXlsx } from "@/lib/checks/xlsx-write";
+import { CSV_EXAMPLE, CSV_HEADER, EXAMPLE_ROWS, parseCsv, type CsvRow } from "./csv";
+import { TABLE_ACCEPT, tableProblem, tableText } from "./read-table";
 import { DesignPicker } from "../_ui/DesignPicker";
 import { Roster } from "./Roster";
 import { BatchDownloads } from "./BatchDownloads";
@@ -45,7 +47,8 @@ export default function BulkIssuePage() {
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    const t = await file.text();
+    let t: string;
+    try { t = await tableText(file); } catch { setRows(null); setParseErr(tableProblem()); return; }
     setText(t); preview(t);
   }
 
@@ -88,7 +91,7 @@ export default function BulkIssuePage() {
       <PageHeader
         title={L("Certifikatat e klasës", "Class certificates")}
         sub={L("Zgjidhni modelin e shkollës dhe listën e klasës. Çdo nxënës merr një PDF me kodin e vet të verifikimit.", "Choose the school’s design and enter a class roster. Each student receives a PDF with an individual verification code.")}
-        actions={<a className="u-btn ghost" href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_EXAMPLE)}`} download="diplomark-shabllon.csv"><Download size={16} aria-hidden /> {L("Shembull CSV", "CSV example")}</a>}
+        actions={<button type="button" className="u-btn ghost" onClick={() => downloadXlsx("diplomark-shabllon.xlsx", EXAMPLE_ROWS)}><Download size={16} aria-hidden /> {L("Shkarko shembullin (Excel)", "Download example (Excel)")}</button>}
       />
       <NotAccreditedBanner issuer={issuer} />
       <fieldset hidden={mode === "pdfs"} disabled={!!rows} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -96,7 +99,7 @@ export default function BulkIssuePage() {
       </fieldset>
       {!rows && !editingDesign && <div className="u-actions" style={{ marginBottom: 14 }}>
         <button className={mode === "roster" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "roster"} onClick={() => { setMode("roster"); setParseErr(""); }}>{L("Lista e klasës", "Class roster")}</button>
-        <button className={mode === "csv" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "csv"} onClick={() => { setMode("csv"); setParseErr(""); }}>{L("Importo CSV", "Import CSV")}</button>
+        <button className={mode === "csv" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "csv"} onClick={() => { setMode("csv"); setParseErr(""); }}>{L("Importo nga Excel", "Import from Excel")}</button>
         <button className={mode === "pdfs" ? "u-btn" : "u-btn ghost"} aria-pressed={mode === "pdfs"} onClick={() => { setMode("pdfs"); setParseErr(""); }}>{L("Regjistro PDF ekzistuese", "Register existing PDFs")}</button>
       </div>}
       <div hidden={!!rows || editingDesign || mode !== "roster"}>
@@ -108,10 +111,10 @@ export default function BulkIssuePage() {
       {!rows && !editingDesign && mode === "csv" && (
         <div className="u-split">
           <div className="u-card" style={{ marginBottom: 0 }}>
-            <DropZone accept=".csv,text/csv" disabled={running} onFile={onFile} title={L("Tërhiqni skedarin CSV këtu ose klikoni për ta zgjedhur", "Drop a CSV file here or click to choose one")} hint={L(`Deri në ${MAX_ROWS} rreshta. Kolonat: ${CSV_HEADER.join(", ")}. Opsionale: expires_on.`, `Up to ${MAX_ROWS} rows. Columns: ${CSV_HEADER.join(", ")}. Optional: expires_on.`)} />
+            <DropZone accept={TABLE_ACCEPT} disabled={running} onFile={onFile} title={L("Tërhiqni skedarin Excel ose tabelën këtu, ose klikoni për ta zgjedhur", "Drop an Excel or spreadsheet file here, or click to choose one")} hint={L(`.xlsx ose .csv. Deri në ${MAX_ROWS} rreshta. Kolonat: ${CSV_HEADER.join(", ")}. Opsionale: expires_on.`, `.xlsx or .csv. Up to ${MAX_ROWS} rows. Columns: ${CSV_HEADER.join(", ")}. Optional: expires_on.`)} />
             <div className="u-sep">{L("ose ngjiteni", "or paste it")}</div>
-            <label className="u-field"><span className="u-sr">{L("Teksti CSV", "CSV text")}</span>
-              <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={6} placeholder={CSV_EXAMPLE} aria-label={L("Teksti CSV", "CSV text")} />
+            <label className="u-field"><span className="u-sr">{L("Ngjitni rreshtat", "Paste the rows")}</span>
+              <textarea className="u-textarea u-mono" value={text} onChange={(e) => setText(e.target.value)} disabled={running} rows={6} placeholder={CSV_EXAMPLE} aria-label={L("Ngjitni rreshtat", "Paste the rows")} />
             </label>
             <div className="u-actions">
               <button className="u-btn" onClick={() => preview(text)} disabled={running || !text.trim()}><ListChecks size={16} aria-hidden /> {L("Shiko paraprakisht", "Preview")}</button>
