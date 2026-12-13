@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diplomark video intro (7 s)</title>
+<!--
+  Intro clip, 1920x1080, 7 s. Illustrated, generic: no real school, person or institution.
+  Hand passes a fake diploma across a desk -> big red X -> Diplomark logo + tagline.
+  Plain HTML/CSS, no libraries. Open it in a browser to watch it live; render.py turns it into MP4.
+  The logo is a copy of web/components/brand/Mark.tsx (the 40 px drawing). The tagline is the landing page hero line.
+-->
+<style>
+@font-face{font-family:Geist;src:url("../../../web/app/fonts/Geist-Variable.woff2");font-weight:100 900}
+@font-face{font-family:"Source Serif 4";src:url("../../../web/app/fonts/SourceSerif4-Variable.woff2");font-weight:200 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070b1f}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Geist,"Segoe UI",sans-serif;
+  background:radial-gradient(900px 600px at 50% 48%,#1b2a6b 0%,#0b1233 55%,#070b1f 100%)}
+.abs{position:absolute}
+.ease{animation-timing-function:cubic-bezier(.45,.05,.25,1)}
+
+/* ---------- scene (desk) ---------- */
+#scene{inset:0;position:absolute;background:linear-gradient(180deg,#1c2551 0%,#131a3b 100%);
+  animation:sceneOut .6s 5.0s both linear}
+@keyframes sceneOut{from{opacity:1}to{opacity:0}}
+#mat{left:210px;top:190px;width:1500px;height:700px;border-radius:44px;background:#222c5b;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 2px rgba(143,178,255,.12)}
+#lamp{left:-200px;top:-200px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(143,178,255,.16),rgba(143,178,255,0) 65%)}
+
+/* diploma */
+#dip{left:700px;top:360px;width:520px;height:360px;border-radius:10px;background:#f6efdc;
+  box-shadow:0 24px 50px rgba(0,0,0,.4);
+  animation:dipA 2.2s .2s both, dipB 1.2s 2.4s forwards;animation-timing-function:cubic-bezier(.45,.05,.25,1)}
+#dip .frame{position:absolute;inset:14px;border:3px double #c9a24b;border-radius:6px}
+#dip h1{position:absolute;left:0;right:0;top:46px;text-align:center;font:700 40px "Source Serif 4",Georgia,serif;letter-spacing:.14em;color:#6b5a2a}
+#dip h2{position:absolute;left:0;right:0;top:100px;text-align:center;font:400 italic 22px "Source Serif 4",Georgia,serif;color:#8a7843}
+#dip .name{position:absolute;left:90px;right:90px;top:172px;text-align:center;font:600 34px "Source Serif 4",Georgia,serif;color:#3d3317;border-bottom:2px solid #c9a24b;padding-bottom:8px}
+#dip .ln{position:absolute;left:110px;right:110px;height:8px;border-radius:4px;background:#d9cfae}
+#dip .seal{position:absolute;right:48px;bottom:34px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8c76a,#b8902f);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+#dip .seal::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+#dip .sig{position:absolute;left:96px;bottom:46px;width:150px;height:44px}
+@keyframes dipA{from{transform:translateX(-1300px)}to{transform:translateX(-140px)}}
+@keyframes dipB{from{transform:translateX(-140px)}to{transform:translateX(300px)}}
+
+/* hands */
+.hand{width:700px;height:300px;top:390px}
+#handL{left:40px;animation:dipA 2.2s .2s both, handLout 1.2s 2.4s forwards;animation-timing-function:cubic-bezier(.45,.05,.25,1)}
+@keyframes handLout{from{transform:translateX(-140px)}to{transform:translateX(-1500px)}}
+#handR{left:1180px;transform-origin:center;animation:handRin 1.4s 1.0s both, dipB 1.2s 2.4s forwards;animation-timing-function:cubic-bezier(.45,.05,.25,1)}
+@keyframes handRin{from{transform:translateX(1000px)}to{transform:translateX(-140px)}}
+#handR svg{transform:scaleX(-1)}
+
+/* red X */
+#xmark{left:910px;top:260px;width:700px;height:560px;animation:xpop .5s 3.8s both ease-out}
+@keyframes xpop{from{transform:scale(1.12)}to{transform:scale(1)}}
+#xmark path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#xmark .o{stroke:#070b1f;stroke-width:96;opacity:.35}
+#xmark .r{stroke:#e11d48;stroke-width:64}
+#xa{animation:draw .35s 3.8s both linear}
+#xb{animation:draw .35s 4.1s both linear}
+#xao{animation:draw .35s 3.8s both linear}
+#xbo{animation:draw .35s 4.1s both linear}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* brand reveal */
+#brand{inset:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+#brand .row{display:flex;align-items:center;gap:34px}
+#mark{animation:mk .7s 5.3s both cubic-bezier(.2,.8,.2,1)}
+@keyframes mk{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+#word{font:700 150px/1 Geist,"Segoe UI",sans-serif;letter-spacing:-.03em;color:#fff;animation:fadeUp .6s 5.6s both ease-out}
+#tag{font:400 46px/1.2 Geist,"Segoe UI",sans-serif;color:#8fb2ff;animation:fadeUp .6s 6.1s both ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene">
+    <div id="lamp" class="abs"></div>
+    <div id="mat" class="abs"></div>
+
+    <div id="dip" class="abs">
+      <div class="frame"></div>
+      <h1>DIPLOMA</h1>
+      <h2>of Achievement</h2>
+      <div class="name">Name Surname</div>
+      <div class="ln" style="top:236px"></div>
+      <div class="ln" style="top:262px;right:190px"></div>
+      <svg class="sig" viewBox="0 0 150 44" aria-hidden="true"><path d="M4 30c14-30 22-26 18-6s14 14 22-6 10-4 6 8 18 6 26-12 8 6 20 0" fill="none" stroke="#3d3317" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="seal"></div>
+    </div>
+
+    <!-- left hand (sleeve, cuff, palm, pinching fingers) -->
+    <div id="handL" class="abs hand">
+      <svg width="700" height="300" viewBox="0 0 700 300" aria-hidden="true">
+        <rect x="0" y="60" width="270" height="180" rx="34" fill="#3b4a8f"/>
+        <rect x="248" y="72" width="44" height="156" rx="12" fill="#eef2ff"/>
+        <rect x="280" y="84" width="270" height="132" rx="56" fill="#f0c3a0"/>
+        <rect x="470" y="92" width="226" height="40" rx="20" fill="#f0c3a0"/>
+        <rect x="470" y="168" width="196" height="42" rx="21" fill="#e9b58f"/>
+        <rect x="360" y="206" width="170" height="34" rx="17" fill="#e9b58f"/>
+      </svg>
+    </div>
+
+    <!-- right hand (mirrored), takes the diploma -->
+    <div id="handR" class="abs hand">
+      <svg width="700" height="300" viewBox="0 0 700 300" aria-hidden="true">
+        <rect x="0" y="60" width="270" height="180" rx="34" fill="#2f6f6a"/>
+        <rect x="248" y="72" width="44" height="156" rx="12" fill="#eef2ff"/>
+        <rect x="280" y="84" width="270" height="132" rx="56" fill="#d9a07a"/>
+        <rect x="470" y="92" width="226" height="40" rx="20" fill="#d9a07a"/>
+        <rect x="470" y="168" width="196" height="42" rx="21" fill="#cf936b"/>
+        <rect x="360" y="206" width="170" height="34" rx="17" fill="#cf936b"/>
+      </svg>
+    </div>
+
+    <svg id="xmark" class="abs" viewBox="0 0 700 560" aria-hidden="true">
+      <path id="xao" class="o" pathLength="1" d="M80 70 L620 490"/>
+      <path id="xbo" class="o" pathLength="1" d="M620 70 L80 490"/>
+      <path id="xa" class="r" pathLength="1" d="M80 70 L620 490"/>
+      <path id="xb" class="r" pathLength="1" d="M620 70 L80 490"/>
+    </svg>
+  </div>
+
+  <div id="brand">
+    <div class="row">
+      <svg id="mark" width="190" height="190" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#1b2a6b"/>
+        <g transform="translate(-1 -1)">
+          <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="26" cy="27" r="7.5" fill="#5ce1ff" stroke="#1b2a6b" stroke-width="2.4"/>
+          <path d="M22.4 27.2l2.6 2.7 4.8-5.4" fill="none" stroke="#070b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <div id="word">Diplomark</div>
+    </div>
+    <div id="tag">Every diploma, proven in one scan.</div>
+  </div>
+</div>
+</body>
+</html>
