@@ -4,6 +4,8 @@ An issuer records each certificate as a TAR on the **Compellio Registry**; anyon
 The browser re-computes SHA-256 of the exact record bytes and compares them with `getChecksum()` read from the chain,
 and also checks "valid on the day" against a versioned issuer-accreditation TAR.
 
+**Demo video (under 2 minutes):** https://youtu.be/7kPXboXQRMQ
+
 **Fastest way to try it:** the live demo, https://diplomark.onrender.com (Etherlink Shadownet; the free host sleeps, so the first visit can take a minute). On the sign-in page use the one-click demo buttons (school, employer, verifier); no password needed.
 
 *Diplomark was called Ura until 13 Dec 2026. Certificate codes are `DPM-XXXX-XXXX`; codes issued under the old name (`URA-XXXX-XXXX`) still verify. Internal names (`URA_*` environment variables, database and compose names, the Registry profile types) keep the old spelling on purpose.*
