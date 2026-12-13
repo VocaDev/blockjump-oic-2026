@@ -11,6 +11,8 @@
 .vr-spacer { flex: 1; }
 .vr-ok { color: var(--ok-ink); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
 .vr-bad { color: var(--err-ink); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
+.vr-same { display: inline-flex; align-items: center; gap: 5px; }
+.vr-warn { color: var(--warn-ink); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
 .vr-hint { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
 .vr-err { color: var(--err-ink); font-size: 13.5px; font-weight: 600; margin: 10px 0 0; }
 .vr-link { color: var(--blue-600); font-weight: 650; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -196,7 +198,8 @@
 .vr-name svg { flex-shrink: 0; margin-top: 2px; }
 .vr-name-ok { color: var(--ok-ink); background: var(--ok-bg); }
 .vr-name-plain { color: var(--text-2); background: var(--bg-2); }
-.vr-name-bad { color: var(--err-ink); background: var(--err-bg); border: 1px solid var(--err); }
+/* a name that does not match is a separate fact, never red: it must not sit under a green seal as an error */
+.vr-name-bad { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn); }
 
 /* four facts */
 .vr-f4 { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -234,4 +237,12 @@
 .vr-layout { margin-bottom: 16px; }
 
 /* a long verdict badge in a result row wraps inside its cell */
+/* employer results (wide screens): the verdict chip and the name result stay on one line, the reasons get a readable width;
+   if the sum is still wider than the card, the table scrolls inside the card instead of squeezing the chips */
+@media (min-width: 761px) {
+  .vr-table.stack th, .vr-table.stack td { padding-left: 10px; padding-right: 10px; }
+  .vr-table td.vr-nowrap, .vr-table td.vr-nowrap .vr-badge { white-space: nowrap; }
+  .vr-table td.vr-name { min-width: 92px; }
+  .vr-table td.vr-why { min-width: 170px; }
+}
 .vr-table .vr-badge { white-space: normal; max-width: 100%; text-align: left; line-height: 1.25; }

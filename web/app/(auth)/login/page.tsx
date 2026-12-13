@@ -24,10 +24,11 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const { L, t } = useLang();
   useTitle(L("Hyrja", "Sign in"));
-  const DEMO: { role: Role; label: string; hint: string; icon: LucideIcon }[] = [
+  const DEMO: { role: Role; user?: string; label: string; hint: string; icon: LucideIcon }[] = [
     { role: "issuer_admin", label: L("Shkolla ose kursi", "School or course"), hint: L("stafi lëshon dhe menaxhon certifikatat", "staff issue and manage certificates"), icon: Building2 },
     { role: "verifier", label: L("Punëdhënësi", "Employer"), hint: L("kontrollon lista certifikatash", "checks lists of certificates"), icon: Briefcase },
     { role: "accreditor", label: t("role.schoolVerifier"), hint: t("verifier.demoHint"), icon: ShieldCheck },
+    { role: "issuer_admin", user: "admin@college-b.demo", label: L("Shkollë e pezulluar (College B)", "Suspended school (College B)"), hint: L("shihni çfarë sheh një shkollë e pezulluar", "see what a suspended school sees"), icon: Building2 },
   ];
 
   async function go(p: Promise<{ role: Role }>, which: string) {
@@ -78,8 +79,8 @@ export default function LoginPage() {
             <div className="u-sep">{L("ose hyni në demo me një klik", "or enter the demo in one click")}</div>
             <div className="a-demo">
               {DEMO.map((d) => (
-                <button key={d.role} type="button" disabled={!!busy} onClick={() => go(api.demoLogin(d.role), d.role)} aria-label={L(`Hyr si ${d.label}: ${d.hint}`, `Sign in as ${d.label}: ${d.hint}`)}>
-                  <span className="ico">{busy === d.role ? <span className="u-spinner" /> : <d.icon size={17} aria-hidden />}</span>
+                <button key={d.user ?? d.role} type="button" disabled={!!busy} onClick={() => go(api.demoLogin(d.role, d.user), d.user ?? d.role)} aria-label={L(`Hyr si ${d.label}: ${d.hint}`, `Sign in as ${d.label}: ${d.hint}`)}>
+                  <span className="ico">{busy === (d.user ?? d.role) ? <span className="u-spinner" /> : <d.icon size={17} aria-hidden />}</span>
                   <span><b>{d.label}</b><small>{d.hint}</small></span>
                 </button>
               ))}

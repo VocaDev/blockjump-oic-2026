@@ -41,13 +41,15 @@ export function reasonText(r: BulkRow, t: (k: string, p?: Record<string, string 
 
 export function RowsTable({ rows }: { rows: BulkRow[] }) {
   const { t, time } = useI18n();
+  // The "source and check" column only says something when a row came from a file or checked a PDF; a plain list of codes does not need it.
+  const showEvidence = rows.some((r) => r.source || r.pdfSha256 || (r.pdf && r.pdf !== "not_given"));
   return (
     <div className="vr-table-wrap">
       <table className="vr-table stack" data-testid="bulk-rows">
         <thead>
           <tr>
             <th>{t("emp.col.row")}</th>
-            <th>{t("emp.col.evidence")}</th>
+            {showEvidence && <th>{t("emp.col.evidence")}</th>}
             <th>{t("emp.col.code")}</th>
             <th>{t("emp.col.holder")}</th>
             <th>{t("emp.col.verdict")}</th>
@@ -60,24 +62,24 @@ export function RowsTable({ rows }: { rows: BulkRow[] }) {
           {rows.map((r) => (
             <tr key={r.row} data-verdict={r.verdict}>
               <td data-label={t("emp.col.row")}>{r.row}</td>
-              <td data-label={t("emp.col.evidence")}>
-                <div style={{overflowWrap: "anywhere", maxWidth: 190, fontSize: 12.5}}>
+              {showEvidence && <td data-label={t("emp.col.evidence")}>
+                <div style={{overflowWrap: "anywhere", maxWidth: 110, fontSize: 12.5}}>
                   {r.source && <strong>{r.source}<br /></strong>}
                   {t(r.pdfSha256 ? "emp.evidence.file" : "emp.evidence.code")}
                   {r.pdf && r.pdf !== "not_given" && <div>{t(`pdf.result.${r.pdf}`)}</div>}
                 </div>
-              </td>
+              </td>}
               <td data-label={t("emp.col.code")} className="vr-mono" style={{ whiteSpace: "nowrap" }}>{r.code || "—"}</td>
               <td data-label={t("emp.col.holder")}>{r.holderName || "—"}</td>
-              <td data-label={t("emp.col.verdict")}><VerdictBadge v={r.verdict} /></td>
-              <td data-label={t("emp.col.name")}>
+              <td data-label={t("emp.col.verdict")} className="vr-nowrap"><VerdictBadge v={r.verdict} /></td>
+              <td data-label={t("emp.col.name")} className="vr-name">
                 {r.nameMatch === null ? (
                   t("emp.name.unknown")
                 ) : (
-                  <span className={r.nameMatch ? (rowIsRed(r.verdict) ? "" : "vr-ok") : "vr-bad"}>{r.nameMatch ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}{r.nameMatch ? t("emp.name.match") : t("emp.name.nomatch")}</span>
+                  <span className={r.nameMatch ? (rowIsRed(r.verdict) ? "vr-same" : "vr-ok") : "vr-warn"}>{r.nameMatch ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}{r.nameMatch ? t("emp.name.match") : t("emp.name.nomatch")}</span>
                 )}
               </td>
-              <td data-label={t("emp.col.reasons")}>{reasonText(r, t, time)}</td>
+              <td data-label={t("emp.col.reasons")} className="vr-why">{reasonText(r, t, time)}</td>
               <td data-label="">
                 {isCertCode(r.code) && (
                   <Link className="vr-link" href={`/v/${r.code}`} target="_blank" rel="noopener">{t("emp.open")} <ExternalLink size={13} aria-hidden /></Link>

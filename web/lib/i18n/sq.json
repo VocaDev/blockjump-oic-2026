@@ -60,7 +60,7 @@
   "verdict.changed.line": "Institucioni e ka ndryshuar këtë certifikatë. Versioni i mëparshëm lexohet ende më poshtë.",
   "verdict.revoked.line": "Institucioni e ka tërhequr këtë certifikatë. Mos e pranoni.",
   "verdict.forged.line": "Mos e pranoni këtë certifikatë.",
-  "verdict.not_accredited_on_day.line": "Shkolla ishte e pezulluar kur u regjistrua kjo certifikatë.",
+  "verdict.not_accredited_on_day.line": "Kërkojini shkollës ta konfirmojë këtë certifikatë para se të mbështeteni te ajo.",
   "note.not_registered": "E paregjistruar: nuk ka regjistër për këtë kod.",
   "note.chain_empty": "E paregjistruar: zinxhiri nuk ka asnjë version të këtij regjistri.",
   "note.record_mismatch": "Regjistri nuk përputhet me zinxhirin ({what}, versioni {n}).",
@@ -71,7 +71,7 @@
   "note.wrong_owner": "Regjistri nuk përputhet me zinxhirin: nuk është shkruar nga regjistri i institucionit.",
   "note.pdf_no_match": "Skedari ndryshon nga skedari i regjistruar. Mund të jetë redaktuar ose ruajtur përsëri si PDF e re.",
   "note.revoked": "U revokua më {at}. Arsyeja: {reason}",
-  "note.not_accredited_on_day": "Shkolla ishte e pezulluar kur u regjistrua kjo certifikatë ({at}).",
+  "note.not_accredited_on_day": "Regjistruar më {at}.",
   "note.no_issuer_on_day": "Shkolla nuk ishte e verifikuar kur u regjistrua kjo certifikatë ({at}).",
   "note.changed": "U ndryshua më {at}. Arsyeja: {reason}",
   "note.pdf_older": "Skedari përputhet me një version të mëparshëm, jo me të fundit.",
@@ -255,7 +255,7 @@
   "name.button": "Kontrollo emrin",
   "name.checking": "Duke kontrolluar emrin…",
   "name.match": "Emri përputhet me mbajtësin e regjistruar",
-  "name.mismatch": "Emri nuk përputhet me mbajtësin e regjistruar. Kontrolloni drejtshkrimin ose kërkoni një dokument identifikimi.",
+  "name.mismatch": "Emri nuk përputhet me atë në regjistrim. Kontrolloni drejtshkrimin ose kërkoni një dokument identifikimi.",
   "name.limit": "Shumë përpjekje për këtë certifikatë. Provoni përsëri pas disa minutash.",
   "name.error": "Kontrolli i emrit nuk funksionoi. Provoni përsëri.",
   "f4.title": "Çfarë tregon ky kontroll",
@@ -281,7 +281,7 @@
   "f4.file.unchecked": "Nuk u kontrollua (vetëm QR ose kodi)",
   "f4.file.hint": "Lëshoni PDF-në për ta kontrolluar.",
   "f4.name.match": "Përputhet me mbajtësin e regjistruar",
-  "f4.name.mismatch": "Nuk përputhet me mbajtësin e regjistruar",
+  "f4.name.mismatch": "Emri nuk përputhet me atë në regjistrim",
   "f4.name.unchecked": "Nuk u kontrollua",
   "f4.name.hint": "Shkruani emrin e shtypur në dokument për ta kontrolluar.",
   "f4.na": "Nuk vlen: vetë regjistrimi nuk e kaloi kontrollin",
@@ -389,5 +389,6 @@
   "emp.reason.missing_code": "Nuk ka kod në këtë rresht.",
   "school.suspendedNow": "Shkolla juaj është e pezulluar.",
   "auth.error.bad_credentials": "Email ose fjalëkalim i gabuar.",
-  "auth.error.login_rate_limited": "Shumë përpjekje hyrjeje. Prisni 15 minuta dhe provoni përsëri."
+  "auth.error.login_rate_limited": "Shumë përpjekje hyrjeje. Prisni 15 minuta dhe provoni përsëri.",
+  "school.email.noMail": "Në këtë demo dërgimi i emaileve nuk është lidhur. Verifikimi me kod funksionon i plotë në versionin lokal (Mailpit); në prodhim lidhet me një shërbim emaili."
 }

@@ -26,6 +26,17 @@ export const DEMO_USERS: { id: string; email: string; role: Role; orgId: string 
   { id: "u-emp", email: "hr@employer.demo", role: "verifier", orgId: "org-emp" },
 ];
 
+/**
+ * Which seeded demo account a demo-login button may open: the first user of the role, or the one named in `user`.
+ * `user` must be one of the seeded demo accounts above and have that role; any other email is refused (undefined).
+ */
+export function demoEmailFor(role: Role, user?: unknown): string | null | undefined {
+  if (user === undefined || user === null || user === "") return null; // no choice: the first user of the role
+  if (typeof user !== "string") return undefined;
+  const found = DEMO_USERS.find((u) => u.email === user.toLowerCase() && u.role === role);
+  return found ? found.email : undefined;
+}
+
 /** Insert the demo orgs and users if missing. A rerun changes nothing (passwords are not reset). */
 export async function seedDemoUsers(pool: Pool): Promise<{ orgs: number; users: number }> {
   await ensureNuiColumns(pool);

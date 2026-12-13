@@ -64,8 +64,9 @@ export function FourFacts({ r, name, nameInput, fileOther = false }: { r: Verify
     detail: r.pdf === "not_given" ? t("f4.file.hint") : "",
   };
 
+  // A name that does not match is its own fact, never red: it would otherwise sit as an error next to a green record.
   const nm = !trusted ? na : {
-    tone: ({ match: "green", mismatch: "red", unchecked: "grey" } as const)[name],
+    tone: ({ match: "green", mismatch: "amber", unchecked: "grey" } as const)[name],
     state: t(`f4.name.${name}`),
     detail: name === "unchecked" && nameInput ? t("f4.name.hint") : "",
   };

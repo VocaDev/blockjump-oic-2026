@@ -61,3 +61,12 @@ describe("FourFacts under a red verdict", () => {
     expect(h).not.toContain(sq["school.noAccreditation"]);
   });
 });
+
+describe("FourFacts name check", () => {
+  it("a name that does not match is amber, never red, even next to a green record", () => {
+    const h = html({}, "mismatch");
+    expect(tone(h, "issuer")).toBe("green");
+    expect(tone(h, "name")).toBe("amber");
+    expect(h).toContain(sq["f4.name.mismatch"]);
+  });
+});

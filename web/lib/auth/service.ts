@@ -36,9 +36,10 @@ export async function login(pool: Pool, email: string, password: string): Promis
   return { token, me: publicMe(user) };
 }
 
-/** DEMO_MODE only: the first user with that role. The caller checks DEMO_MODE. */
-export async function demoLogin(pool: Pool, role: Role): Promise<{ token: string; me: Me } | null> {
-  const user = await meOf(pool, "u.role = $1", role);
+/** DEMO_MODE only: the first user with that role, or the seeded demo account `email` (already allow-listed by the caller). The caller checks DEMO_MODE. */
+export async function demoLogin(pool: Pool, role: Role, email?: string): Promise<{ token: string; me: Me } | null> {
+  const user = email ? await meOf(pool, "u.email = $1", email) : await meOf(pool, "u.role = $1", role);
+  if (user && user.role !== role) return null;
   if (!user) return null;
   const token = await createSession(pool, user.id);
   return { token, me: publicMe(user) };

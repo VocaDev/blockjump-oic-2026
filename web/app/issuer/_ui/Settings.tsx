@@ -165,6 +165,9 @@ function SchoolEmail({ profile, onProfile }: { profile: IssuerSummary; onProfile
       <p className="u-muted">{t("school.email.intro")}</p>
       {err && <div className="u-alert err" role="alert">{err}</div>}
       {note && <div className="u-alert ok" role="status">{note}</div>}
+      {profile.mailConfigured === false ? (
+        <p className="u-alert" role="note">{t("school.email.noMail")}</p>
+      ) : (<>
       <form onSubmit={(e) => { e.preventDefault(); if (changed || !profile.emailVerified) run("send", () => api.sendSchoolEmailCode(website.trim(), email.trim()), t("school.email.sent")); }}>
         <label className="u-field"><span>{t("school.email.website")}</span>
           <input className="u-input" type="url" required placeholder="https://college.edu" value={website} disabled={!!busy} onChange={(e) => setWebsite(e.target.value)} />
@@ -187,6 +190,7 @@ function SchoolEmail({ profile, onProfile }: { profile: IssuerSummary; onProfile
           <div className="u-row"><button className="u-btn" type="submit" disabled={!!busy || code.length !== 6}>{busy === "verify" && <Spinner />}{t("school.email.confirm")}</button></div>
         </form>
       )}
+      </>)}
     </div>
   );
 }

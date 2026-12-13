@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { useLang } from "../issuer/_ui/lang";
 import { HeroDevices, Laptop, Phone } from "./Devices";
-import { VerifyDemo } from "./VerifyDemo";
+import { HAS_SAMPLES, VerifyDemo } from "./VerifyDemo";
+import { SAMPLES_ENABLED } from "@/lib/verify/mock";
 import { TrustDiagram } from "./Diagram";
 import { PublicFooter, PublicNav, useReveal } from "./PublicChrome";
 import "../issuer/_ui/ui.css";
@@ -27,6 +28,8 @@ export function Landing() {
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   useReveal();
+  // The title follows the language switch (the static metadata in app/page.tsx is only the first, Albanian one).
+  useEffect(() => { document.title = `Diplomark · ${L("Certifikata që kushdo i verifikon", "Certificates anyone can verify")}`; }, [L]);
   // Round "back to top" button: shows once the first screen has scrolled away (the nav scrolls with the page).
   const [showTop, setShowTop] = useState(false);
   useEffect(() => {
@@ -84,16 +87,18 @@ export function Landing() {
         </section>
 
         {/* 2 · INTERACTIVE DEMO */}
-        <section className="p-sec light fit" id="demo" aria-labelledby="demo-title">
+        {HAS_SAMPLES && <section className="p-sec light fit" id="demo" aria-labelledby="demo-title">
           <div className="p-in">
             <div className="p-head center" data-reveal>
               <span className="u-eyebrow">{L("Provojeni tani", "Try it now")}</span>
-              <h2 id="demo-title">{L("Katër përgjigje të qarta. Asnjë hamendje.", "Four clear answers. No guesswork.")}</h2>
-              <p>{L("Zgjidhni një shembull dhe shihni çfarë sheh një punëdhënës kur skanon një certifikatë: e vlefshme, e ndryshuar, e revokuar ose e falsifikuar.", "Pick a sample and see what an employer sees when they scan a certificate: valid, changed, revoked or forged.")}</p>
+              <h2 id="demo-title">{SAMPLES_ENABLED ? L("Katër përgjigje të qarta. Asnjë hamendje.", "Four clear answers. No guesswork.") : L("Certifikata të vërteta. Asnjë hamendje.", "Real certificates. No guesswork.")}</h2>
+              <p>{SAMPLES_ENABLED
+                ? L("Zgjidhni një shembull dhe shihni çfarë sheh një punëdhënës kur skanon një certifikatë: e vlefshme, e ndryshuar, e revokuar ose e falsifikuar.", "Pick a sample and see what an employer sees when they scan a certificate: valid, changed, revoked or forged.")
+                : L("Hapni një certifikatë të vërtetë dhe shihni çfarë sheh një punëdhënës kur e skanon: e vlefshme, e ndryshuar ose e revokuar.", "Open a real certificate and see what an employer sees when they scan it: valid, changed or revoked.")}</p>
             </div>
             <div data-reveal><VerifyDemo /></div>
           </div>
-        </section>
+        </section>}
 
         {/* 3 · HOW IT WORKS */}
         <section className="p-sec tint fit" id="si-funksionon" aria-labelledby="how-title">

@@ -96,7 +96,7 @@ function issuerSummary(org: IssuerOrg, facts: IssuerFacts, key?: IssuerKey | nul
 }
 
 /** The school's own view: the same plus the address itself (never public). */
-const ownSummary = (org: IssuerOrg, facts: IssuerFacts, key?: IssuerKey | null): IssuerSummary => ({ ...issuerSummary(org, facts, key), contactEmail: org.contactEmail });
+const ownSummary = (org: IssuerOrg, facts: IssuerFacts, key?: IssuerKey | null): IssuerSummary => ({ ...issuerSummary(org, facts, key), contactEmail: org.contactEmail, mailConfigured: Boolean(process.env.MAIL_API_URL) });
 
 async function ownIssuer(d: Deps, user: Me): Promise<IssuerOrg> {
   const org = await issuerOrgBy(d.pool, "id", user.orgId);

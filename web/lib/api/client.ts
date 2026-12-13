@@ -96,7 +96,7 @@ export function createApiClient(opts: ClientOptions = {}) {
     login: (email: string, password: string) => json<Me>("POST", "/api/auth/login", { email, password }),
     logout: () => json<{ ok: true }>("POST", "/api/auth/logout"),
     me: () => json<Me>("GET", "/api/me"),
-    demoLogin: (role: Role) => json<Me>("POST", "/api/auth/demo", { role }),
+    demoLogin: (role: Role, user?: string) => json<Me>("POST", "/api/auth/demo", user ? { role, user } : { role }),
 
     // certificates (issuer_admin, issuer_staff)
     listCerts: () => json<CertSummary[]>("GET", "/api/certs"),

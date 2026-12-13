@@ -2,6 +2,8 @@
 
 Use a dedicated Supabase project and a Render Blueprint. Render runs the Next.js app and a private copy of the organizer’s Registry. Supabase holds application data. The Registry signs with the team’s test wallet and records checksums on Etherlink Shadownet. The verifier reads the live record and chain on each check.
 
+Landing page samples: set `NEXT_PUBLIC_SAMPLE_CODES` on the web service (comma-separated, each code optionally followed by `:valid`, `:revoked` or `:changed`, for example `DPM-AAAA-BBBB:valid,DPM-CCCC-DDDD:revoked`) to show links to real seeded certificates; it is baked in at build time, so changing it redeploys. Without it the "Try it now" section is hidden on a hosted build (the `MOCK-*` demo is for local and mock mode only).
+
 The hosted demo shows the one-click demo-login buttons (`DEMO_MODE=1`, `NEXT_PUBLIC_DEMO_MODE=1` in `render.yaml`), so judges can try every role. The team wallet pays for each write (testnet XTZ).
 
 ## Free plan (`render.yaml`, nothing to pay)
