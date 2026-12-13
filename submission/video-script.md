@@ -3,7 +3,7 @@
 **Length:** exactly 2:00 with the optional shot 10, 1:51 without it. Hard limit 2:00. Cut words before you cut a shot.
 **Filmed on the live site:** https://diplomark.onrender.com (demo-login buttons on `/login`, no password). Language: English voice-over, interface in English (click **EN**). No German.
 **Structure (Genti's):** someone hands over a fake certificate, big X, landing page scrolls slowly, log in as a school and issue a certificate, then the employer side: check with the code, then with the phone QR, then future plans.
-**Production help:** `docs/VIDEO-GUIDE.md` (tools, recording setup, checklist). The intro and outro clips are ready in `submission/video-assets/`.
+**Clips:** the intro and outro clips are ready in `submission/video-assets/`.
 **Voice-over:** the lines below replace `submission/voiceover.txt` if that file exists. About 198 spoken words; the shots have room for pauses and typing.
 
 Words to avoid in the voice-over: "token", "mint", "blockchain verified". Say "confirmed by the chain" and "read back from the chain".
@@ -65,13 +65,14 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 - **Voice-over:** "The school fills in the certificate and checks the PDF. One click registers it in the Compellio Registry, and Diplomark reads it back from the chain before it says done."
 
 ### 5. Proof on the chain (0:48-0:55, 7 s)
-- **Clicks:** on the Done screen click **Open certificate** (the page shows the QR, the PDF button and a **BLOCKCHAIN PROOF** panel). Click the small icon link in that panel; the Shadownet explorer page of the record opens. Hold 2 s on it, close the tab, go back.
+- **Clicks:** on the Done screen click **Open certificate** (the page shows the QR, the PDF button and a **BLOCKCHAIN PROOF** panel). Open **Advanced (for auditors)** in that panel, then click **Explorer**; the Shadownet explorer page of the record opens. Hold 2 s on it, close the tab, go back.
 - **Caption (lower third):** "Compellio Registry API · Etherlink Shadownet".
 - **Voice-over:** "And here is the record on the public Etherlink Shadownet explorer."
 - Also click **Download PDF** here (save it for shot 8) and **Copy code** (for shot 6).
 
 ### 6. Employer: check with the code (0:55-1:09, 14 s)
-- **Clicks:** sign out (bottom of the sidebar), on `/login` click the demo button **Employer** (you land on the bulk-check page; keep it 2 s). Sidebar **Public verification** (or go to `/v`). Paste the code, click **Check**. The verdict page shows **Valid**. Scroll slowly to "What this check tells you": **Issuer** (verified when recorded, with its NUI), **Award status**, **File**, **Name**, **Signed by the school**.
+- **Clicks:** sign out (the icon at the bottom of the sidebar), on `/login` click the demo button **Employer** (you land on the bulk-check page; keep it 2 s). Sidebar **Public verification** (or go to `/v`). Paste the code, click **Check**. The verdict page shows **Valid**. Scroll slowly to "What this check tells you": **Issuer** (verified when recorded, with its NUI), **Award status**, **File**, **Name**, **Signed by the school**.
+- **Editing:** jump-cut between sign-out, the employer login, `/v`, the paste and **Check**; show only the moments that matter.
 - **Caption:** "5 checks, 1 code".
 - **Voice-over:** "Now the employer: a bulk checker for whole lists, and a public check for one code. Five things come back: who issued it, its status, the file, the name, and the school's signature."
 
@@ -81,7 +82,7 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 - **Voice-over:** "In Advanced, the browser itself re-computes the SHA-256 and compares it with the checksum on the chain."
 
 ### 8. The PDF: genuine matches, edited turns red (1:16-1:28, 12 s)
-- **Clicks:** scroll to **Check the paper too**. Drag the downloaded PDF onto the drop box: "The file matches the latest version." Click **Remove file**, then drag in the edited copy: the verdict turns red, "Not the original file".
+- **Clicks:** scroll back up to **Check the paper too** (after the Advanced panel in shot 7). Drag the downloaded PDF onto the drop box: "The file matches the latest version." Click **Remove file**, then drag in the edited copy: the verdict turns red, "Not the original file".
 - **Make the edited copy** (PowerShell, in the folder with the PDF; it adds one byte, so the file looks identical but is no longer the registered one):
   `Copy-Item .\DPM-XXXX-XXXX.pdf .\edited.pdf; [IO.File]::AppendAllText("$PWD\edited.pdf","`n")`
   (Tested on the live site: the original matches, the edited copy shows "Not the original file".) For a visible change, you can instead click **Try to fake it** on the verdict page: it changes "Level 4" to "Level 5" in the browser and shows the two hashes differ. It sends nothing.
