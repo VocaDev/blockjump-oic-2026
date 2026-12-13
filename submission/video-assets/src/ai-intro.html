@@ -46,13 +46,13 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070b1f}
 #xb,#xbo{animation:draw .16s 4.01s both linear}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
-/* captions: lower third, left, navy pill with a cyan bar, subtle fade */
-.cap{left:96px;bottom:70px;display:flex;align-items:center;gap:0;font:600 64px/1 Geist,"Segoe UI",sans-serif;color:#fff;letter-spacing:-.01em;
-  background:rgba(7,11,31,.78);border-radius:18px;padding:22px 36px 24px 30px;border-left:10px solid #5ce1ff;opacity:0}
+/* captions: only the spoken words, centred near the bottom, in a semi-transparent black box */
+.cap{left:50%;bottom:96px;transform:translateX(-50%);white-space:nowrap;font:500 58px/1.1 Geist,"Segoe UI",sans-serif;color:#fff;
+  background:rgba(0,0,0,.45);border-radius:12px;padding:14px 28px 16px;opacity:0}
 #c1{animation:cap 1.45s .3s both}
 #c2{animation:cap 1.55s 1.95s both}
 #c3{animation:cap 1.1s 3.65s both}
-@keyframes cap{0%{opacity:0;transform:translateY(12px)}15%{opacity:1;transform:translateY(0)}85%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(0)}}
+@keyframes cap{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 /* brand reveal (logo and tagline as in intro.html) */
 #brandwrap{inset:0;position:absolute;background:radial-gradient(900px 600px at 50% 48%,#1b2a6b 0%,#0b1233 55%,#070b1f 100%);animation:in2 .3s 4.65s both linear}
