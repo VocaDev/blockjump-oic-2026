@@ -1,6 +1,6 @@
 # Diplomark final cut: voice-over script
 
-Voice: Microsoft Edge neural voice `en-US-AvaNeural`, `--rate=-5%`. One file per line (`vo-01` to `vo-12`). Each shot is timed to its line. About 230 words, target length 1:50 to 2:00. Every caption on screen is the line itself.
+Voice: Microsoft Edge neural voice `en-US-AndrewMultilingualNeural`, `--rate=-3%`. One file per line (`vo-01` to `vo-12`). Each shot is timed to its line. About 230 words, target length 1:50 to 2:00. Every caption on screen is the line itself.
 
 What the lines claim, checked against the code and `submission/report.md`:
 - The browser re-computes the SHA-256 of the certificate **record** and compares it with the **checksum stored on the chain**. The PDF's own SHA-256 fingerprint is a field inside that record, and the browser hashes a dropped PDF and compares it to that field (`web/lib/chain/`, verify page "Advanced (for auditors)" and "Check the paper too").
