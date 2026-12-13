@@ -1,43 +1,78 @@
 # Diplomark
 
-Review copy for Challenge 1, prepared 12 December 2026. Review with the team and replace the video field after filming.
-
 | Field | Value |
 |---|---|
 | Challenge | 1 Certifications |
 | Team or applicant | BlockChainers |
 | Members and roles | Gentian Voca — integration, backend and testing; Flutura Hyseni — issuer workflows, certificates and report; Tringa Hyseni — verification, translations and demo; Arianit Xhafa — Registry client, certificate API and database groundwork |
 | Contact email | gentian.voca@umib.net |
-| Code repository | https://github.com/VocaDev/blockjump-oic-2026 |
-| Demo video | [Add shareable link after filming] |
-| Live demo | [Add the Render URL after the deploy, #72 (planned: https://diplomark.onrender.com)] |
+| Code repository | https://github.com/VocaDev/blockjump-oic-2026 (private; access for the organisers) |
+| Demo video | [VIDEO LINK] |
+| Live demo | https://diplomark.onrender.com (Etherlink Shadownet; the free host sleeps, so the first visit can take a minute) |
 
 ## 1. Scope and features
 
-A genuine QR can be copied onto an altered certificate. An employer who follows the link needs to know both whether the award is current and whether the PDF submitted with the application is the file the school issued. Diplomark lets a school keep its own certificate design and give each graduate a printable PDF with a verification code. A graduate or employer can use it without a wallet.
+A QR code can be copied onto an altered certificate, and a code lookup on a school's website only says that the code exists. An employer needs two answers: is the award still current, and is the PDF in the application the exact file the school issued? Diplomark lets a school keep its own certificate design and gives each graduate a PDF with a QR and a code (`DPM-XXXX-XXXX`; codes from our earlier name, `URA-`, still verify). Graduates and employers need no wallet and no account.
 
-School staff issue one award or a class from a saved design and roster. Diplomark fills in each student’s details, adds a QR and registers each PDF individually. Staff can download the originals together or print a combined copy. For a previously issued PDF, the school can instead register the existing bytes and supply a separate verification link.
+![Architecture](report-figure.png)
 
-Diplomark uses Compellio DCAP.Web v0.0.9. Each school and each certificate has a versioned Tokenised Asset Record linked to a profile. Issuance sends a POST to the Registry. A certificate record contains the issuer reference, programme, claimed issue date, optional expiry, salted holder hash and SHA-256 fingerprint of the PDF. A correction or revocation sends a PUT. Diplomark serializes writes and then reads the version count and checksum back from the contract before reporting success.
+**How it uses the Compellio Registry (DCAP.Web v0.0.9).** Every record is a Tokenised Asset Record (TAR) written through the Registry API, linked to an `@context` profile.
 
-The public verifier hashes the downloaded record versions and compares them with the chain. Scanning a QR checks the record. Dropping the original PDF also checks the file. After a correction, an old PDF can still match an earlier version. A changed file can fail to match even when its printed QR opens a genuine record. Expiry and revocation are separate outcomes. If the chain cannot be reached, the verifier reports that it cannot complete the check.
+| Step | Registry call | What we check on the chain |
+|---|---|---|
+| School registered or suspended | POST, then PUT (new version) of the ISSUER TAR: status, accreditation history, public key | `totalVersions` and `getChecksum` read back |
+| Certificate issued | POST of a CERT TAR: issuer, programme, issue date, optional expiry, salted holder hash, SHA-256 of the PDF, the school's signature | same read-back; a 201 alone is never success |
+| Revoke or correct | PUT, a new version; older versions stay readable | same read-back |
+| Check | GET of every version | the browser recomputes SHA-256 and compares it with `getChecksum` on the chain |
 
-An employer can import CSV, XLSX, DOCX and PDF files. A code found in a CV checks the referenced credential. A certificate PDF can be checked byte for byte. A supplied candidate name is compared with the school’s stored name. A matching name alone cannot identify the person presenting it.
+Writes are serialised. The public check at `/v` needs no login and gives five verdicts: valid, changed, revoked, forged, and issuer not accredited on the day. Accreditation is judged at block time: the school's status is taken from the last ISSUER version recorded at or before the certificate's first version, so a later suspension does not invalidate older awards. After a correction an old PDF still matches its earlier version and shows amber. A changed file fails even when its QR opens a genuine record. Expiry is reported as its own reason. If the chain cannot be reached the page says the check cannot be completed. It never shows green.
 
-To reproduce the demo, clone the repository and run docker compose up -d --build. Open localhost:3000/login and choose the school or employer demo. The repository includes a blank school design, a ten-student roster and a walkthrough. On the tested application revision, 93 unit tests and 32 local integration tests passed. The optional outage test that stops the chain was skipped. GitHub’s full-stack run also exercised issuance, correction, revocation, employer checks and independent verification of an exported evidence bundle. [Test evidence](https://github.com/VocaDev/blockjump-oic-2026/actions/runs/48952282371) · [Rehearsal files](https://github.com/VocaDev/blockjump-oic-2026/tree/main/docs/demo-files)
+**What a user can do.** Schools issue one award or a class from a saved design, or register PDFs they already issued, unchanged, in bulk. A school proves its website domain with a code sent to an address on that domain (public-suffix guard against shared domains). Each school signs every certificate with its own ECDSA P-256 key, published as a version of its ISSUER TAR; the browser checks it as a fifth fact. The key is either held by the platform (pilot mode) or created in the school's browser as non-extractable. A public school page lists its status. Employers check a whole hiring round from an Excel, Word or PDF file (and .csv): verdict and name match per row, saved checks and an activity log. Graduates get an "Add to LinkedIn" link that carries no name. "Try to fake it" lets a visitor change a verified record in the browser and watch its fingerprint stop matching the chain. Sign-in attempts are capped per email and address. The interface is in Albanian, English and German.
+
+<!-- PENDING: keep only if PR #103 is merged: The write path retries the Registry's occasional failed contract deployment. -->
+
+**Run and evidence.** One `docker compose up -d --build` starts a local Anvil chain, the Registry, Postgres and the app, and seeds demo data. The same code targets Etherlink Shadownet through the compose override and `NEXT_PUBLIC_RPC_URL`; the live demo runs there (the app's RPC proxy answers chain id 127823). Public-chain run, timings and fees: [TBD evidence]. In a local rehearsal, ten individually registered PDFs took about 41 seconds. CI on commit 0834bd5 passed 364 unit tests and 43 integration tests against the running stack; one optional test, which stops the chain, is skipped. A fresh clone passes the same 364 unit tests with `npx vitest run`.
+
+**Where to see each claim.**
+
+| Claim | Where to see it |
+|---|---|
+| Chain read-back after every write; a 201 alone is not success | `web/lib/registry/client.ts`, `registry.int.test.ts` |
+| Browser recomputes SHA-256 and compares it with `getChecksum` | any `/v/<code>` page, Advanced panel; `web/lib/verify/` |
+| Five verdicts; accreditation judged at block time | `web/lib/verify/verify.test.ts`; the seeded certificates printed by `docker compose logs seed` |
+| Issue, revoke, correct, employer check | `scripts/story.test.mjs` (the six-step demo story) |
+| Never green when the chain is down or a record fails to load | `verify.test.ts`, "errors are never green" |
+| School signatures and key custody | `web/lib/certs/school-key.int.test.ts` |
+
+> **How to verify our claims.**
+> `git clone https://github.com/VocaDev/blockjump-oic-2026.git` · `docker compose up -d --build` · `docker compose logs seed` (demo codes and the verdict each must show) · `node scripts/smoke.mjs && node scripts/story.test.mjs` · `cd web && npm ci && npx vitest run`.
+> Open `http://localhost:3000/login`, choose the school or employer demo. Test run: https://github.com/VocaDev/blockjump-oic-2026/actions/runs/49101427518
 
 ## 2. Market potential
 
-Our first users are course administrators who prepare a graduating class and employers who receive certificates with applications. The proposed buyer is a training provider or university. It would pay for issuing, correcting and managing awards while graduates and employers use the public verifier free of charge. Pricing and willingness to pay remain open pilot questions.
+**Who checks.** Employers and institutions check certificates by hand today. Kosovo's energy utility (KEK) sent 471 candidates to schools to be checked one by one in a hiring competition (Periskopi, December 2024). The National Qualifications Authority (AKK) reported verifying and stamping about 8,017 certificates in 2022 (annual report, p. 37). Checkers use Diplomark free of charge. They are also the reason a school joins.
 
-Kosovo’s National Qualifications Authority reported verifying and stamping about 8,017 certificates in 2022. This measures activity in accredited vocational certification. Employer inquiries and the addressable market for paid software have yet to be measured. Providers already have alternatives. Tectigon lets a verifier retrieve a certificate using a name and certificate ID. TenTen gives graduates a QR linking to award details. We would ask where staff still handle exceptions, old PDFs or corrections by hand. [AKK annual report, p. 37](https://akkks.rks-gov.net/wp-content/uploads/dokumentet/raportet-vjetore/2022/raporti-vjetor-2022.pdf#page=37) · [Tectigon](https://www.tectigonacademy.com/verify) · [TenTen](https://tenten.academy/certifikata)
+**Who pays.** Schools and training providers, who pay to issue and manage awards. Our assumption, untested: the first 250 certificates a year free, then about EUR 0.50–1 per certificate or about EUR 20 a month. For comparison, vendors' own price pages (2026) list Certifier with 250 free recipients a year and Accredible from USD 45 a month for 50 recipients. No school has agreed to pay yet.
 
-On 8 December 2026, UIBM expressed written interest in examining Diplomark and a possible integration for graduates after the competition. This is non-binding. Our first proposed pilot is one cohort with a school administrator and one employer. The team also has direct contacts through a former TecTigon student and a teammate currently taking a course. Neither course has committed to a pilot. We would ask who approves the budget and whether the provider would pay for a second cohort after seeing the results.
+**What exists today.** Most Kosovo providers we checked publish no way to verify a certificate. The few that do (e.g. TenTen, Infotech, TecTigon) look up a code or let the holder download the school's copy; none we could open checks the file a candidate hands over. Diplomark checks that file and puts every school in one place.
+
+**How we reach them.** The University "Isa Boletini" in Mitrovica (UIBM) wrote on 8 December 2026 that it is interested in examining Diplomark and a possible integration for its graduates after the competition (an email, non-binding; `submission/evidence/uibm-email-8-dec-2026.pdf`). Team members have direct contacts at two course providers; we sent outreach on 12 December and replies are [TBD]. AKK is the institutional partner we would approach next. Kosovo is the pilot market, the Western Balkans the next one. The first pilot is one cohort with a school administrator and one employer.
 
 ## 3. Innovation and impact
 
-A corrected grade provides a useful test. The school issues a new version, and the employer can distinguish an unchanged older PDF from an edited file with no matching fingerprint. If the award is later revoked, a copy of the genuine original still carries a revoked status when checked. School-entered accreditation history can also show whether a school was suspended when a certificate first entered the chain. A diploma imported years later needs separate historical evidence to establish accreditation on its printed date.
+- **It checks the file, not just the code.** A forger can copy a real code onto an edited PDF. Diplomark reports that this exact file was, or was not, the one registered, and compares a supplied candidate name with the school's record separately.
+- **One place for every school.** An employer drops a hiring round's CVs and certificates into one upload instead of writing to each school.
+- **Nobody can quietly rewrite a record.** A correction or revocation is a new dated version and the old one stays readable. For a school that holds its own key the platform cannot forge a certificate; it could publish a new key, which shows publicly as a new ISSUER version.
+- **No wallets or accounts for students and employers.** Names, dates of birth and grades never go on the chain; a certificate holds a salted hash.
+- **Measuring impact.** In a pilot we would record the administrator's minutes to prepare a class, the manual follow-ups per cohort, and whether employers read a current file, a corrected file and a name mismatch correctly.
 
-In a local rehearsal, one school design produced ten individually registered PDFs in about 41 seconds. Public-network timing and cost remain unmeasured. In a cohort pilot we would record the administrator’s minutes spent preparing the class, the number of manual follow-ups, and whether an employer correctly interprets a current file, a corrected file and a candidate-name mismatch. Those observations would test our expected benefit before any claim of savings or faster hiring.
+**Limits.** One platform wallet pays for and signs every Registry write. Schools run platform-held keys in pilot mode. Accreditation status is entered by a demo accreditor; there is no official feed. Shadownet is a test network, and fees and timings are unmeasured. Issuing a second award for the same student and course is not blocked. Email delivery works in the local demo only; seeded schools on the hosted demo are pre-verified. Registry delete is not used.
 
-Personal names, dates of birth and grades stay outside the on-chain record. The demo uses synthetic students and a demo accreditation administrator. One platform wallet writes every Registry record (Compellio API), and every record carries the school’s own signature. A school can hold its own key on its own device (WebCrypto, non-extractable), so the platform cannot forge a certificate for a school that holds its own key; the platform-held mode remains for pilots. An official accreditation feed is future work. A duplicate original upload is detected within the school, while issuing a fresh award for the same student and course remains possible.
+**From MVP to a real product.** These are next steps, not features of this build.
+
+1. *Security and keys:* signing keys in a cloud KMS or HSM; schools keep their own device keys, with recovery; the Registry wallet behind multi-signature or a KMS; an external penetration test before the first pilot; audit-log export; key-rotation drills.
+2. *Chain and Registry:* Etherlink mainnet once the Registry supports it; at least two Registry nodes with backups; monitoring and alerts; paid hosting with no cold starts and a 99.9% target.
+3. *Legal and privacy:* GDPR and Kosovo's personal data protection law, keeping "no personal data on chain" as the core design; a data protection impact assessment; processing agreements with schools; retention rules.
+4. *Trust and standards:* accreditation read from the official bodies (KAA for universities, AKK for vocational providers) instead of a demo list; a W3C Verifiable Credentials and Europass-compatible export so certificates travel to the EU.
+5. *Go-to-market:* two or three pilot schools or providers in Kosovo as the target (so far one non-binding expression of interest); per-certificate pricing after a free tier; employer checks free.
+6. *Quality:* keep CI from a fresh clone; a WCAG 2.1 AA accessibility audit; a load test for graduation peaks.
