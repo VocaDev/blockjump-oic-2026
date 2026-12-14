@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diplomark video intro, AI images version (7 s)</title>
+<!--
+  Drop-in alternative to intro.mp4 (same 7 s, same ending). 1920x1080. Three AI-generated stills with quick crossfades and short captions:
+    0.0-1.8 s  print      (../ai-intro-1-print.png), slow zoom           caption "Printed at home."
+    1.8-3.6 s  handover   (../ai-intro-2-handover.png), slow zoom        caption "Handed to HR."
+    3.6-4.8 s  handshake  (../ai-intro-3-handshake.png), big red X slams  caption "Hired on a fake diploma."
+    4.8-7.0 s  Diplomark logo and the tagline (same drawing and style as intro.html)
+  The stills are AI generated: no readable text, names, logos or real people. Render with render.py (name: ai-intro, 7).
+-->
+<style>
+@font-face{font-family:Geist;src:url("../../../web/app/fonts/Geist-Variable.woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070b1f}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Geist,"Segoe UI",sans-serif;background:#070b1f}
+.abs{position:absolute}
+
+/* photo layers; each one fades in over the previous one (quick 0.3 s crossfades) */
+.ph{inset:0;position:absolute;background:#070b1f}
+.zoom{inset:0;position:absolute}
+.zoom img{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+.scrim{inset:0;position:absolute;background:linear-gradient(to top,rgba(7,11,31,.72) 0%,rgba(7,11,31,0) 30%)}
+
+#p1{animation:in1 .4s 0s both ease-out}
+#p1 .zoom{transform-origin:55% 60%}
+@keyframes in1{from{opacity:0}to{opacity:1}}
+@keyframes z{from{transform:scale(1)}to{transform:scale(1.04)}}
+#p1 .zoom{animation:z 2s 0s both linear}
+#p2{animation:in2 .3s 1.65s both linear}
+#p2 .zoom{transform-origin:33% 65%;animation:z 2.1s 1.65s both linear}
+#p3{animation:in2 .3s 3.45s both linear}
+#p3 .zoom{transform-origin:45% 55%;animation:z3 1.5s 3.45s both linear}
+@keyframes in2{from{opacity:0}to{opacity:1}}
+@keyframes z3{from{transform:scale(1)}to{transform:scale(1.03)}}
+
+/* red X slams over the handshake and the diploma */
+#xmark{left:400px;top:230px;width:1100px;height:680px;transform-origin:center;animation:slam .28s 3.85s both cubic-bezier(.1,.9,.2,1)}
+@keyframes slam{from{transform:scale(1.5);opacity:0}to{transform:scale(1);opacity:1}}
+#xmark path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#xmark .o{stroke:#070b1f;stroke-width:120;opacity:.35}
+#xmark .r{stroke:#e11d48;stroke-width:80}
+#xa,#xao{animation:draw .16s 3.85s both linear}
+#xb,#xbo{animation:draw .16s 4.01s both linear}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* captions: only the spoken words, centred near the bottom, in a semi-transparent black box */
+.cap{left:50%;bottom:96px;transform:translateX(-50%);white-space:nowrap;font:500 58px/1.1 Geist,"Segoe UI",sans-serif;color:#fff;
+  background:rgba(0,0,0,.45);border-radius:12px;padding:14px 28px 16px;opacity:0}
+#c1{animation:cap 1.45s .3s both}
+#c2{animation:cap 1.55s 1.95s both}
+#c3{animation:cap 1.1s 3.65s both}
+@keyframes cap{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+
+/* brand reveal (logo and tagline as in intro.html) */
+#brandwrap{inset:0;position:absolute;background:radial-gradient(900px 600px at 50% 48%,#1b2a6b 0%,#0b1233 55%,#070b1f 100%);animation:in2 .3s 4.65s both linear}
+#brand{inset:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+#brand .row{display:flex;align-items:center;gap:34px}
+#mark{animation:mk .7s 5.0s both cubic-bezier(.2,.8,.2,1)}
+@keyframes mk{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+#word{font:700 150px/1 Geist,"Segoe UI",sans-serif;letter-spacing:-.03em;color:#fff;animation:fadeUp .6s 5.3s both ease-out}
+#tag{font:400 46px/1.2 Geist,"Segoe UI",sans-serif;color:#8fb2ff;animation:fadeUp .6s 5.8s both ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="p1" class="ph"><div class="zoom"><img src="../ai-intro-1-print.png" alt=""></div><div class="scrim"></div></div>
+  <div id="p2" class="ph"><div class="zoom"><img src="../ai-intro-2-handover.png" alt=""></div><div class="scrim"></div></div>
+  <div id="p3" class="ph">
+    <div class="zoom">
+      <img src="../ai-intro-3-handshake.png" alt="">
+      <svg id="xmark" class="abs" viewBox="0 0 1100 680" aria-hidden="true">
+        <path id="xao" class="o" pathLength="1" d="M90 70 L1010 610"/>
+        <path id="xbo" class="o" pathLength="1" d="M1010 70 L90 610"/>
+        <path id="xa" class="r" pathLength="1" d="M90 70 L1010 610"/>
+        <path id="xb" class="r" pathLength="1" d="M1010 70 L90 610"/>
+      </svg>
+    </div>
+    <div class="scrim"></div>
+  </div>
+
+  <div id="c1" class="abs cap">Printed at home.</div>
+  <div id="c2" class="abs cap">Handed to HR.</div>
+  <div id="c3" class="abs cap">Hired on a fake diploma.</div>
+
+  <div id="brandwrap">
+    <div id="brand">
+      <div class="row">
+        <svg id="mark" width="190" height="190" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#1b2a6b"/>
+          <g transform="translate(0.25 0.75)">
+            <path d="M8 6h13l7 7v18H8z" fill="#eef2ff" stroke="#eef2ff" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M21 6v7h7" fill="#8fb2ff" stroke="#8fb2ff" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M12.5 17h7M12.5 22h3" fill="none" stroke="#1b2a6b" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="26" cy="27" r="7.5" fill="#5ce1ff" stroke="#1b2a6b" stroke-width="2.4"/>
+            <path d="M22.4 27.2l2.6 2.7 4.8-5.4" fill="none" stroke="#070b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+        <div id="word">Diplomark</div>
+      </div>
+      <div id="tag">Every diploma, proven in one scan.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

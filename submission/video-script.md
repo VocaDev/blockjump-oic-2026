@@ -101,12 +101,14 @@ If you cut shot 10 the video is 1:51: do not pad it, or give 3 s to shot 2 and 5
 - **Voice-over:** "A school can revoke a certificate. It turns red, with the reason, and version one stays readable."
 
 ### 11. Outro clip (1:50-2:00, 10 s)
-- **Screen:** `submission/video-assets/outro.mp4`: four next steps taken from the report's roadmap (schools hold their own keys; Etherlink mainnet and more Registry nodes; official accreditation data, then a Europass and W3C export; pilots with Kosovo schools, employer checks stay free), then the URL `diplomark.onrender.com` and the team name BlockChainers. A line at the bottom says: "In this demo one wallet signs the chain writes, and the regulator role is us."
+- **Screen:** `submission/video-assets/outro.mp4`: four next steps taken from the report's roadmap (schools hold their own keys; Etherlink mainnet and more Registry nodes; official accreditation data, then a Europass and W3C export; pilots with Kosovo schools, employer checks stay free), then the end card: "Scan it. Try it yourself.", a QR code that opens the landing page (`https://diplomark.onrender.com/`), the URL `diplomark.onrender.com` and the team name BlockChainers. The still of the end card is `submission/video-assets/outro-end-card.png` (1920x1080). A line at the bottom says: "In this demo one wallet signs the chain writes, and the regulator role is us."
 - **Voice-over:** "Next: schools holding their own keys, mainnet, official accreditation data, and pilots in Kosovo. Checking stays free for employers. Diplomark, by BlockChainers."
 
 ## Optional: AI-generated intro
 
-Default stays the HTML intro and outro clips in `submission/video-assets/`. Use this only if the team wants a more cinematic opening. The team has ChatGPT (images, Sora video); the prompts are for them to paste. Check the plan's current video length and resolution limits; if Sora gives less than 5 s, use the still image with a slow zoom in the editor.
+Default stays the HTML intro and outro clips in `submission/video-assets/`. Use this only if the team wants a more cinematic opening.
+
+**Ready to use:** `submission/video-assets/ai-intro.mp4` (7 s) is a drop-in alternative to `intro.mp4`. Three AI stills (made with ChatGPT image generation) tell a short story with quick crossfades and captions: a diploma printed at home (0-1.8 s, "Printed at home."), handed to HR (1.8-3.6 s, "Handed to HR."), a handshake with the big red X slamming over it (3.6-4.8 s, "Hired on a fake diploma."), then the Diplomark logo and tagline (4.8-7 s), ending like `intro.mp4`. Put it in shot 1 instead of `intro.mp4`; the voice-over and timeline do not change. Sora is not available, so the video prompt below is only for a tool that can make video; the still prompt is the one used for the handover image.
 
 **Prompt 1: video, 5-6 s (ChatGPT / Sora).** Paste as it is:
 
@@ -116,7 +118,7 @@ Default stays the HTML intro and outro clips in `submission/video-assets/`. Use 
 
 > Photorealistic still, 16:9, soft natural window light, shallow depth of field. On a tidy office desk, a hand in a plain shirt cuff holds a cream-coloured diploma with a gold seal, sliding it across the wooden desk toward an HR professional seated opposite. Only shoulders and hands of the HR person are visible, no face in focus. Neutral modern office, muted navy and warm wood tones. No readable text: the diploma shows only blurred generic lines and a plain gold seal. No names, no logos, no flags, no institution marks, no watermark. Leave the right third of the frame calm and uncluttered.
 
-**After the AI shot (in the editor):**
+**If you make your own AI shot instead (in the editor):**
 1. Trim to 4-5 s. For the still, add a slow zoom-in (3-5 %) over 5 s.
 2. Add the big red X over the diploma (draw it as a shape, or reuse the X from `intro.mp4`) for about 1.5 s.
 3. Finish with the Diplomark logo and the line "Every diploma, proven in one scan.": cut to the last 2 s of `submission/video-assets/intro.mp4`, or use the logo from `web/components/brand/Mark.tsx`. Total intro stays at 7 s so the timeline does not move.
